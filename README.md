@@ -56,7 +56,7 @@ Requires the Flutter SDK matching `environment.sdk` in `pubspec.yaml`
 
 ```bash
 flutter analyze
-flutter test                                  # 250 tests
+flutter test                                  # 260 tests
 
 dart run build_runner build --delete-conflicting-outputs   # Drift + Riverpod
 flutter gen-l10n                                           # ARB -> AppLocalizations
@@ -64,6 +64,23 @@ flutter gen-l10n                                           # ARB -> AppLocalizat
 
 Generated output (`*.g.dart` and `lib/src/l10n/generated/`) **is committed on
 purpose**, so CI needs no code-generation step.
+
+CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs
+`flutter analyze` and `flutter test` on every pull request and every push to
+`main`, with Flutter pinned to 3.44.6. The tests run twice, with `TZ=UTC` and
+`TZ=America/Sao_Paulo`, because exports write local wall-clock times; run them
+the same way locally when you touch timestamps:
+
+```bash
+TZ=UTC flutter test
+TZ=America/Sao_Paulo flutter test
+```
+
+The same workflow has a Windows job that only runs when started by hand
+(Actions → CI → Run workflow). It runs `flutter build windows --release` and
+uploads the build folder as an artifact, so a dependency change can be checked
+on Windows without a Windows PC. That artifact is not the zip users get: it
+lacks the runtime DLLs that `tool/package_windows.ps1` bundles.
 
 ## Packaging a release
 
@@ -106,7 +123,7 @@ our own bugs and never leave the machine. Both restore from Settings → Data.
 |---|---|
 | [`docs/DESIGN.md`](docs/DESIGN.md) | Design spec — every decision with its rationale and the alternatives rejected |
 | [`docs/MANUAL-pt.md`](docs/MANUAL-pt.md) · [`-en`](docs/MANUAL-en.md) | User manual, illustrated |
-| `docs/MANUAL-*.html` | Self-contained manuals that ship in the zip |
+| `docs/MANUAL-*.html` | Self-contained manuals that ship in the zip; Settings → Manual opens them |
 
 Read [`docs/DESIGN.md`](docs/DESIGN.md) before changing behaviour. It records why
 things are the way they are, so changes get made with eyes open.

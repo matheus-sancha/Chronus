@@ -527,6 +527,7 @@ The file is named for the **project** and dated today, not after any study in it
 - **Default analyst** — pre-fills the Analyst field on new studies.
 - **Time unit** — seconds, or decimal minutes.
 - **Alert sounds** — the pace cues described in §6. On by default; the amber/red colours stay even with sound off.
+- **Manual** — opens this manual in your web browser, in the app's language (the English one when the app is in Spanish). It reads the `MANUAL-*.html` files that sit beside `chronus.exe` in the zip; if they are missing, Chronus says so.
 
 ### Two safety nets, for two different failures
 
