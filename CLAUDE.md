@@ -67,9 +67,10 @@ mkdir -p ~/sdk && curl -fsSL "https://storage.googleapis.com/flutter_infra_relea
 export PATH="$HOME/sdk/flutter/bin:$PATH"
 ```
 
-Until #13 merges, `test/export_test.dart`'s "operations sheet carries measured start/end as real
-timestamps" fails in UTC. If it is the only failure, say so in the PR and leave the test as it is.
-Once #13 merges, CI runs these checks on every PR.
+If the only `TZ=UTC` failure is `test/export_test.dart`'s "operations sheet carries measured
+start/end as real timestamps", your branch predates #13's fix: say so in the PR and leave the test.
+CI (from #13) runs only `pub get`, `analyze` and `test` in UTC and America/Sao_Paulo; the codegen
+and the clean `git status` above are yours to check.
 
 ## Skills
 
