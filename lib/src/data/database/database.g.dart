@@ -7341,7 +7341,7 @@ class $$ProjectsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$ProjectsTable, Project>(table),
                   $$ProjectsTableReferences(db, table, e),
                 ),
               )
@@ -7354,14 +7354,19 @@ class $$ProjectsTableTableManager
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (studiesRefs)
-                    await $_getPrefetchedData<Project, $ProjectsTable, Study>(
+                    await $_getPrefetchedDataByColumns<
+                      Project,
+                      $ProjectsTable,
+                      Study,
+                      $StudiesTable
+                    >(
                       currentTable: table,
                       referencedTable: $$ProjectsTableReferences
                           ._studiesRefsTable(db),
                       managerFromTypedResult: (p0) =>
                           $$ProjectsTableReferences(db, table, p0).studiesRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.projectId == item.id),
+                      currentColumn: 'id',
+                      referencedColumn: 'project_id',
                       typedResults: items,
                     ),
                 ];
@@ -7799,7 +7804,7 @@ class $$OperationSubtypesTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$OperationSubtypesTable, OperationSubtype>(table),
                   $$OperationSubtypesTableReferences(db, table, e),
                 ),
               )
@@ -7821,10 +7826,11 @@ class $$OperationSubtypesTableTableManager
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (catalogOperationsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           OperationSubtype,
                           $OperationSubtypesTable,
-                          CatalogOperation
+                          CatalogOperation,
+                          $CatalogOperationsTable
                         >(
                           currentTable: table,
                           referencedTable: $$OperationSubtypesTableReferences
@@ -7835,17 +7841,16 @@ class $$OperationSubtypesTableTableManager
                                 table,
                                 p0,
                               ).catalogOperationsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.subtypeId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'subtype_id',
                           typedResults: items,
                         ),
                       if (studyOperationsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           OperationSubtype,
                           $OperationSubtypesTable,
-                          StudyOperation
+                          StudyOperation,
+                          $StudyOperationsTable
                         >(
                           currentTable: table,
                           referencedTable: $$OperationSubtypesTableReferences
@@ -7856,17 +7861,16 @@ class $$OperationSubtypesTableTableManager
                                 table,
                                 p0,
                               ).studyOperationsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.subtypeId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'subtype_id',
                           typedResults: items,
                         ),
                       if (templateOperationsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           OperationSubtype,
                           $OperationSubtypesTable,
-                          TemplateOperation
+                          TemplateOperation,
+                          $TemplateOperationsTable
                         >(
                           currentTable: table,
                           referencedTable: $$OperationSubtypesTableReferences
@@ -7877,10 +7881,8 @@ class $$OperationSubtypesTableTableManager
                                 table,
                                 p0,
                               ).templateOperationsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.subtypeId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'subtype_id',
                           typedResults: items,
                         ),
                     ];
@@ -8295,7 +8297,7 @@ class $$CatalogOperationsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$CatalogOperationsTable, CatalogOperation>(table),
                   $$CatalogOperationsTableReferences(db, table, e),
                 ),
               )
@@ -8344,10 +8346,11 @@ class $$CatalogOperationsTableTableManager
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (templateOperationsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           CatalogOperation,
                           $CatalogOperationsTable,
-                          TemplateOperation
+                          TemplateOperation,
+                          $TemplateOperationsTable
                         >(
                           currentTable: table,
                           referencedTable: $$CatalogOperationsTableReferences
@@ -8358,10 +8361,8 @@ class $$CatalogOperationsTableTableManager
                                 table,
                                 p0,
                               ).templateOperationsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.catalogOperationId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'catalog_operation_id',
                           typedResults: items,
                         ),
                     ];
@@ -9087,7 +9088,7 @@ class $$StudiesTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$StudiesTable, Study>(table),
                   $$StudiesTableReferences(db, table, e),
                 ),
               )
@@ -9139,10 +9140,11 @@ class $$StudiesTableTableManager
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (studyOperationsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           Study,
                           $StudiesTable,
-                          StudyOperation
+                          StudyOperation,
+                          $StudyOperationsTable
                         >(
                           currentTable: table,
                           referencedTable: $$StudiesTableReferences
@@ -9153,17 +9155,16 @@ class $$StudiesTableTableManager
                                 table,
                                 p0,
                               ).studyOperationsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.studyId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'study_id',
                           typedResults: items,
                         ),
                       if (observationsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           Study,
                           $StudiesTable,
-                          Observation
+                          Observation,
+                          $ObservationsTable
                         >(
                           currentTable: table,
                           referencedTable: $$StudiesTableReferences
@@ -9174,10 +9175,8 @@ class $$StudiesTableTableManager
                                 table,
                                 p0,
                               ).observationsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.studyId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'study_id',
                           typedResults: items,
                         ),
                     ];
@@ -9725,7 +9724,7 @@ class $$StudyOperationsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$StudyOperationsTable, StudyOperation>(table),
                   $$StudyOperationsTableReferences(db, table, e),
                 ),
               )
@@ -9793,10 +9792,11 @@ class $$StudyOperationsTableTableManager
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (operationInstancesRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           StudyOperation,
                           $StudyOperationsTable,
-                          OperationInstance
+                          OperationInstance,
+                          $OperationInstancesTable
                         >(
                           currentTable: table,
                           referencedTable: $$StudyOperationsTableReferences
@@ -9807,10 +9807,8 @@ class $$StudyOperationsTableTableManager
                                 table,
                                 p0,
                               ).operationInstancesRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.studyOperationId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'study_operation_id',
                           typedResults: items,
                         ),
                     ];
@@ -10229,7 +10227,7 @@ class $$ObservationsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$ObservationsTable, Observation>(table),
                   $$ObservationsTableReferences(db, table, e),
                 ),
               )
@@ -10278,10 +10276,11 @@ class $$ObservationsTableTableManager
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (operationInstancesRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           Observation,
                           $ObservationsTable,
-                          OperationInstance
+                          OperationInstance,
+                          $OperationInstancesTable
                         >(
                           currentTable: table,
                           referencedTable: $$ObservationsTableReferences
@@ -10292,10 +10291,8 @@ class $$ObservationsTableTableManager
                                 table,
                                 p0,
                               ).operationInstancesRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.observationId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'observation_id',
                           typedResults: items,
                         ),
                     ];
@@ -10834,7 +10831,9 @@ class $$OperationInstancesTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$OperationInstancesTable, OperationInstance>(
+                    table,
+                  ),
                   $$OperationInstancesTableReferences(db, table, e),
                 ),
               )
@@ -10902,10 +10901,11 @@ class $$OperationInstancesTableTableManager
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (operationTimeSegmentsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           OperationInstance,
                           $OperationInstancesTable,
-                          OperationTimeSegment
+                          OperationTimeSegment,
+                          $OperationTimeSegmentsTable
                         >(
                           currentTable: table,
                           referencedTable: $$OperationInstancesTableReferences
@@ -10916,10 +10916,8 @@ class $$OperationInstancesTableTableManager
                                 table,
                                 p0,
                               ).operationTimeSegmentsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.operationInstanceId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'operation_instance_id',
                           typedResults: items,
                         ),
                     ];
@@ -11225,7 +11223,10 @@ class $$OperationTimeSegmentsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<
+                    $OperationTimeSegmentsTable,
+                    OperationTimeSegment
+                  >(table),
                   $$OperationTimeSegmentsTableReferences(db, table, e),
                 ),
               )
@@ -11547,7 +11548,7 @@ class $$TemplatesTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$TemplatesTable, Template>(table),
                   $$TemplatesTableReferences(db, table, e),
                 ),
               )
@@ -11562,10 +11563,11 @@ class $$TemplatesTableTableManager
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (templateOperationsRefs)
-                    await $_getPrefetchedData<
+                    await $_getPrefetchedDataByColumns<
                       Template,
                       $TemplatesTable,
-                      TemplateOperation
+                      TemplateOperation,
+                      $TemplateOperationsTable
                     >(
                       currentTable: table,
                       referencedTable: $$TemplatesTableReferences
@@ -11576,8 +11578,8 @@ class $$TemplatesTableTableManager
                             table,
                             p0,
                           ).templateOperationsRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.templateId == item.id),
+                      currentColumn: 'id',
+                      referencedColumn: 'template_id',
                       typedResults: items,
                     ),
                 ];
@@ -12105,7 +12107,9 @@ class $$TemplateOperationsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$TemplateOperationsTable, TemplateOperation>(
+                    table,
+                  ),
                   $$TemplateOperationsTableReferences(db, table, e),
                 ),
               )
@@ -12395,7 +12399,18 @@ class $$ProcessTypeOptionsTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$ProcessTypeOptionsTable, ProcessTypeOption>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $ProcessTypeOptionsTable,
+                    ProcessTypeOption
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -12647,7 +12662,16 @@ class $$MediaAttachmentsTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$MediaAttachmentsTable, MediaAttachment>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $MediaAttachmentsTable,
+                    MediaAttachment
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -12888,7 +12912,16 @@ class $$AppSettingsTableTableManager
                 updatedAt: updatedAt,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$AppSettingsTable, AppSetting>(table),
+                  BaseReferences<_$AppDatabase, $AppSettingsTable, AppSetting>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
