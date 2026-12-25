@@ -327,20 +327,21 @@ void main() {
       }
 
       test('an operation timed in half the passes makes the study short', () {
-        // 8 passes; B timed in passes 1 to 4 only. B needs 7 and has 4, so it
-        // is 3 short — even though 8 passes were taken. By hand, E = 1 s:
-        // s 0.816 s; from n 4, t(3) 3.182 → 7, then t(6) 2.447 → 4, a
-        // two-cycle whose larger value, 7, is taken.
+        // 8 passes; B timed in passes 1 to 4 only. B needs 6 and has 4, so it
+        // is 2 short — even though 8 passes were taken. By hand, E = 1 s and
+        // s 0.816 s, the smallest n with n ≥ ⌈(t(n − 1)·0.816)²⌉:
+        // n 5: t(4) 2.776 → 5.13, so 6 needed and 5 < 6;
+        // n 6: t(5) 2.571 → 4.40, so 5 needed and 6 ≥ 5.
         final report = holeStudy(8, {0: 10000, 1: 11000, 2: 9000, 3: 10000});
         final b = report.rows.firstWhere((r) => r.operation.id == 'B');
         expect(b.includedCount, 4);
-        expect(b.sampleSize!.required_, 7);
+        expect(b.sampleSize!.required_, 6);
 
         expect(report.adequacy.state, AdequacyState.notAdequate);
         expect(report.adequacy.governing!.operation.id, 'B');
         expect(report.adequacy.passesTaken, 8);
-        expect(report.adequacy.passesRequired, 7);
-        expect(report.adequacy.shortfall, 3);
+        expect(report.adequacy.passesRequired, 6);
+        expect(report.adequacy.shortfall, 2);
       });
 
       test('an excluded reading shortens that operation alone', () {
@@ -367,12 +368,14 @@ void main() {
         );
         expect(report.adequacy.state, AdequacyState.notAdequate);
         expect(report.adequacy.governing!.operation.id, 'B');
-        expect(report.adequacy.shortfall, 3);
+        expect(report.adequacy.shortfall, 2);
       });
 
       test('every operation at or above its own n is adequate', () {
-        // B timed in 7 of 8 passes with the same spread: it needs 7 and has
-        // 7 — the boundary, which counts as enough. A is steady and needs 1.
+        // B timed in 6 of 8 passes: 10, 11, 9, 10, 11, 9 s, s 0.894 s. It
+        // needs 6 and has 6 — the boundary, which counts as enough. By hand:
+        // n 5: t(4) 2.776 → 6.16, so 7 needed; n 6: t(5) 2.571 → 5.28, so 6.
+        // A is steady and needs 1.
         final report = holeStudy(8, {
           0: 10000,
           1: 11000,
@@ -380,8 +383,9 @@ void main() {
           3: 10000,
           4: 11000,
           5: 9000,
-          6: 10000,
         });
+        final b = report.rows.firstWhere((r) => r.operation.id == 'B');
+        expect((b.sampleSize!.required_, b.includedCount), (6, 6));
         expect(report.adequacy.state, AdequacyState.adequate);
         expect(report.adequacy.shortfall, 0);
       });
@@ -409,18 +413,19 @@ void main() {
         );
         expect(report.adequacy.state, AdequacyState.notAdequate);
         expect(report.adequacy.governing!.operation.id, 'early');
-        expect(report.adequacy.shortfall, 3);
+        expect(report.adequacy.shortfall, 2);
       });
 
       test('the largest shortfall governs, not the largest requirement', () {
-        // X needs 6 and has 6 (short by 0); Y needs 5 and has 3 (short by 2).
+        // X needs 6 and has 6 (short by 0); Y needs 4 and has 3 (short by 1).
         // The old rule named X, the bigger number, and called it adequate.
         //
-        // By hand, E = 10 % of a 10 s mean = 1 s:
-        // X: 10, 11, 9, 10, 11, 9 s → s 0.894 s; from n 6, t(5) 2.571
-        //    → ⌈(2.571·0.894)²⌉ = 6, a fixed point.
-        // Y: 9.485, 10, 10.515 s → s 0.515 s; from n 3, t(2) 4.303 → 5, then
-        //    t(4) 2.776 → 3, a two-cycle whose larger value, 5, is taken.
+        // By hand, E = 10 % of a 10 s mean = 1 s, the smallest n with
+        // n ≥ ⌈(t(n − 1)·s)²⌉:
+        // X: 10, 11, 9, 10, 11, 9 s → s 0.894 s; n 5: t(4) 2.776 → 7 needed;
+        //    n 6: t(5) 2.571 → ⌈5.28⌉ = 6, met.
+        // Y: 9.485, 10, 10.515 s → s 0.515 s; n 3: t(2) 4.303 → 5 needed;
+        //    n 4: t(3) 3.182 → ⌈2.69⌉ = 3, met.
         const x = [10000, 11000, 9000, 10000, 11000, 9000];
         const y = [9485, 10000, 10515];
         final report = buildSamplingReport(
@@ -443,12 +448,12 @@ void main() {
         final xRow = report.rows.firstWhere((r) => r.operation.id == 'X');
         final yRow = report.rows.firstWhere((r) => r.operation.id == 'Y');
         expect((xRow.sampleSize!.required_, xRow.includedCount), (6, 6));
-        expect((yRow.sampleSize!.required_, yRow.includedCount), (5, 3));
+        expect((yRow.sampleSize!.required_, yRow.includedCount), (4, 3));
 
         expect(report.adequacy.state, AdequacyState.notAdequate);
         expect(report.adequacy.governing!.operation.id, 'Y');
-        expect(report.adequacy.passesRequired, 5);
-        expect(report.adequacy.shortfall, 2);
+        expect(report.adequacy.passesRequired, 4);
+        expect(report.adequacy.shortfall, 1);
       });
     });
 

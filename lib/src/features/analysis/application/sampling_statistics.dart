@@ -121,23 +121,23 @@ class SampleSizeVerdict {
 
 /// Passes required for [statistics] at [confidenceLevel] and [relativePrecision].
 ///
-/// Uses **Student's t, solved iteratively** rather than the Z formula found in
-/// most cronoanálise texts:
+/// Uses **Student's t** rather than the Z formula found in most cronoanálise
+/// texts. The answer is the **smallest n ≥ 2** that meets
 ///
-///     n(i+1) = ( t(n(i) − 1) · s / (E · x̄) )²
+///     n ≥ ⌈( t(n − 1) · s / (E · x̄) )²⌉
 ///
 /// Z assumes a known population deviation and a large sample; these studies have
-/// five to ten passes, where that understates what is needed. The iteration is
-/// needed because t depends on the degrees of freedom, which depend on the answer.
+/// five to ten passes, where that understates what is needed. t depends on the
+/// degrees of freedom, which depend on the answer, so the answer is searched
+/// for upward from 2 rather than computed in one step (DESIGN.md §11.5).
 ///
-/// Converges in a handful of rounds in practice. [maxIterations] guards the case
-/// where it oscillates between two adjacent values instead of settling, and the
-/// larger of the pair is taken — asking for one pass too many is the safe error.
+/// The right-hand side never grows as n does (t only falls with df), so the
+/// first n that meets it is the answer, and it depends only on s, x̄ and the
+/// criteria — never on how many passes happen to exist.
 SampleSizeVerdict requiredPasses({
   required OperationStatistics statistics,
   required double confidenceLevel,
   required double relativePrecision,
-  int maxIterations = 20,
 }) {
   final sd = statistics.standardDeviation;
   if (sd == null) {
@@ -168,37 +168,33 @@ SampleSizeVerdict requiredPasses({
 
   final tolerance = relativePrecision * statistics.mean;
 
-  int estimate(int from) {
-    final df = math.max(1, from - 1);
-    final t = studentT(confidenceLevel: confidenceLevel, degreesOfFreedom: df);
-    return math.max(1, math.pow(t * sd / tolerance, 2).ceil());
+  int neededAt(double t) => math.pow(t * sd / tolerance, 2).ceil();
+
+  double tAt(int n) =>
+      studentT(confidenceLevel: confidenceLevel, degreesOfFreedom: n - 1);
+
+  // Reported for the n returned, so the figures are self-consistent: an
+  // analyst can put this t back into the formula and see this n meets it.
+  SampleSizeVerdict answer(int n) => SampleSizeVerdict(
+        required_: n,
+        have: statistics.count,
+        tValue: tAt(n),
+        degreesOfFreedom: n - 1,
+      );
+
+  // Up to df 120 t still changes, so each n is tried in turn.
+  for (var n = 2; n - 1 <= _lastTabulatedDf; n++) {
+    if (n >= neededAt(tAt(n))) return answer(n);
   }
 
-  var n = math.max(2, statistics.count);
-  int? previous;
-  for (var i = 0; i < maxIterations; i++) {
-    final next = estimate(n);
-    if (next == n) break;
-    if (next == previous) {
-      // A two-cycle (…12, 11, 12, 11…) rather than a fixed point: take the
-      // larger. Asking for one pass too many is the cheaper error.
-      n = math.max(n, next);
-      break;
-    }
-    previous = n;
-    n = next;
-  }
-
-  // Reported for the answer we landed on, so the figures are self-consistent:
-  // an analyst can put this t back into the formula and get this n.
-  final df = math.max(1, n - 1);
-  return SampleSizeVerdict(
-    required_: n,
-    have: statistics.count,
-    tValue: studentT(confidenceLevel: confidenceLevel, degreesOfFreedom: df),
-    degreesOfFreedom: df,
-  );
+  // Past df 120 t is the normal limit and no longer moves, so the answer is
+  // the formula's own value, or the first n past the table if that is less.
+  const firstPastTable = _lastTabulatedDf + 2;
+  return answer(math.max(firstPastTable, neededAt(tAt(firstPastTable))));
 }
+
+/// The largest df with a row of its own; past it t is the normal limit.
+const _lastTabulatedDf = 120;
 
 /// Two-sided Student's t for the given confidence and degrees of freedom.
 ///
@@ -207,6 +203,10 @@ SampleSizeVerdict requiredPasses({
 /// handbooks an analyst will check against, and a table cannot fail to converge.
 /// Beyond the tabulated rows t is within a rounding error of z, so the limit is
 /// used.
+///
+/// Between rows the **next lower df** is read (df 35 → the 30 row), as an
+/// analyst reads a printed table: the lower row has the larger t, so n errs
+/// high rather than low.
 double studentT({
   required double confidenceLevel,
   required int degreesOfFreedom,
@@ -219,9 +219,10 @@ double studentT({
   final df = math.max(1, degreesOfFreedom);
   if (df <= 30) return rows[df - 1];
   // 40, 60, 120, then the normal limit — the usual tail of a printed table.
-  if (df <= 40) return tail[0];
-  if (df <= 60) return tail[1];
-  if (df <= 120) return tail[2];
+  if (df < 40) return rows.last;
+  if (df < 60) return tail[0];
+  if (df < 120) return tail[1];
+  if (df == _lastTabulatedDf) return tail[2];
   return tail[3];
 }
 

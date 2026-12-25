@@ -504,7 +504,7 @@ Dois detalhes que vale conhecer:
 - Uma tomada que nunca cronometrou uma operação **não gera linha nenhuma**. Um zero seria uma medição e um espaço em branco seria uma leitura; a ausência é a única forma honesta de dizer "não foi cronometrado aqui".
 - Uma **tomada excluída continua gerando as linhas de Segments**. A exclusão é uma afirmação sobre a média, não sobre se o cronômetro rodou.
 
-A aba **Statistics** também traz o valor de `t` e os graus de liberdade, para você recolocá-los na fórmula de tamanho de amostra à mão e chegar na mesma resposta.
+A aba **Statistics** também traz o valor de `t` e os graus de liberdade, para você conferir a resposta à mão: coloque-os na fórmula de tamanho de amostra, n ≥ (t·s / (E·x̄))², e o n mostrado a satisfaz. É o menor n que satisfaz — uma passada a menos, com o seu próprio `t`, não satisfaria.
 
 O **PDF** começa pelas seções agregadas e termina com **Tomadas em detalhe** — um apêndice com o resumo e a linha do tempo de cada tomada. Um arquivo para entregar, em vez de onze para um estudo de dez tomadas.
 

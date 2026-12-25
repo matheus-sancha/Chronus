@@ -63,12 +63,32 @@ void main() {
       expect(studentT(confidenceLevel: 0.99, degreesOfFreedom: 4), 4.604);
     });
 
-    test('past the table it falls back through 40, 60, 120 to the z limit', () {
-      expect(studentT(confidenceLevel: 0.95, degreesOfFreedom: 35), 2.021);
+    test('past the table each tabulated row is used as printed', () {
+      expect(studentT(confidenceLevel: 0.95, degreesOfFreedom: 40), 2.021);
       expect(studentT(confidenceLevel: 0.95, degreesOfFreedom: 60), 2.000);
-      expect(studentT(confidenceLevel: 0.95, degreesOfFreedom: 100), 1.980);
+      expect(studentT(confidenceLevel: 0.95, degreesOfFreedom: 120), 1.980);
       // The normal limit — 1,96 at 95 %, as every textbook has it.
       expect(studentT(confidenceLevel: 0.95, degreesOfFreedom: 5000), 1.960);
+    });
+
+    test('between tabulated rows it takes the next lower df, as a reader would',
+        () {
+      // The lower row has the larger t, so n errs high rather than low — the
+      // conservative reading of a printed table.
+      const t30 = {90: 1.697, 95: 2.042, 99: 2.750};
+      const t40 = {90: 1.684, 95: 2.021, 99: 2.704};
+      const t60 = {90: 1.671, 95: 2.000, 99: 2.660};
+      const z = {90: 1.645, 95: 1.960, 99: 2.576};
+      for (final percent in [90, 95, 99]) {
+        double t(int df) =>
+            studentT(confidenceLevel: percent / 100, degreesOfFreedom: df);
+        expect(t(35), t30[percent], reason: 'df 35 at $percent %');
+        expect(t(50), t40[percent], reason: 'df 50 at $percent %');
+        expect(t(39), t30[percent], reason: 'df 39 at $percent %');
+        expect(t(59), t40[percent], reason: 'df 59 at $percent %');
+        expect(t(119), t60[percent], reason: 'df 119 at $percent %');
+        expect(t(121), z[percent], reason: 'df 121 at $percent %');
+      }
     });
 
     test('an unsupported confidence snaps to the nearest tabulated one', () {
@@ -98,21 +118,66 @@ void main() {
       expect(verdict.required_, greaterThan(2));
     });
 
-    test('the reported t and df reproduce the reported n', () {
+    test('the worked case: the smallest n that meets the formula, 5', () {
+      // 95 %, ±30 %, readings 10, 12, 8 s: x̄ 10 s, s 2 s, E·x̄ 3 s. By hand:
+      // n 4: t(3) 3.182 → (3.182·2/3)² = 4.50, so 5 needed and 4 < 5.
+      // n 5: t(4) 2.776 → (2.776·2/3)² = 3.43, so 4 needed and 5 ≥ 4.
+      final verdict = requiredPasses(
+        statistics: statisticsFor([10000, 12000, 8000])!,
+        confidenceLevel: 0.95,
+        relativePrecision: 0.30,
+      );
+      expect(verdict.required_, 5);
+      expect(verdict.tValue, 2.776);
+      expect(verdict.degreesOfFreedom, 4);
+    });
+
+    test('the answer depends on s and x̄, not on how many passes exist', () {
+      // Each set has x̄ 10 s and s 2 s exactly. The old iteration started
+      // from the pass count and answered 9, 5 and 9.
+      const readings = {
+        3: [10000, 12000, 8000],
+        5: [12000, 8000, 12000, 8000, 10000],
+        8: [13000, 7000, 12000, 8000, 11000, 9000, 10000, 10000],
+      };
+      for (final MapEntry(key: passes, value: times) in readings.entries) {
+        final stats = statisticsFor(times)!;
+        expect(stats.count, passes);
+        expect((stats.mean, stats.standardDeviation), (10000, 2000));
+        final verdict = requiredPasses(
+          statistics: stats,
+          confidenceLevel: 0.95,
+          relativePrecision: 0.30,
+        );
+        expect((verdict.required_, verdict.tValue, verdict.degreesOfFreedom),
+            (5, 2.776, 4),
+            reason: 'from $passes passes');
+      }
+    });
+
+    test('the reported n meets the formula with its t, and n − 1 does not', () {
       final stats = statisticsFor([10000, 12000, 11000, 13000, 11500])!;
       final verdict = requiredPasses(
         statistics: stats,
         confidenceLevel: 0.95,
         relativePrecision: 0.05,
       );
+      final n = verdict.required_!;
 
       // The whole reason t and df are surfaced: an analyst puts them back into
-      // n = (t·s/(E·x̄))² and must get the same answer.
+      // n ≥ (t·s/(E·x̄))² and sees this n is enough, while one fewer, with its
+      // own t, is not.
       final tolerance = 0.05 * stats.mean;
-      final recomputed =
-          (verdict.tValue! * stats.standardDeviation! / tolerance);
-      expect((recomputed * recomputed).ceil(), verdict.required_);
-      expect(verdict.degreesOfFreedom, verdict.required_! - 1);
+      double needed(double t) {
+        final root = t * stats.standardDeviation! / tolerance;
+        return root * root;
+      }
+
+      expect(verdict.degreesOfFreedom, n - 1);
+      expect(needed(verdict.tValue!), lessThanOrEqualTo(n));
+      final tFewer =
+          studentT(confidenceLevel: 0.95, degreesOfFreedom: n - 2);
+      expect(needed(tFewer), greaterThan(n - 1));
     });
 
     test('Student\'s t asks for at least as many passes as z would', () {
@@ -189,9 +254,9 @@ void main() {
       expect(need(0.95), lessThan(need(0.99)));
     });
 
-    test('a wildly variable operation terminates instead of looping', () {
-      // Huge spread drives n up, where t barely moves — the iteration has to
-      // settle rather than chase itself.
+    test('a wildly variable operation is answered past the table', () {
+      // Huge spread drives n past df 120, where t is the normal limit: the
+      // search has to end there with the formula's own value.
       final verdict = requiredPasses(
         statistics: statisticsFor([1000, 90000, 5000, 120000])!,
         confidenceLevel: 0.99,
