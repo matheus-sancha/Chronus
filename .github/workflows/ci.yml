@@ -1,0 +1,78 @@
+# GitHub CI for Chronus: analyze and test on every pull request and every push
+# to main, plus a Windows release build that is started by hand.
+#
+# iOS builds stay on Codemagic (`codemagic.yaml`), and the Windows zip stays
+# local (`tool/package_windows.ps1`). The Windows job here only proves the app
+# still builds on Windows, so a dependency change can be checked from a
+# machine that isn't Windows.
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Analyze and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      # Pinned to the Flutter the README names, like `codemagic.yaml`, so CI
+      # cannot quietly test against a different toolchain.
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.44.6
+          cache: true
+
+      - run: flutter pub get
+      - run: flutter analyze
+
+      # Twice, because exports turn timestamps into local wall-clock time: a
+      # test that only passes in Brazil's time zone (or only in UTC) is a bug.
+      - name: flutter test (TZ=UTC)
+        run: flutter test
+        env:
+          TZ: UTC
+      - name: flutter test (TZ=America/Sao_Paulo)
+        run: flutter test
+        env:
+          TZ: America/Sao_Paulo
+
+  windows:
+    name: Windows release build
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.44.6
+          cache: true
+
+      - run: flutter pub get
+      - run: flutter build windows --release
+
+      # The raw build folder, not the zip users get: it lacks the Visual C++
+      # runtime DLLs that `tool/package_windows.ps1` bundles.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chronus-windows-release-${{ github.sha }}
+          path: build/windows/x64/runner/Release/
+          if-no-files-found: error
+          retention-days: 14
