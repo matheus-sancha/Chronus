@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../../../data/database/database.dart';
 import '../../../data/database/enums.dart';
 import '../../studies/application/timing_model.dart';
@@ -119,10 +121,12 @@ class SamplingReportRow {
 
 /// The study-level answer to "is this study done?".
 enum AdequacyState {
-  /// Every included operation has the passes its variability calls for.
+  /// Every included operation has, in its own readings, the n its variability
+  /// calls for.
   adequate,
 
-  /// At least one is short, and [SamplingAdequacy.governing] is the worst.
+  /// At least one is short of its own n, and [SamplingAdequacy.governing] is
+  /// the one furthest short.
   notAdequate,
 
   /// An included operation has fewer than two readings, so there is no spread
@@ -135,16 +139,20 @@ enum AdequacyState {
 
 /// Whether the study has enough passes, and which operation decides.
 ///
-/// **The worst included operation governs** (§11.5). Passes are taken through
-/// the whole sequence — you cannot add passes for one operation alone — so the
-/// binding constraint is the maximum required across operations, and naming it
-/// turns a grade into an instruction.
+/// **The worst included operation governs** (§11.5). Each operation is judged
+/// by its **own** included readings, not by the passes taken: a hole or an
+/// excluded reading is a smaller n (§11.2, §11.3), so an operation added at
+/// pass 5 of 8 can be short while the pass count looks ample. Passes are taken
+/// through the whole sequence — you cannot add passes for one operation alone —
+/// so the operation furthest short is the binding one, and naming it turns a
+/// grade into an instruction.
 class SamplingAdequacy {
   const SamplingAdequacy({
     required this.state,
     required this.governing,
     required this.passesTaken,
     required this.passesRequired,
+    required this.shortfall,
     required this.neverTimed,
   });
 
@@ -154,23 +162,22 @@ class SamplingAdequacy {
   /// knows what to go and re-time.
   final SamplingReportRow? governing;
 
-  /// Passes that count — excluded ones are not among them.
+  /// Passes that count — excluded ones are not among them. Context, not the
+  /// verdict's yardstick: an operation's n can be smaller than this.
   final int passesTaken;
 
   /// What the governing operation asks for. Null unless [state] is
   /// [AdequacyState.adequate] or [AdequacyState.notAdequate].
   final int? passesRequired;
 
+  /// Passes still needed for the governing operation: its required n minus its
+  /// own included readings. Zero unless [state] is [AdequacyState.notAdequate].
+  final int shortfall;
+
   /// Operations no pass ever timed. Coverage, not failure.
   final List<StudyOperation> neverTimed;
 
   bool get isAdequate => state == AdequacyState.adequate;
-
-  int get shortfall {
-    final required = passesRequired;
-    if (required == null || required <= passesTaken) return 0;
-    return required - passesTaken;
-  }
 }
 
 /// The assembled Sampling Study report.
@@ -352,6 +359,7 @@ SamplingAdequacy _adequacy(
       governing: null,
       passesTaken: passesTaken,
       passesRequired: null,
+      shortfall: 0,
       neverTimed: neverTimed,
     );
   }
@@ -366,24 +374,33 @@ SamplingAdequacy _adequacy(
       governing: undecidable.first,
       passesTaken: passesTaken,
       passesRequired: null,
+      shortfall: 0,
       neverTimed: neverTimed,
     );
   }
 
-  // The worst one binds. `reduce` rather than a sort so the FIRST operation in
-  // sequence order wins a tie — the earlier row is the one an analyst scanning
-  // the table finds first, and either answer is equally correct.
-  final governing = judged.reduce((a, b) =>
-      b.sampleSize!.required_! > a.sampleSize!.required_! ? b : a);
-  final required = governing.sampleSize!.required_!;
+  // Each operation against its OWN n (§11.5): a hole or an excluded reading
+  // leaves it fewer readings than there are passes (§11.2).
+  int shortOf(SamplingReportRow r) =>
+      math.max(0, r.sampleSize!.required_! - r.includedCount);
+
+  // The worst one binds: the one furthest short, or — when none is short — the
+  // one asking for most, which is the "needed" figure the verdict states.
+  // `reduce` rather than a sort so the FIRST operation in sequence order wins a
+  // tie — the earlier row is the one an analyst scanning the table finds first,
+  // and either answer is equally correct.
+  final short = judged.where((r) => shortOf(r) > 0).toList();
+  final governing = short.isNotEmpty
+      ? short.reduce((a, b) => shortOf(b) > shortOf(a) ? b : a)
+      : judged.reduce((a, b) =>
+          b.sampleSize!.required_! > a.sampleSize!.required_! ? b : a);
 
   return SamplingAdequacy(
-    state: required <= passesTaken
-        ? AdequacyState.adequate
-        : AdequacyState.notAdequate,
+    state: short.isEmpty ? AdequacyState.adequate : AdequacyState.notAdequate,
     governing: governing,
     passesTaken: passesTaken,
-    passesRequired: required,
+    passesRequired: governing.sampleSize!.required_!,
+    shortfall: shortOf(governing),
     neverTimed: neverTimed,
   );
 }

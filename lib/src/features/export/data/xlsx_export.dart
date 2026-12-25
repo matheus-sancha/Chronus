@@ -211,6 +211,11 @@ void _writeSamplingSummary(
         ? TextCellValue('')
         : IntCellValue(r.adequacy.passesRequired!),
   );
+  // The verdict itself, worded as on screen: "Passes" beside "Needed" alone
+  // invites a comparison the verdict does not make — each operation is judged
+  // by its own n, which can be smaller than the passes taken (§11.5).
+  w.labelled(l10n.samplingVerdict,
+      TextCellValue(samplingVerdictLabel(l10n, r.adequacy)));
   // The governing operation is the instruction the verdict amounts to (§11.5),
   // so it travels into the artifact rather than staying on screen.
   w.labelled(

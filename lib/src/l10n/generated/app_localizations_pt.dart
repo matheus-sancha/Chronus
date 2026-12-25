@@ -805,6 +805,9 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get samplingVerdict => 'Veredito';
+
+  @override
   String get samplingNotDeterminable =>
       'Ainda não há tomadas suficientes para julgar';
 

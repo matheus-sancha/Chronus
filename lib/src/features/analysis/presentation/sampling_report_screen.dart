@@ -13,6 +13,7 @@ import '../../export/presentation/export_button.dart';
 import '../../studies/application/studies_providers.dart';
 import '../../studies/application/timing_model.dart';
 import '../../studies/application/timing_providers.dart';
+import '../../studies/presentation/study_formatting.dart';
 import '../application/sampling_report.dart';
 import '../application/time_study_report.dart';
 
@@ -171,23 +172,13 @@ class _Adequacy extends StatelessWidget {
     final theme = Theme.of(context);
     final adequacy = report.adequacy;
 
-    final (verdict, colour) = switch (adequacy.state) {
-      AdequacyState.adequate => (
-          l10n.samplingAdequate(adequacy.passesRequired!),
-          theme.colorScheme.primary,
-        ),
-      AdequacyState.notAdequate => (
-          l10n.samplingNotAdequate(adequacy.shortfall),
-          theme.colorScheme.error,
-        ),
-      AdequacyState.notDeterminable => (
-          l10n.samplingNotDeterminable,
-          theme.colorScheme.outline,
-        ),
-      AdequacyState.nothingTimed => (
-          l10n.samplingNothingTimed,
-          theme.colorScheme.outline,
-        ),
+    final verdict = samplingVerdictLabel(l10n, adequacy);
+    final colour = switch (adequacy.state) {
+      AdequacyState.adequate => theme.colorScheme.primary,
+      AdequacyState.notAdequate => theme.colorScheme.error,
+      AdequacyState.notDeterminable ||
+      AdequacyState.nothingTimed =>
+        theme.colorScheme.outline,
     };
 
     return Card(

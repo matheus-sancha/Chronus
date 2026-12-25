@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../data/database/enums.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../analysis/application/sampling_report.dart';
 import '../application/timing_model.dart';
 
 String studyTypeLabel(AppLocalizations l10n, StudyType type) => switch (type) {
@@ -19,4 +20,14 @@ Color? paceColor(OperationPace? pace) => switch (pace) {
       OperationPace.approaching => const Color(0xFFF59E0B),
       OperationPace.over => const Color(0xFFDC2626),
       OperationPace.onTrack || null => null,
+    };
+
+/// The Sampling Study verdict in words — one wording for the screen, the PDF
+/// and the XLSX Summary, which all read the same [SamplingAdequacy] (§11.5).
+String samplingVerdictLabel(AppLocalizations l10n, SamplingAdequacy a) =>
+    switch (a.state) {
+      AdequacyState.adequate => l10n.samplingAdequate(a.passesRequired!),
+      AdequacyState.notAdequate => l10n.samplingNotAdequate(a.shortfall),
+      AdequacyState.notDeterminable => l10n.samplingNotDeterminable,
+      AdequacyState.nothingTimed => l10n.samplingNothingTimed,
     };

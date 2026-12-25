@@ -158,12 +158,7 @@ pw.Widget _samplingHeaderTable(
 /// The headline: passes taken, whether that is enough, and what decides.
 pw.Widget _adequacyBlock(SamplingReport r, AppLocalizations l10n) {
   final a = r.adequacy;
-  final verdict = switch (a.state) {
-    AdequacyState.adequate => l10n.samplingAdequate(a.passesRequired!),
-    AdequacyState.notAdequate => l10n.samplingNotAdequate(a.shortfall),
-    AdequacyState.notDeterminable => l10n.samplingNotDeterminable,
-    AdequacyState.nothingTimed => l10n.samplingNothingTimed,
-  };
+  final verdict = samplingVerdictLabel(l10n, a);
 
   return pw.Container(
     padding: const pw.EdgeInsets.all(12),

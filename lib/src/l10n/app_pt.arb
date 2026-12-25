@@ -336,6 +336,7 @@
       "shortfall": { "type": "int" }
     }
   },
+  "samplingVerdict": "Veredito",
   "samplingNotDeterminable": "Ainda não há tomadas suficientes para julgar",
   "samplingNothingTimed": "Nada cronometrado ainda",
   "samplingGovernedBy": "Determinado por: {operation}",

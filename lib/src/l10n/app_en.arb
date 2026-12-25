@@ -384,6 +384,7 @@
       "shortfall": { "type": "int" }
     }
   },
+  "samplingVerdict": "Verdict",
   "samplingNotDeterminable": "Not enough passes to judge yet",
   "samplingNothingTimed": "Nothing timed yet",
   "samplingGovernedBy": "Governed by: {operation}",

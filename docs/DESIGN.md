@@ -414,7 +414,9 @@ The obligation that comes with counting them is disclosure: each overridden read
 
 Criteria are per-study (§10.9 → here; `Studies.confidenceLevel` / `relativePrecision`, schema v5); `requiredPasses` returns a verdict per operation. The study-level answer is that **the worst included operation governs, and is named.**
 
-Passes are taken through the whole sequence — you cannot add passes for one operation alone — so the binding constraint is the maximum required across operations. Naming it turns the verdict into an instruction ("four more passes; Inspect is what needs them") rather than a grade.
+**Each operation is judged by its own n, not by the passes taken.** A hole is a smaller n (§11.2) and so is an excluded reading (§11.3), so an operation added at pass 5 of 8 has four readings to set against its required n, not eight. An operation is **short** when its included readings are fewer than its required n, and the study is not adequate when any judged operation is short. _Rejected: comparing each required n with the passes taken_ — that was the first implementation, and it called a study adequate while the governing operation's own row said it was not.
+
+Passes are taken through the whole sequence — you cannot add passes for one operation alone — so the binding constraint is the operation **furthest short**: the shortfall is its required n minus its own included readings, and on a tie the earlier operation in sequence governs. When none is short, the operation asking for most is named, and its required n is the "needed" figure. Naming it turns the verdict into an instruction ("four more passes; Inspect is what needs them") rather than a grade. The screen, the PDF and the XLSX Summary state the same verdict in the same words.
 
 Three cases are kept distinct because they mean different things:
 
