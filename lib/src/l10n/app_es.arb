@@ -124,6 +124,20 @@
   },
   "settingsAlertSounds": "Alertas sonoras",
   "settingsAlertSoundsSubtitle": "Reproducir un sonido cuando una operación se acerca o supera el tiempo previsto",
+  "settingsManual": "Manual",
+  "settingsManualSubtitle": "Abre el manual de usuario en el navegador",
+  "manualNotFound": "No se encontró el manual: {path}",
+  "@manualNotFound": {
+    "placeholders": {
+      "path": { "type": "String" }
+    }
+  },
+  "manualOpenFailed": "No se pudo abrir el manual: {error}",
+  "@manualOpenFailed": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
   "timedProgress": "{done} / {total} cronometradas",
   "@timedProgress": {
     "placeholders": {

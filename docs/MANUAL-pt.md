@@ -529,6 +529,7 @@ O arquivo é nomeado pelo **projeto** e datado de hoje, não por nenhum estudo d
 - **Analista padrão** — preenche automaticamente o campo Analista em estudos novos.
 - **Unidade de tempo** — segundos ou minutos decimais.
 - **Alertas sonoros** — os avisos de ritmo descritos na seção 6. Ligados por padrão; as cores âmbar/vermelho continuam mesmo com o som desligado.
+- **Manual** — abre este manual no navegador, no idioma do aplicativo (o em inglês quando o aplicativo está em espanhol). Ele lê os arquivos `MANUAL-*.html` que ficam ao lado do `chronus.exe` no zip; se eles faltarem, o Chronus avisa.
 
 ### Duas redes de proteção, para duas falhas diferentes
 

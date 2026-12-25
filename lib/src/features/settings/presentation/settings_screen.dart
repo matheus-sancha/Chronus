@@ -1,11 +1,15 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../data/database/enums.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../backup/presentation/backup_section.dart';
 import '../../backup/presentation/snapshots_section.dart';
+import '../../diagnostics/application/diagnostics.dart';
 import '../../diagnostics/presentation/diagnostics_section.dart';
+import '../application/manual.dart';
 import '../application/settings_providers.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -70,6 +74,14 @@ class SettingsScreen extends ConsumerWidget {
                 value: settings.alertSoundsEnabled,
                 onChanged: repo.setAlertSoundsEnabled,
               ),
+              // Only the Windows zip carries the manuals; iOS has none yet.
+              if (defaultTargetPlatform == TargetPlatform.windows)
+                ListTile(
+                  leading: const Icon(Icons.menu_book_outlined),
+                  title: Text(l10n.settingsManual),
+                  subtitle: Text(l10n.settingsManualSubtitle),
+                  onTap: () => _openManual(context, ref),
+                ),
               const BackupSection(),
               const SnapshotsSection(),
               const DiagnosticsSection(),
@@ -78,6 +90,37 @@ class SettingsScreen extends ConsumerWidget {
         },
       ),
     );
+  }
+
+  /// Opens the manual for the app's current language in the default browser.
+  ///
+  /// A missing file gets a message and a log line rather than a silent tap:
+  /// under `flutter run` it is never there, and in the field it means the zip
+  /// was only partly extracted, which is worth knowing about.
+  Future<void> _openManual(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final file = manualFile(
+      Localizations.localeOf(context),
+      executablePath: ref.read(executablePathProvider),
+    );
+    if (!file.existsSync()) {
+      Diag.event('manual.missing', file.path);
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.manualNotFound(file.path))),
+      );
+      return;
+    }
+    try {
+      if (!await launchUrl(Uri.file(file.path))) {
+        throw StateError('no handler for ${file.path}');
+      }
+    } catch (error, stack) {
+      Diag.error('manual', error, stack);
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.manualOpenFailed('$error'))),
+      );
+    }
   }
 
   String _localeLabel(AppLocalizations l10n, String? code) {
