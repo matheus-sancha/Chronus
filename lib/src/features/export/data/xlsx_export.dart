@@ -85,7 +85,7 @@ Uint8List buildComparisonXlsx(
         DateTimeCellValue.fromDateTime(study.performedAt),
         DoubleCellValue(msToSeconds(cell.meanMs!.round())),
         // n beside every figure, so a downstream reader can weight a mean over
-        // six passes against one press of a stopwatch (§11.9).
+        // six tests against one press of a stopwatch (§11.9).
         IntCellValue(cell.readingCount),
         // And how many occurrences the time is summed over, so a repeated
         // operation is not mistaken for a slow one.
@@ -149,8 +149,8 @@ Uint8List buildStudyXlsx(
 /// The Sampling Study analysis artifact (DESIGN.md §11.7).
 ///
 /// One workbook, flat: `Summary` (criteria and verdict), `Statistics` (one row
-/// per operation), `Observations` (one row per pass × operation) and `Segments`
-/// (every pass, with a Pass column). Sheets per pass were rejected — ten passes
+/// per operation), `Observations` (one row per test × operation) and `Segments`
+/// (every test, with a Tests column). Sheets per test were rejected — ten tests
 /// would be twenty-two sheets, and a formula written against one would have to
 /// be rewritten for each of the others.
 Uint8List buildSamplingXlsx(
@@ -204,21 +204,21 @@ void _writeSamplingSummary(
   w.labelled(l10n.studyConfidenceLevel, DoubleCellValue(r.confidenceLevel));
   w.labelled(
       l10n.studyRelativePrecision, DoubleCellValue(r.relativePrecision));
-  w.labelled(l10n.passesTitle, IntCellValue(r.adequacy.passesTaken));
+  w.labelled(l10n.testsTitle, IntCellValue(r.adequacy.testsTaken));
   // Only when set, so a study with no target exports exactly as before
   // (DESIGN.md §11.12).
   if (r.target != null) {
-    w.labelled(l10n.studyTargetPasses, IntCellValue(r.target!.passes));
+    w.labelled(l10n.studyTargetTests, IntCellValue(r.target!.tests));
   }
   w.labelled(
     l10n.samplingRequired,
-    r.adequacy.passesRequired == null
+    r.adequacy.testsRequired == null
         ? TextCellValue('')
-        : IntCellValue(r.adequacy.passesRequired!),
+        : IntCellValue(r.adequacy.testsRequired!),
   );
-  // The verdict itself, worded as on screen: "Passes" beside "Needed" alone
+  // The verdict itself, worded as on screen: "Tests" beside "Needed" alone
   // invites a comparison the verdict does not make — each operation is judged
-  // by its own n, which can be smaller than the passes taken (§11.5).
+  // by its own n, which can be smaller than the tests taken (§11.5).
   w.labelled(l10n.samplingVerdict,
       TextCellValue(samplingVerdictLabel(l10n, r.adequacy)));
   // The governing operation is the instruction the verdict amounts to (§11.5),
@@ -281,7 +281,7 @@ void _writeSamplingSummary(
 /// One row per operation: the summary an analyst checks against their handbook.
 ///
 /// The t value and degrees of freedom travel with it deliberately — Student's t
-/// asks for one to three more passes than the Z formula in most cronoanálise
+/// asks for one to three more tests than the Z formula in most cronoanálise
 /// texts, and without them a hand check finds a disagreement and no way to
 /// explain it. With them, `n = (t·s/(E·x̄))²` reproduces this row.
 void _writeStatistics(
@@ -336,7 +336,7 @@ void _writeStatistics(
   }
 }
 
-/// One row per pass × operation — the raw readings the statistics came from.
+/// One row per test × operation — the raw readings the statistics came from.
 ///
 /// The excluded and manual flags travel with the values, which is what extends
 /// §5's guarantee from the reported overlap to the reported mean: filter this
@@ -345,21 +345,21 @@ void _writeObservations(
     Sheet sheet, SamplingReport report, AppLocalizations l10n) {
   final w = _RowWriter(sheet);
   w.header([
-    l10n.passesTitle,
+    l10n.testsTitle,
     l10n.colOperation,
     _seconds(l10n, l10n.colObserved),
-    l10n.passExcludedBadge,
+    l10n.testExcludedBadge,
     l10n.samplingManualNote(0),
-    l10n.passExcludeReasonHint,
+    l10n.testExcludeReasonHint,
   ]);
 
   for (final row in report.rows) {
     for (final reading in row.readings) {
-      // A pass that never timed this operation contributes no row at all: a
+      // A test that never timed this operation contributes no row at all: a
       // zero would be a measurement, and a blank row would be a reading.
       if (reading.ms == null) continue;
       w.row([
-        IntCellValue(reading.passNumber),
+        IntCellValue(reading.testNumber),
         TextCellValue(row.operation.name),
         DoubleCellValue(msToSeconds(reading.ms!)),
         // 1/0 rather than a word, so the column filters and sums.
@@ -506,41 +506,41 @@ void _writeSegments(
     l10n.colEnd,
     _seconds(l10n, l10n.colObserved),
   ]);
-  _writeSegmentRows(w, report, passNumber: null);
+  _writeSegmentRows(w, report, testNumber: null);
 }
 
-/// The Segments sheet of a Sampling Study: the same rows, from every pass, with
-/// a leading Pass column (DESIGN.md §11.7).
+/// The Segments sheet of a Sampling Study: the same rows, from every test, with
+/// a leading Tests column (DESIGN.md §11.7).
 ///
-/// One flat table rather than a sheet per pass — one row per fact, so the whole
-/// study pivots. Excluded passes are here too: a segment is evidence of what the
+/// One flat table rather than a sheet per test — one row per fact, so the whole
+/// study pivots. Excluded tests are here too: a segment is evidence of what the
 /// clock saw, and exclusion is a statement about the average, not about whether
 /// the measurement happened.
 void _writeSamplingSegments(
     Sheet sheet, SamplingExportPayload payload, AppLocalizations l10n) {
   final w = _RowWriter(sheet);
   w.header([
-    l10n.passesTitle,
+    l10n.testsTitle,
     l10n.colOperation,
     '#',
     l10n.colStart,
     l10n.colEnd,
     _seconds(l10n, l10n.colObserved),
   ]);
-  for (final pass in payload.passes) {
-    _writeSegmentRows(w, pass.report, passNumber: pass.number);
+  for (final test in payload.tests) {
+    _writeSegmentRows(w, test.report, testNumber: test.number);
   }
 }
 
 void _writeSegmentRows(_RowWriter w, TimeStudyReport report,
-    {required int? passNumber}) {
+    {required int? testNumber}) {
   for (final row in report.timeline) {
     var index = 0;
     for (final block in row.blocks) {
       if (!block.measured) continue;
       index++;
       w.row([
-        if (passNumber != null) IntCellValue(passNumber),
+        if (testNumber != null) IntCellValue(testNumber),
         TextCellValue(row.operation.name),
         IntCellValue(index),
         _clock(report, block.startMs),

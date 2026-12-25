@@ -11,14 +11,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
-/// The target number of passes as the analyst edits it (DESIGN.md §11.12):
+/// The target number of tests as the analyst edits it (DESIGN.md §11.12):
 /// beside the criteria, blank for none, and what is typed is what is saved.
 void main() {
   // Never queried: the repository's only write is recorded below instead.
   final unusedDb = AppDatabase(NativeDatabase.memory());
   tearDownAll(() => unusedDb.close());
 
-  Study study({int? targetPasses}) => Study(
+  Study study({int? targetTests}) => Study(
     id: 'study-1',
     projectId: 'p1',
     type: StudyType.samplingStudy,
@@ -27,7 +27,7 @@ void main() {
     confidenceLevel: 0.95,
     relativePrecision: 0.05,
     nextPassIndex: 1,
-    targetPasses: targetPasses,
+    targetPasses: targetTests,
     createdAt: DateTime(2026, 7, 27),
     updatedAt: DateTime(2026, 7, 27),
   );
@@ -72,7 +72,7 @@ void main() {
   }
 
   Finder targetField() =>
-      find.widgetWithText(TextFormField, 'Target number of passes');
+      find.widgetWithText(TextFormField, 'Target number of tests');
 
   Future<void> save(WidgetTester tester) async {
     await tester.tap(find.text('Save'));
@@ -89,7 +89,7 @@ void main() {
   testWidgets('blank saves no target, clearing one that was set', (
     tester,
   ) async {
-    final repository = await pump(tester, study(targetPasses: 8));
+    final repository = await pump(tester, study(targetTests: 8));
     expect(find.text('8'), findsOneWidget); // hydrated from the study
     await tester.enterText(targetField(), '');
     await save(tester);

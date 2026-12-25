@@ -102,7 +102,7 @@ class Studies extends Table {
   RealColumn get relativePrecision =>
       real().withDefault(const Constant(0.05))();
 
-  /// How many passes the analyst means to take, when they have said
+  /// How many tests the analyst means to take, when they have said
   /// (DESIGN.md §11.12). Null is no target, and the study behaves exactly as it
   /// did before the column existed.
   ///
@@ -111,14 +111,14 @@ class Studies extends Table {
   /// target is not enough. Meaningless for a Time Study, like the criteria.
   IntColumn get targetPasses => integer().nullable()();
 
-  /// The sequence index the next pass will take — a counter, not a count
+  /// The sequence index the next test will take — a counter, not a count
   /// (DESIGN.md §11.3).
   ///
-  /// Pass numbers are never reused, and `MAX(sequenceIndex) + 1` cannot deliver
-  /// that: deleting the highest pass would hand its number straight back to the
+  /// Test numbers are never reused, and `MAX(sequenceIndex) + 1` cannot deliver
+  /// that: deleting the highest test would hand its number straight back to the
   /// next one. Only a value that does not depend on which rows still exist can,
   /// so it lives here and only ever goes up. Starts at 1 because creating a
-  /// study also creates pass 0 (§11.1).
+  /// study also creates test 0 (§11.1).
   IntColumn get nextPassIndex => integer().withDefault(const Constant(1))();
 
   DateTimeColumn get createdAt => dateTime()();
@@ -165,30 +165,34 @@ class StudyOperations extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
-/// One timed pass through the study's operations. Time Study = exactly one;
-/// Sampling Study = N. Unifying on observation lets sampling reuse the Time Study
-/// stopwatch engine unchanged.
+/// One test: a timed run through the study's operations. Time Study = exactly
+/// one; Sampling Study = N. Unifying on observation lets sampling reuse the Time
+/// Study stopwatch engine unchanged.
+///
+/// The `Studies` columns `targetPasses` and `nextPassIndex` keep the concept's
+/// former name, "pass": the schema was left alone when the concept became
+/// "test" (DESIGN.md §11.1).
 class Observations extends Table {
   TextColumn get id => text()();
   TextColumn get studyId =>
       text().references(Studies, #id, onDelete: KeyAction.cascade)();
 
   /// Position in the study, from 0. **Never renumbered and never reused**
-  /// (DESIGN.md §11.3): "Pass 4" in an exported file or a written note has to
-  /// mean the same pass forever, so a removed pass leaves a labelled gap rather
+  /// (DESIGN.md §11.3): "Test 4" in an exported file or a written note has to
+  /// mean the same test forever, so a removed test leaves a labelled gap rather
   /// than shifting the ones after it. Displayed as `sequenceIndex + 1`.
   IntColumn get sequenceIndex => integer()();
   DateTimeColumn get performedAt => dateTime()();
   TextColumn get notes => text().nullable()();
 
-  /// When this whole pass was excluded from the statistics, or null if it counts
+  /// When this whole test was excluded from the statistics, or null if it counts
   /// (DESIGN.md §11.3).
   ///
-  /// Excluding is **not** deleting: the pass keeps its measurements, its own
+  /// Excluding is **not** deleting: the test keeps its measurements, its own
   /// report and its rows in the Segments sheet — it is only out of the aggregate
   /// mean, deviation, CV and sample-size verdict. Reversible, and the reason is
   /// recorded next to it, because "the line was starved" is the difference
-  /// between a discarded pass and a suspicious one.
+  /// between a discarded test and a suspicious one.
   DateTimeColumn get excludedAt => dateTime().nullable()();
   TextColumn get exclusionReason => text().nullable()();
 
@@ -232,10 +236,10 @@ class OperationInstances extends Table {
   /// When this single reading was excluded from the statistics, or null if it
   /// counts (DESIGN.md §11.3).
   ///
-  /// The finer grain of the pass-level flag above, for the ordinary case: one
-  /// operation went wrong in an otherwise good pass. Cronoanálise discards
+  /// The finer grain of the test-level flag above, for the ordinary case: one
+  /// operation went wrong in an otherwise good test. Cronoanálise discards
   /// anomalous readings before computing a mean, and without this the only ways
-  /// to do that were to delete the whole pass — losing every other operation's
+  /// to do that were to delete the whole test — losing every other operation's
   /// good reading in it — or to type an override, inventing a number.
   ///
   /// The app may **flag** candidates (a reading beyond ±3s) and must never act

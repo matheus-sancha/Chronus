@@ -86,10 +86,10 @@ Future<Uint8List> buildStudyPdf(
 
 /// The Sampling Study presentation artifact (DESIGN.md §11.7).
 ///
-/// Aggregate sections first, then **a per-pass appendix** — each pass's tiles
-/// and Gantt, through the same chunked-row renderer the single-pass export
+/// Aggregate sections first, then **a per-test appendix** — each test's tiles
+/// and Gantt, through the same chunked-row renderer the single-test export
 /// uses. The appendix is what makes the aggregate answerable: a reader who
-/// doubts a mean can turn to the pass behind it.
+/// doubts a mean can turn to the test behind it.
 Future<Uint8List> buildSamplingPdf(
   SamplingExportPayload payload,
   AppLocalizations l10n, {
@@ -131,10 +131,10 @@ Future<Uint8List> buildSamplingPdf(
           _section(l10n.reportParetoTitle),
           _samplingPareto(report, l10n),
         ],
-        if (payload.passes.isNotEmpty) ...[
+        if (payload.tests.isNotEmpty) ...[
           pw.SizedBox(height: 20),
           _section(l10n.samplingAppendixTitle),
-          for (final pass in payload.passes) ..._passAppendix(pass, l10n),
+          for (final test in payload.tests) ..._testAppendix(test, l10n),
         ],
       ],
     ),
@@ -155,7 +155,7 @@ pw.Widget _samplingHeaderTable(
   );
 }
 
-/// The headline: passes taken, whether that is enough, and what decides.
+/// The headline: tests taken, whether that is enough, and what decides.
 pw.Widget _adequacyBlock(SamplingReport r, AppLocalizations l10n) {
   final a = r.adequacy;
   final verdict = samplingVerdictLabel(l10n, a);
@@ -178,7 +178,7 @@ pw.Widget _adequacyBlock(SamplingReport r, AppLocalizations l10n) {
           color: _muted,
         ),
         pw.SizedBox(height: 4),
-        _text(l10n.samplingPassesTaken(a.passesTaken), fontSize: 14, bold: true),
+        _text(l10n.samplingTestsTaken(a.testsTaken), fontSize: 14, bold: true),
         // Beside the verdict, never instead of it (§11.12).
         if (r.target != null) _text(samplingTargetLabel(l10n, r.target!)),
         _text(verdict, fontSize: 11),
@@ -266,16 +266,16 @@ pw.Widget _statisticsTable(SamplingReport r, AppLocalizations l10n) {
   );
 }
 
-/// Operations down, passes across. Excluded readings are parenthesised and
+/// Operations down, tests across. Excluded readings are parenthesised and
 /// manual ones marked, so the matrix carries the same disclosure as the screen.
 List<pw.Widget> _readingsMatrix(SamplingReport r, AppLocalizations l10n) {
-  if (r.passes.isEmpty) return const [];
+  if (r.tests.isEmpty) return const [];
   return [
     pw.TableHelper.fromTextArray(
       headers: [
         pdfSafeText(l10n.colOperation),
-        for (final pass in r.passes)
-          pass.isExcluded ? '${pass.number} (x)' : '${pass.number}',
+        for (final test in r.tests)
+          test.isExcluded ? '${test.number} (x)' : '${test.number}',
       ],
       data: [
         for (final row in r.rows)
@@ -289,11 +289,11 @@ List<pw.Widget> _readingsMatrix(SamplingReport r, AppLocalizations l10n) {
       headerDecoration: const pw.BoxDecoration(color: _tint),
       cellAlignments: {
         0: pw.Alignment.centerLeft,
-        for (var i = 1; i <= r.passes.length; i++) i: pw.Alignment.centerRight,
+        for (var i = 1; i <= r.tests.length; i++) i: pw.Alignment.centerRight,
       },
     ),
     pw.SizedBox(height: 4),
-    _text('( ) = ${l10n.passExcludedBadge}   ·   * = ${l10n.manualBadge}',
+    _text('( ) = ${l10n.testExcludedBadge}   ·   * = ${l10n.manualBadge}',
         fontSize: 7, color: _muted),
   ];
 }
@@ -347,20 +347,20 @@ pw.Widget _samplingPareto(SamplingReport r, AppLocalizations l10n) {
   );
 }
 
-/// One pass in the appendix: what it measured, and its Gantt.
-List<pw.Widget> _passAppendix(PassExport pass, AppLocalizations l10n) {
-  final r = pass.report;
+/// One test in the appendix: what it measured, and its Gantt.
+List<pw.Widget> _testAppendix(TestExport test, AppLocalizations l10n) {
+  final r = test.report;
   return [
     pw.SizedBox(height: 14),
     pw.Row(children: [
-      _text(l10n.passLabel(pass.number), fontSize: 11, bold: true),
+      _text(l10n.testLabel(test.number), fontSize: 11, bold: true),
       pw.SizedBox(width: 8),
-      // An excluded pass appears here too: its absence would be unexplainable,
+      // An excluded test appears here too: its absence would be unexplainable,
       // and a reader has to be able to see that it was taken and set aside.
-      if (pass.isExcluded)
-        _text('(${l10n.passExcludedBadge}'
-            '${pass.observation.exclusionReason == null ? '' : ' — '
-                '${pdfSafeText(pass.observation.exclusionReason!)}'})',
+      if (test.isExcluded)
+        _text('(${l10n.testExcludedBadge}'
+            '${test.observation.exclusionReason == null ? '' : ' — '
+                '${pdfSafeText(test.observation.exclusionReason!)}'})',
             fontSize: 9, color: _muted),
     ]),
     pw.SizedBox(height: 6),

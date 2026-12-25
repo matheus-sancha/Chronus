@@ -24,12 +24,12 @@ class StudyRepository {
         .watchSingle();
   }
 
-  /// Creates the study **and its first pass**, in one transaction.
+  /// Creates the study **and its first test**, in one transaction.
   ///
   /// A study always has at least one [Observation] (DESIGN.md §11.1): a Time
   /// Study has exactly this one forever, a Sampling Study grows more. Holding
   /// that invariant from creation is what lets the workspace, the report and the
-  /// export drop their "no observation yet" branches — and a study whose pass
+  /// export drop their "no observation yet" branches — and a study whose test
   /// creation failed would be a study that cannot be timed, so the two rows are
   /// written together or not at all.
   Future<Study> create({

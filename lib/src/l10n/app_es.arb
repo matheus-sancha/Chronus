@@ -285,46 +285,46 @@
   "feedbackSubtitle": "Anota qué te estorbó; va junto con el diagnóstico",
   "feedbackHint": "¿Qué pasó?",
   "feedbackSaved": "Anotado. Se envía junto al guardar el diagnóstico.",
-  "passesTitle": "Tomas",
-  "passLabel": "Toma {number}",
-  "@passLabel": {
+  "testsTitle": "Pruebas",
+  "testLabel": "Prueba {number}",
+  "@testLabel": {
     "placeholders": {
       "number": { "type": "int" }
     }
   },
-  "passAdd": "Nueva toma",
-  "passTimedCount": "{timed} de {total} cronometradas",
-  "@passTimedCount": {
+  "testAdd": "Nueva prueba",
+  "testTimedCount": "{timed} de {total} cronometradas",
+  "@testTimedCount": {
     "placeholders": {
       "timed": { "type": "int" },
       "total": { "type": "int" }
     }
   },
-  "passNothingTimed": "Nada cronometrado aún",
-  "passExcludedBadge": "Excluida",
-  "passExclude": "Excluir de las estadísticas",
-  "passInclude": "Devolver a las estadísticas",
-  "passExcludeTitle": "¿Excluir la {pass}?",
-  "@passExcludeTitle": {
+  "testNothingTimed": "Nada cronometrado aún",
+  "testExcludedBadge": "Excluida",
+  "testExclude": "Excluir de las estadísticas",
+  "testInclude": "Devolver a las estadísticas",
+  "testExcludeTitle": "¿Excluir la {test}?",
+  "@testExcludeTitle": {
     "placeholders": {
-      "pass": { "type": "String" }
+      "test": { "type": "String" }
     }
   },
-  "passExcludeMessage": "Conserva sus mediciones y su propio informe — solo queda fuera de los promedios. Puedes revertirlo cuando quieras.",
-  "passExcludeReasonHint": "¿Por qué? (p. ej., línea sin material)",
-  "passDelete": "Eliminar toma",
-  "passDeleteBlocked": "Esta toma tiene mediciones. Mejor exclúyela — así la evidencia se conserva.",
-  "passDeleteLastBlocked": "Un estudio conserva al menos una toma.",
-  "passDeleteConfirmTitle": "¿Eliminar la {pass}?",
-  "@passDeleteConfirmTitle": {
+  "testExcludeMessage": "Conserva sus mediciones y su propio informe — solo queda fuera de los promedios. Puedes revertirlo cuando quieras.",
+  "testExcludeReasonHint": "¿Por qué? (p. ej., línea sin material)",
+  "testDelete": "Eliminar prueba",
+  "testDeleteBlocked": "Esta prueba tiene mediciones. Mejor exclúyela — así la evidencia se conserva.",
+  "testDeleteLastBlocked": "Un estudio conserva al menos una prueba.",
+  "testDeleteConfirmTitle": "¿Eliminar la {test}?",
+  "@testDeleteConfirmTitle": {
     "placeholders": {
-      "pass": { "type": "String" }
+      "test": { "type": "String" }
     }
   },
-  "passDeleteConfirmMessage": "No se cronometró nada en ella. El número no se reutiliza.",
-  "passReport": "Informe de esta toma",
+  "testDeleteConfirmMessage": "No se cronometró nada en ella. El número no se reutiliza.",
+  "testReport": "Informe de esta prueba",
   "samplingReportTitle": "Informe de muestreo",
-  "samplingReportEmpty": "Cronometra una operación en al menos una toma para ver el informe.",
+  "samplingReportEmpty": "Cronometra una operación en al menos una prueba para ver el informe.",
   "samplingCriteria": "{confidence}% de confianza · ±{precision}%",
   "@samplingCriteria": {
     "placeholders": {
@@ -332,8 +332,8 @@
       "precision": { "type": "String" }
     }
   },
-  "samplingPassesTaken": "{taken} tomas realizadas",
-  "@samplingPassesTaken": {
+  "samplingTestsTaken": "{taken} pruebas realizadas",
+  "@samplingTestsTaken": {
     "placeholders": {
       "taken": { "type": "int" }
     }
@@ -344,14 +344,14 @@
       "required": { "type": "int" }
     }
   },
-  "samplingNotAdequate": "No adecuado — faltan {shortfall} tomas",
+  "samplingNotAdequate": "No adecuado — faltan {shortfall} pruebas",
   "@samplingNotAdequate": {
     "placeholders": {
       "shortfall": { "type": "int" }
     }
   },
   "samplingVerdict": "Veredicto",
-  "samplingNotDeterminable": "Aún no hay tomas suficientes para juzgar",
+  "samplingNotDeterminable": "Aún no hay pruebas suficientes para juzgar",
   "samplingNothingTimed": "Nada cronometrado aún",
   "samplingGovernedBy": "Determinado por: {operation}",
   "@samplingGovernedBy": {
@@ -365,7 +365,7 @@
       "operations": { "type": "String" }
     }
   },
-  "samplingTarget": "Meta: {taken} de {target} tomas",
+  "samplingTarget": "Meta: {taken} de {target} pruebas",
   "@samplingTarget": {
     "placeholders": {
       "taken": { "type": "int" },
@@ -373,7 +373,7 @@
     }
   },
   "samplingTargetReached": "Meta alcanzada",
-  "samplingTargetBelowNeed": "La meta de {target} está por debajo de las {required} tomas que {operation} requiere",
+  "samplingTargetBelowNeed": "La meta de {target} está por debajo de las {required} pruebas que {operation} requiere",
   "@samplingTargetBelowNeed": {
     "placeholders": {
       "target": { "type": "int" },
@@ -381,9 +381,9 @@
       "operation": { "type": "String" }
     }
   },
-  "studyTargetPasses": "Meta de tomas",
-  "studyTargetPassesHelper": "Opcional; déjelo vacío para no tener meta. El veredicto sigue indicando si esa cantidad basta.",
-  "studyTargetPassesInvalid": "Introduzca un número entero de 1 o más",
+  "studyTargetTests": "Meta de pruebas",
+  "studyTargetTestsHelper": "Opcional; déjelo vacío para no tener meta. El veredicto sigue indicando si esa cantidad basta.",
+  "studyTargetTestsInvalid": "Introduzca un número entero de 1 o más",
   "samplingStatisticsTitle": "Estadísticas por operación",
   "samplingReadingsTitle": "Lecturas",
   "samplingMean": "Media",
@@ -405,24 +405,24 @@
       "count": { "type": "int" }
     }
   },
-  "samplingMeanWorkContent": "Contenido de trabajo (toma media)",
+  "samplingMeanWorkContent": "Contenido de trabajo (prueba media)",
   "readingExclude": "Excluir esta lectura",
   "readingInclude": "Devolver esta lectura",
-  "readingExcludeTitle": "¿Excluir {operation}, toma {pass}?",
+  "readingExcludeTitle": "¿Excluir {operation}, prueba {test}?",
   "@readingExcludeTitle": {
     "placeholders": {
       "operation": { "type": "String" },
-      "pass": { "type": "int" }
+      "test": { "type": "int" }
     }
   },
-  "readingExcludeMessage": "La medición se conserva y sigue apareciendo en el informe de esa toma. Solo queda fuera de los promedios.",
-  "readingExcludedByPass": "Excluida junto con toda la toma.",
+  "readingExcludeMessage": "La medición se conserva y sigue apareciendo en el informe de esa prueba. Solo queda fuera de los promedios.",
+  "readingExcludedByTest": "Excluida junto con toda la prueba.",
   "studyCriteriaSection": "Tamaño de la muestra",
   "studyConfidenceLevel": "Nivel de confianza",
   "studyRelativePrecision": "Precisión (± % de la media)",
   "colMin": "Mín",
   "colMax": "Máx",
-  "samplingAppendixTitle": "Tomas en detalle",
+  "samplingAppendixTitle": "Pruebas en detalle",
   "compareAction": "Comparar estudios",
   "compareTitle": "Comparación",
   "compareEmpty": "Elige dos o más estudios para comparar.",

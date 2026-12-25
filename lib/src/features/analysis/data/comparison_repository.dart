@@ -37,17 +37,17 @@ class ComparisonRepository {
     final operations = await (_db.select(_db.studyOperations)
           ..where((t) => t.studyId.isIn(studyIds)))
         .get();
-    final passes = await (_db.select(_db.observations)
+    final tests = await (_db.select(_db.observations)
           ..where((t) => t.studyId.isIn(studyIds))
           ..orderBy([(t) => OrderingTerm.asc(t.sequenceIndex)]))
         .get();
     final subtypes = await _db.select(_db.operationSubtypes).get();
 
-    final passIds = passes.map((p) => p.id).toList();
-    final instances = passIds.isEmpty
+    final testIds = tests.map((p) => p.id).toList();
+    final instances = testIds.isEmpty
         ? <OperationInstance>[]
         : await (_db.select(_db.operationInstances)
-              ..where((t) => t.observationId.isIn(passIds)))
+              ..where((t) => t.observationId.isIn(testIds)))
             .get();
 
     final instanceIds = instances.map((i) => i.id).toList();
@@ -61,17 +61,17 @@ class ComparisonRepository {
     for (final segment in segments) {
       (segmentsByInstance[segment.operationInstanceId] ??= []).add(segment);
     }
-    final instancesByPass = <String, List<OperationInstance>>{};
+    final instancesByTest = <String, List<OperationInstance>>{};
     for (final instance in instances) {
-      (instancesByPass[instance.observationId] ??= []).add(instance);
+      (instancesByTest[instance.observationId] ??= []).add(instance);
     }
     final operationsByStudy = <String, List<StudyOperation>>{};
     for (final operation in operations) {
       (operationsByStudy[operation.studyId] ??= []).add(operation);
     }
-    final passesByStudy = <String, List<Observation>>{};
-    for (final pass in passes) {
-      (passesByStudy[pass.studyId] ??= []).add(pass);
+    final testsByStudy = <String, List<Observation>>{};
+    for (final test in tests) {
+      (testsByStudy[test.studyId] ??= []).add(test);
     }
     final subtypeById = {for (final s in subtypes) s.id: s};
 
@@ -81,19 +81,19 @@ class ComparisonRepository {
           study: study,
           operations: operationsByStudy[study.id] ?? const [],
           // Built through the sampling report whatever the study's type: a Time
-          // Study is a study with one pass, so its representative time and its
+          // Study is a study with one test, so its representative time and its
           // n=1 fall out of the same code (§11.9).
           report: buildSamplingReport(
             operations: operationsByStudy[study.id] ?? const [],
-            passes: [
-              for (final pass in passesByStudy[study.id] ?? const [])
-                PassTiming(
-                  observation: pass,
+            tests: [
+              for (final test in testsByStudy[study.id] ?? const [])
+                TestTiming(
+                  observation: test,
                   timingByOperation: timingByOperation(
-                    instances: instancesByPass[pass.id] ?? const [],
+                    instances: instancesByTest[test.id] ?? const [],
                     segments: [
                       for (final instance
-                          in instancesByPass[pass.id] ?? const [])
+                          in instancesByTest[test.id] ?? const [])
                         ...?segmentsByInstance[instance.id],
                     ],
                   ),

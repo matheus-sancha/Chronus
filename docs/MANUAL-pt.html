@@ -106,7 +106,7 @@
 <li><a href="#8-o-relatório">O relatório</a></li>
 <li><a href="#9-como-ler-a-linha-do-tempo">Como ler a linha do tempo</a></li>
 <li><a href="#10-por-que-os-números-não-fecham">Por que os números não fecham</a></li>
-<li><a href="#11-estudo-por-amostragem-várias-tomadas">Estudo por amostragem: várias tomadas</a></li>
+<li><a href="#11-estudo-por-amostragem-vários-testes">Estudo por amostragem: vários testes</a></li>
 <li><a href="#12-o-relatório-de-amostragem">O relatório de amostragem</a></li>
 <li><a href="#13-comparando-estudos">Comparando estudos</a></li>
 <li><a href="#14-notas-e-fotos">Notas e fotos</a></li>
@@ -123,7 +123,7 @@
 <li><strong>O cronômetro nem sempre está rodando.</strong> Nem todo instante pertence a uma operação. Tempo morto só é contabilizado quando você o atribui explicitamente a alguma coisa.</li>
 <li><strong>Operações se sobrepõem.</strong> Dois operadores numa montagem, ou a máquina rodando enquanto o operador espera. Para o Chronus, simultaneidade é normal, não é erro.</li>
 <li><strong>Você corrige durante o processo.</strong> Operações são acrescentadas no meio do estudo, tempos são digitados quando você esquece de apertar o start, e uma medição é descartada e refeita.</li>
-<li><strong>Uma leitura não é uma medição.</strong> Um processo que se repete é cronometrado várias vezes e tirada a média, com as estatísticas para dizer se você já mediu o suficiente, e com a possibilidade de descartar a tomada em que a linha ficou parada (seção 11).</li>
+<li><strong>Uma leitura não é uma medição.</strong> Um processo que se repete é cronometrado várias vezes e tirada a média, com as estatísticas para dizer se você já mediu o suficiente, e com a possibilidade de descartar o teste em que a linha ficou parada (seção 11).</li>
 </ul>
 <p>Tudo fica salvo no computador em que o programa roda. Não há login, não há sincronização e não há servidor.</p>
 <hr />
@@ -142,7 +142,7 @@
 <h2 id="3-como-o-aplicativo-é-organizado">3. Como o aplicativo é organizado</h2>
 <pre><code>Projeto
  └─ Estudo
-     └─ Tomada  (uma no Estudo de Tempo, várias no Estudo por Amostragem)
+     └─ Teste  (um no Estudo de Tempo, vários no Estudo por Amostragem)
          └─ Operações (cronometradas individualmente)
 
 Catálogo — definições de operação reutilizáveis, compartilhadas entre estudos
@@ -152,11 +152,11 @@ Modelo   — uma sequência de operações reutilizável
 <li>Um <strong>Projeto</strong> agrupa estudos relacionados — normalmente uma célula, uma linha ou uma família de produtos.</li>
 <li>Um <strong>Estudo</strong> é uma investigação de uma sequência. Existem dois tipos, escolhidos na criação e alteráveis depois:
 <ul>
-<li><strong>Estudo de Tempo</strong> — medido uma vez. Uma tomada, e abrir o estudo leva direto até ela.</li>
+<li><strong>Estudo de Tempo</strong> — medido uma vez. Um teste, e abrir o estudo leva direto até ele.</li>
 <li><strong>Estudo por Amostragem</strong> — a mesma sequência medida várias vezes, com média, estatísticas e um veredito sobre o tamanho da amostra. Ver seção 11.</li>
 </ul>
 </li>
-<li>Uma <strong>Tomada</strong> é uma passagem pela sequência. A cronometragem funciona igual nos dois tipos, porque um Estudo de Tempo <em>é</em> um estudo com uma única tomada — não há uma segunda forma de usar o cronômetro para aprender.</li>
+<li>Um <strong>Teste</strong> é uma passagem pela sequência. A cronometragem funciona igual nos dois tipos, porque um Estudo de Tempo <em>é</em> um estudo com um único teste — não há uma segunda forma de usar o cronômetro para aprender.</li>
 <li>Uma <strong>Operação</strong> dentro de um estudo é uma <em>cópia</em> tirada do catálogo no momento em que você a adicionou. Editar o catálogo depois <strong>não</strong> altera estudos já realizados. Isso é proposital: um relatório de março não pode mudar sozinho porque alguém revisou um padrão em julho.</li>
 </ul>
 <h3 id="classificação">Classificação</h3>
@@ -485,38 +485,38 @@ Modelo   — uma sequência de operações reutilizável
 </ul>
 <p><strong>Eficiência de 153 % com uma operação em 95 %.</strong> A eficiência agregada é <code>Σ referência ÷ Σ observado</code> entre todas as operações que têm os dois valores — não é a média das porcentagens. Poucas operações bem abaixo do padrão dominam o total.</p>
 <hr />
-<h2 id="11-estudo-por-amostragem-várias-tomadas">11. Estudo por amostragem: várias tomadas</h2>
+<h2 id="11-estudo-por-amostragem-vários-testes">11. Estudo por amostragem: vários testes</h2>
 <p>Uma leitura não é uma medição de um processo que se repete. Cronometre o mesmo ciclo cinco vezes e você terá cinco números diferentes — a pergunta é qual é o tempo real, e o quanto você tem certeza disso. Um <strong>Estudo por Amostragem</strong> é a mesma sequência medida várias vezes, com média, e com as estatísticas para dizer se você já mediu o suficiente.</p>
 <p>Escolha <strong>Tipo de estudo → Estudo por Amostragem</strong> ao criar o estudo, ou mude depois na tela de edição. Todo o resto funciona exatamente como na seção 6: não há uma segunda forma de usar o cronômetro para aprender.</p>
-<h3 id="a-lista-de-tomadas">A lista de tomadas</h3>
-<p>Abrir um Estudo por Amostragem mostra as <strong>Tomadas</strong>, não a tela de cronometragem.</p>
-<p>Cada linha é uma passagem pela sequência: o número, quando foi cronometrada e quantas operações ela cobriu (<em>3 de 7 cronometradas</em>, ou <em>Nada cronometrado ainda</em>). <strong>Nova tomada</strong> cria mais uma. Toque em qualquer tomada para abrir nela a tela da seção 6 — sem mudança nenhuma, incluindo o Espaço e os alertas de ritmo.</p>
-<p>Um Estudo de Tempo é a mesma coisa com uma tomada só, então ele pula esta tela e abre direto a tela de cronometragem.</p>
-<p><strong>Os números das tomadas nunca são reaproveitados nem renumerados.</strong> <em>Tomada 4</em> num arquivo exportado, ou anotada num papel, significa a mesma tomada para sempre. Se você apagar uma tomada, a lista mostra a lacuna em vez de fechá-la silenciosamente.</p>
+<h3 id="a-lista-de-testes">A lista de testes</h3>
+<p>Abrir um Estudo por Amostragem mostra os <strong>Testes</strong>, não a tela de cronometragem.</p>
+<p>Cada linha é uma passagem pela sequência: o número, quando foi cronometrado e quantas operações ele cobriu (<em>3 de 7 cronometradas</em>, ou <em>Nada cronometrado ainda</em>). <strong>Novo teste</strong> cria mais um. Toque em qualquer teste para abrir nele a tela da seção 6 — sem mudança nenhuma, incluindo o Espaço e os alertas de ritmo.</p>
+<p>Um Estudo de Tempo é a mesma coisa com um teste só, então ele pula esta tela e abre direto a tela de cronometragem.</p>
+<p><strong>Os números dos testes nunca são reaproveitados nem renumerados.</strong> <em>Teste 4</em> num arquivo exportado, ou anotado num papel, significa o mesmo teste para sempre. Se você apagar um teste, a lista mostra a lacuna em vez de fechá-la silenciosamente.</p>
 <h3 id="editando-a-sequência-no-meio-do-caminho">Editando a sequência no meio do caminho</h3>
-<p>Você pode acrescentar, remover e reordenar operações a qualquer momento, inclusive depois de já ter tomadas cronometradas — uma medição ao longo de um turno inteiro certamente vai encontrar uma interrupção que precisa ser registrada, e recusar o registro empurraria esse tempo para <em>não atribuído</em>, que é exatamente onde tempo morto atribuível não deve ficar.</p>
+<p>Você pode acrescentar, remover e reordenar operações a qualquer momento, inclusive depois de já ter testes cronometrados — uma medição ao longo de um turno inteiro certamente vai encontrar uma interrupção que precisa ser registrada, e recusar o registro empurraria esse tempo para <em>não atribuído</em>, que é exatamente onde tempo morto atribuível não deve ficar.</p>
 <ul>
-<li>Uma operação acrescentada na tomada 4 simplesmente tem menos leituras que as vizinhas. O relatório mostra o <strong>n de cada operação</strong>, então a cobertura parcial fica visível em vez de ter que ser deduzida.</li>
-<li><strong>Excluir</strong> uma operação avisa quantas tomadas perdem medições, porque isso remove a evidência daquela linha de todas as tomadas, não só da que você está.</li>
+<li>Uma operação acrescentada no teste 4 simplesmente tem menos leituras que as vizinhas. O relatório mostra o <strong>n de cada operação</strong>, então a cobertura parcial fica visível em vez de ter que ser deduzida.</li>
+<li><strong>Excluir</strong> uma operação avisa quantos testes perdem medições, porque isso remove a evidência daquela linha de todos os testes, não só do que você está.</li>
 <li>Uma operação marcada como <strong>não planejada</strong> aparece com as estatísticas dela, mas fica fora do veredito do estudo. Uma interrupção cronometrada uma única vez travaria o estudo em &quot;não adequado&quot; para sempre, por causa de uma linha que não faz parte da sequência padrão.</li>
 </ul>
-<h3 id="descartando-uma-leitura-ruim-ou-uma-tomada-ruim">Descartando uma leitura ruim, ou uma tomada ruim</h3>
+<h3 id="descartando-uma-leitura-ruim-ou-um-teste-ruim">Descartando uma leitura ruim, ou um teste ruim</h3>
 <p>A cronoanálise descarta leituras anômalas antes de tirar a média. O Chronus permite fazer isso de forma explícita, e as regras são as mesmas nos dois níveis: <strong>excluir é reversível, tem motivo registrado e nunca é automático.</strong></p>
 <ul>
 <li><strong>Uma leitura</strong> — na matriz de leituras do relatório de amostragem (seção 12), <strong>Excluir esta leitura</strong>.</li>
-<li><strong>Uma tomada inteira</strong> — no menu da linha, na lista de tomadas, <strong>Excluir das estatísticas</strong>. Use quando a tomada em si foi ruim: a linha ficou sem material, o operador estava em treinamento. Aceita um motivo opcional, e a linha ganha a tarja <strong>Excluída</strong>.</li>
+<li><strong>Um teste inteiro</strong> — no menu da linha, na lista de testes, <strong>Excluir das estatísticas</strong>. Use quando o teste em si foi ruim: a linha ficou sem material, o operador estava em treinamento. Aceita um motivo opcional, e a linha ganha a tarja <strong>Excluído</strong>.</li>
 </ul>
 <blockquote>
-<p><strong>Excluir não é apagar.</strong> A medição continua no banco de dados, continua no relatório da própria tomada — a tomada realmente levou aquele tempo — e continua na planilha <strong>Segments</strong> de uma exportação. Ela só fica fora da média, do desvio, do CV e do veredito de tamanho da amostra. <strong>Voltar para as estatísticas</strong> desfaz isso quando você quiser.</p>
+<p><strong>Excluir não é apagar.</strong> A medição continua no banco de dados, continua no relatório do próprio teste — o teste realmente levou aquele tempo — e continua na planilha <strong>Segments</strong> de uma exportação. Ela só fica fora da média, do desvio, do CV e do veredito de tamanho da amostra. <strong>Voltar para as estatísticas</strong> desfaz isso quando você quiser.</p>
 </blockquote>
 <p>O relatório sempre informa quantas leituras foram excluídas, para que uma média nunca se apoie discretamente numa amostra menor do que parece.</p>
-<p><strong>O Chronus nunca exclui nada por conta própria.</strong> Não existe regra automática de outlier, porque com amostras desse tamanho a regra dos livros não funciona — um único ponto fora infla o desvio padrão o suficiente para se trazer de volta para dentro do limite, então com cinco tomadas ela normalmente não exclui nada, e quando dispara muda números que você não aprovou. Só você sabe se um ciclo longo foi legítimo.</p>
-<p><strong>Apagar uma tomada</strong> é recusado enquanto ela tiver medições — o aplicativo sugere excluí-la das estatísticas, o que preserva a evidência. Uma tomada vazia é apagada sem discussão, e um estudo mantém sempre pelo menos uma.</p>
-<p><strong>Relatório desta tomada</strong>, no menu da linha, abre o relatório completo da seção 8 só daquela tomada: os cartões de resumo, a linha do tempo, tudo. Uma tomada isolada <em>é</em> um estudo de tempo. É assim que você explica um valor fora da curva — o que rodava junto, onde houve pausa — <strong>antes</strong> de decidir excluí-lo, e não depois.</p>
+<p><strong>O Chronus nunca exclui nada por conta própria.</strong> Não existe regra automática de outlier, porque com amostras desse tamanho a regra dos livros não funciona — um único ponto fora infla o desvio padrão o suficiente para se trazer de volta para dentro do limite, então com cinco testes ela normalmente não exclui nada, e quando dispara muda números que você não aprovou. Só você sabe se um ciclo longo foi legítimo.</p>
+<p><strong>Apagar um teste</strong> é recusado enquanto ele tiver medições — o aplicativo sugere excluí-lo das estatísticas, o que preserva a evidência. Um teste vazio é apagado sem discussão, e um estudo mantém sempre pelo menos um.</p>
+<p><strong>Relatório deste teste</strong>, no menu da linha, abre o relatório completo da seção 8 só daquele teste: os cartões de resumo, a linha do tempo, tudo. Um teste isolado <em>é</em> um estudo de tempo. É assim que você explica um valor fora da curva — o que rodava junto, onde houve pausa — <strong>antes</strong> de decidir excluí-lo, e não depois.</p>
 <hr />
 <h2 id="12-o-relatório-de-amostragem">12. O relatório de amostragem</h2>
 <p>O botão de relatório na barra superior de um Estudo por Amostragem abre este, em vez do da seção 8. Ele responde a duas perguntas: <em>qual é o tempo</em> e <em>já medi o suficiente</em>.</p>
-<p>Ele é só agregado. Aqui <strong>não há linha do tempo, nem tempo total, nem simultâneo, nem não atribuído</strong> — de propósito. Essas grandezas descrevem uma passagem do cronômetro, e somá-las ou tirar média entre tomadas produz números que não descrevem nada. Elas ficam no relatório de cada tomada (seção 11).</p>
+<p>Ele é só agregado. Aqui <strong>não há linha do tempo, nem tempo total, nem simultâneo, nem não atribuído</strong> — de propósito. Essas grandezas descrevem uma passagem do cronômetro, e somá-las ou tirar média entre testes produz números que não descrevem nada. Elas ficam no relatório de cada teste (seção 11).</p>
 <h3 id="o-veredito">O veredito</h3>
 <p>No topo, em palavras:</p>
 <table>
@@ -528,28 +528,28 @@ Modelo   — uma sequência de operações reutilizável
 </thead>
 <tbody>
 <tr>
-<td><strong>Adequado — 6 necessárias</strong></td>
+<td><strong>Adequado — 6 necessários</strong></td>
 <td>Cada operação já tem pelo menos as leituras que o próprio n pede, na precisão que você definiu; 6 é o maior n entre elas</td>
 </tr>
 <tr>
-<td><strong>Não adequado — faltam 4 tomadas</strong></td>
+<td><strong>Não adequado — faltam 4 testes</strong></td>
 <td>Está faltando essa quantidade</td>
 </tr>
 <tr>
-<td><strong>Ainda não há tomadas suficientes para julgar</strong></td>
+<td><strong>Ainda não há testes suficientes para julgar</strong></td>
 <td>Alguma operação tem menos de duas leituras, então não há dispersão de onde extrapolar</td>
 </tr>
 <tr>
 <td><strong>Nada cronometrado ainda</strong></td>
-<td>Nenhuma operação tem leitura em nenhuma tomada</td>
+<td>Nenhuma operação tem leitura em nenhum teste</td>
 </tr>
 </tbody>
 </table>
-<p>Ao lado: os seus critérios (<em>95% de confiança · ±5%</em>), quantas tomadas você já fez e — quando está faltando — <strong>Determinado por: <em>operação</em></strong>.</p>
-<p><strong>Essa última linha é o ponto.</strong> As tomadas são feitas pela sequência inteira; não dá para acrescentar tomadas para uma operação só. Cada operação é julgada pelas suas próprias leituras, não pelo número de tomadas: uma incluída na tomada 5 de 8 tem quatro leituras, e são elas que contam. Então a operação mais longe do seu próprio n decide a resposta do estudo, e nomeá-la transforma o veredito em instrução — <em>mais quatro tomadas, e a Inspeção é quem precisa delas</em> — em vez de uma nota.</p>
+<p>Ao lado: os seus critérios (<em>95% de confiança · ±5%</em>), quantos testes você já fez e — quando está faltando — <strong>Determinado por: <em>operação</em></strong>.</p>
+<p><strong>Essa última linha é o ponto.</strong> Os testes são feitos pela sequência inteira; não dá para acrescentar testes para uma operação só. Cada operação é julgada pelas suas próprias leituras, não pelo número de testes: uma incluída no teste 5 de 8 tem quatro leituras, e são elas que contam. Então a operação mais longe do seu próprio n decide a resposta do estudo, e nomeá-la transforma o veredito em instrução — <em>mais quatro testes, e a Inspeção é quem precisa deles</em> — em vez de uma nota.</p>
 <p><strong>Nunca cronometradas: <em>operações</em></strong> aparece separado, porque incompleto não é a mesma coisa que inadequado. Uma operação que ninguém cronometrou ainda é falta de cobertura, não reprovação num teste de precisão.</p>
 <p>Os critérios são definidos por estudo, na tela de edição: <strong>Nível de confiança</strong> e <strong>Precisão (± % da média)</strong>. O padrão são os usuais 95% e ±5%.</p>
-<p>Ali você também pode definir a <strong>Meta de tomadas</strong>: quantas pretende fazer. Deixe vazio para não ter meta. A lista de tomadas e o relatório passam a mostrar <em>Meta: 3 de 5 tomadas</em>, contando as tomadas que não foram excluídas, e <em>Meta atingida</em> quando você chega lá. A meta não substitui o veredito: atingi-la não torna o estudo adequado. Quando você atinge a meta e o estudo ainda está faltando, e a meta é menor do que a variabilidade exige, o relatório avisa — <em>A meta de 5 está abaixo das 9 tomadas que Inspeção exige</em>.</p>
+<p>Ali você também pode definir a <strong>Meta de testes</strong>: quantos pretende fazer. Deixe vazio para não ter meta. A lista de testes e o relatório passam a mostrar <em>Meta: 3 de 5 testes</em>, contando os testes que não foram excluídos, e <em>Meta atingida</em> quando você chega lá. A meta não substitui o veredito: atingi-la não torna o estudo adequado. Quando você atinge a meta e o estudo ainda está faltando, e a meta é menor do que a variabilidade exige, o relatório avisa — <em>A meta de 5 está abaixo dos 9 testes que Inspeção exige</em>.</p>
 <h3 id="estatísticas-por-operação">Estatísticas por operação</h3>
 <p>Uma linha por operação:</p>
 <table>
@@ -581,19 +581,19 @@ Modelo   — uma sequência de operações reutilizável
 <td>Desvio padrão como percentual da média — comparável entre uma operação de 5 segundos e uma de 5 minutos</td>
 </tr>
 <tr>
-<td><strong>Necessárias</strong></td>
-<td>Tomadas exigidas pelos seus critérios</td>
+<td><strong>Necessários</strong></td>
+<td>Testes exigidos pelos seus critérios</td>
 </tr>
 </tbody>
 </table>
 <p>O <strong>CV</strong> é o número a observar. Um CV alto diz que a operação é inconsistente, o que normalmente é mais interessante que a média dela — uma operação inconsistente é uma que você melhora tornando-a repetível, antes de tentar torná-la mais rápida.</p>
-<p>Acima da tabela, <strong>Conteúdo de trabalho (tomada média)</strong> e a <strong>Eficiência</strong> agregada descrevem a tomada média como um todo.</p>
+<p>Acima da tabela, <strong>Conteúdo de trabalho (teste médio)</strong> e a <strong>Eficiência</strong> agregada descrevem o teste médio como um todo.</p>
 <h3 id="a-matriz-de-leituras">A matriz de leituras</h3>
-<p>Operações nas linhas, tomadas nas colunas, para você ver os números reais por trás de cada média e identificar o valor estranho a olho.</p>
+<p>Operações nas linhas, testes nas colunas, para você ver os números reais por trás de cada média e identificar o valor estranho a olho.</p>
 <ul>
 <li>Uma leitura excluída aparece riscada e continua visível — é evidência, não erro.</li>
 <li>Uma leitura <strong>digitada</strong> em vez de medida vem marcada, e a quantidade delas é informada junto com as estatísticas. Tempos digitados entram na média: um estudo transcrito do papel não teria estatística nenhuma se não entrassem. Mas um desvio padrão sobre números digitados significa muito pouco, e você só pode saber disso se for avisado.</li>
-<li>Um espaço em branco significa que aquela tomada nunca cronometrou aquela operação. Não é zero — um zero seria uma medição.</li>
+<li>Um espaço em branco significa que aquele teste nunca cronometrou aquela operação. Não é zero — um zero seria uma medição.</li>
 </ul>
 <p>Toque numa leitura para excluí-la ou trazê-la de volta.</p>
 <hr />
@@ -622,7 +622,7 @@ Modelo   — uma sequência de operações reutilizável
 </tr>
 <tr>
 <td><strong>x4 na sequência</strong></td>
-<td>O número é o total de quatro ocorrências daquela operação numa tomada</td>
+<td>O número é o total de quatro ocorrências daquela operação num teste</td>
 </tr>
 <tr>
 <td><em>em branco</em></td>
@@ -630,8 +630,8 @@ Modelo   — uma sequência de operações reutilizável
 </tr>
 </tbody>
 </table>
-<p><strong>Por que o n aparece em cada célula.</strong> &quot;O cordão de solda melhorou 6% desde março&quot; soa como uma conclusão até você notar que março foi um único aperto de cronômetro. Uma média de seis tomadas e uma leitura só são, de resto, o mesmo número na mesma coluna.</p>
-<p><strong>Por que as ocorrências são somadas, e não tiradas em média.</strong> Um ciclo de mandrilamento que inspeciona depois de cada passe de ferramenta tem quatro inspeções numa tomada. A célula mostra o <em>conteúdo de inspeção de uma tomada</em> — as quatro somadas — porque é esse número que muda quando o processo melhora. Tirar a média das ocorrências reportaria <strong>nenhuma mudança</strong> num processo que passou de quatro inspeções para duas, que é exatamente a melhoria que você abriu esta tela para ver. A quantidade é mostrada para que uma operação repetida nunca seja confundida com uma operação lenta.</p>
+<p><strong>Por que o n aparece em cada célula.</strong> &quot;O cordão de solda melhorou 6% desde março&quot; soa como uma conclusão até você notar que março foi um único aperto de cronômetro. Uma média de seis testes e uma leitura só são, de resto, o mesmo número na mesma coluna.</p>
+<p><strong>Por que as ocorrências são somadas, e não tiradas em média.</strong> Um ciclo de mandrilamento que inspeciona depois de cada passe de ferramenta tem quatro inspeções num teste. A célula mostra o <em>conteúdo de inspeção de um teste</em> — as quatro somadas — porque é esse número que muda quando o processo melhora. Tirar a média das ocorrências reportaria <strong>nenhuma mudança</strong> num processo que passou de quatro inspeções para duas, que é exatamente a melhoria que você abriu esta tela para ver. A quantidade é mostrada para que uma operação repetida nunca seja confundida com uma operação lenta.</p>
 <p>O nome e o tempo de referência da operação vêm do estudo <strong>mais recente</strong> da comparação: os nomes são copiados por estudo e legitimamente diferem, e &quot;estamos cumprindo o padrão&quot; se refere ao padrão que vale agora.</p>
 <h3 id="o-que-ficou-de-fora">O que ficou de fora</h3>
 <p>Abaixo da tabela, uma contagem explícita: <strong><em>n</em> operações fora da comparação — sem vínculo com o catálogo</strong>, com os nomes.</p>
@@ -651,7 +651,7 @@ Modelo   — uma sequência de operações reutilizável
 <h2 id="15-exportação">15. Exportação</h2>
 <p>Por qualquer tela de relatório. Dois formatos, duas finalidades — o PDF é o que você entrega para alguém, o XLSX é o que você trabalha.</p>
 <p>As durações são gravadas como segundos decimais, para se comportarem como números na planilha. Os nomes das abas permanecem em inglês independentemente do idioma do aplicativo, para que fórmulas construídas sobre uma exportação sobrevivam a uma troca de idioma. No Windows, a exportação abre uma janela para salvar o arquivo.</p>
-<h3 id="um-estudo-de-tempo-ou-uma-tomada-isolada">Um estudo de tempo, ou uma tomada isolada</h3>
+<h3 id="um-estudo-de-tempo-ou-um-teste-isolado">Um estudo de tempo, ou um teste isolado</h3>
 <p><strong>PDF.</strong> Cabeçalho do estudo, indicadores, distribuição por categoria, linha do tempo, Pareto de desperdícios, tabela de operações e as fotos anexadas. Layout fixo.</p>
 <p><strong>XLSX:</strong></p>
 <table>
@@ -678,7 +678,7 @@ Modelo   — uma sequência de operações reutilizável
 </table>
 <p>A aba <strong>Segments</strong> é a que você usa quando alguém questiona um resultado. Ela contém exatamente os intervalos que a linha do tempo desenha e dos quais o Simultâneo é calculado, então a sobreposição pode ser recalculada de forma independente e conferida contra os registros da máquina. Tempo digitado fica deliberadamente de fora — um número digitado não é uma medição.</p>
 <h3 id="um-estudo-por-amostragem">Um estudo por amostragem</h3>
-<p><strong>Uma planilha para o estudo inteiro</strong>, com todas as tomadas, uma linha por fato:</p>
+<p><strong>Uma planilha para o estudo inteiro</strong>, com todos os testes, uma linha por fato:</p>
 <table>
 <thead>
 <tr>
@@ -693,26 +693,26 @@ Modelo   — uma sequência de operações reutilizável
 </tr>
 <tr>
 <td>Statistics</td>
-<td>Uma linha por operação — n, média, mínimo, máximo, amplitude, desvio padrão, CV, tomadas necessárias</td>
+<td>Uma linha por operação — n, média, mínimo, máximo, amplitude, desvio padrão, CV, testes necessários</td>
 </tr>
 <tr>
 <td>Observations</td>
-<td>Uma linha por <strong>tomada × operação</strong> — a leitura, e se ela foi excluída ou digitada</td>
+<td>Uma linha por <strong>teste × operação</strong> — a leitura, e se ela foi excluída ou digitada</td>
 </tr>
 <tr>
 <td>Segments</td>
-<td>Como acima, com uma coluna <strong>Pass</strong> na frente</td>
+<td>Como acima, com uma coluna <strong>Testes</strong> na frente</td>
 </tr>
 </tbody>
 </table>
 <p><strong>A aba Observations é o que torna a média conferível.</strong> Filtre por <code>Excluded = 0</code>, tire a média da coluna de segundos e você chega ao número que o aplicativo informa. As marcações são gravadas como <code>1</code> e <code>0</code>, não como palavras, para que a coluna possa ser filtrada e somada. Existe um teste no Chronus que faz exatamente essa conferência, porque a garantia se deterioraria em silêncio sem ele.</p>
 <p>Dois detalhes que vale conhecer:</p>
 <ul>
-<li>Uma tomada que nunca cronometrou uma operação <strong>não gera linha nenhuma</strong>. Um zero seria uma medição e um espaço em branco seria uma leitura; a ausência é a única forma honesta de dizer &quot;não foi cronometrado aqui&quot;.</li>
-<li>Uma <strong>tomada excluída continua gerando as linhas de Segments</strong>. A exclusão é uma afirmação sobre a média, não sobre se o cronômetro rodou.</li>
+<li>Um teste que nunca cronometrou uma operação <strong>não gera linha nenhuma</strong>. Um zero seria uma medição e um espaço em branco seria uma leitura; a ausência é a única forma honesta de dizer &quot;não foi cronometrado aqui&quot;.</li>
+<li>Um <strong>teste excluído continua gerando as linhas de Segments</strong>. A exclusão é uma afirmação sobre a média, não sobre se o cronômetro rodou.</li>
 </ul>
-<p>A aba <strong>Statistics</strong> também traz o valor de <code>t</code> e os graus de liberdade, para você conferir a resposta à mão: coloque-os na fórmula de tamanho de amostra, n ≥ (t·s / (E·x̄))², e o n mostrado a satisfaz. É o menor n que satisfaz — uma passada a menos, com o seu próprio <code>t</code>, não satisfaria.</p>
-<p>O <strong>PDF</strong> começa pelas seções agregadas e termina com <strong>Tomadas em detalhe</strong> — um apêndice com o resumo e a linha do tempo de cada tomada. Um arquivo para entregar, em vez de onze para um estudo de dez tomadas.</p>
+<p>A aba <strong>Statistics</strong> também traz o valor de <code>t</code> e os graus de liberdade, para você conferir a resposta à mão: coloque-os na fórmula de tamanho de amostra, n ≥ (t·s / (E·x̄))², e o n mostrado a satisfaz. É o menor n que satisfaz — um teste a menos, com o seu próprio <code>t</code>, não satisfaria.</p>
+<p>O <strong>PDF</strong> começa pelas seções agregadas e termina com <strong>Testes em detalhe</strong> — um apêndice com o resumo e a linha do tempo de cada teste. Um arquivo para entregar, em vez de onze para um estudo de dez testes.</p>
 <h3 id="uma-comparação">Uma comparação</h3>
 <p>Pela tela de comparação (seção 13). Aqui os formatos também se dividem por finalidade:</p>
 <ul>
@@ -793,7 +793,7 @@ Modelo   — uma sequência de operações reutilizável
 <li><strong>Faixas de confiança no gráfico de tendência</strong> — a tendência mostra as médias, mas ainda não desenha o intervalo em volta delas, então &quot;isso ficou mesmo mais rápido&quot; continua sendo julgado a olho em vez de respondido</li>
 <li><strong>Versão para iPhone / iPad</strong></li>
 </ul>
-<p>Tempos, categorias, tomadas, estatísticas, relatórios, comparações e exportações estão completos e podem ser usados com confiança.</p>
+<p>Tempos, categorias, testes, estatísticas, relatórios, comparações e exportações estão completos e podem ser usados com confiança.</p>
 <hr />
 <h2 id="18-solução-de-problemas">18. Solução de problemas</h2>
 <p><strong>&quot;O Windows protegeu o seu PC&quot; ao iniciar.</strong> Esperado — o programa não tem assinatura digital. <strong>Mais informações → Executar assim mesmo</strong>.</p>
@@ -804,10 +804,10 @@ Modelo   — uma sequência de operações reutilizável
 <p><strong>O tempo não atribuído está muito alto.</strong> Alguém esqueceu de apertar o start, ou o estudo teve trechos longos que nunca foram atribuídos a nenhuma operação. Procure vãos largos na linha do tempo.</p>
 <p><strong>Zerei uma operação sem querer.</strong> A medição se perdeu — zerar descarta. Restaure o backup mais recente ou a cópia automática de ontem (seção 16), ou digite o tempo de novo manualmente.</p>
 <p><strong>O Espaço não faz nada.</strong> Ou há duas ou mais operações rodando ao mesmo tempo — escolha a linha e aperte <strong>Enter</strong> ou <strong>S</strong> (seção 6) — ou todas as operações já têm tempo.</p>
-<p><strong>O relatório de amostragem diz &quot;Ainda não há tomadas suficientes para julgar&quot;.</strong> Alguma operação tem só uma leitura, e uma leitura não tem dispersão de onde extrapolar. Faça outra tomada.</p>
-<p><strong>O relatório de amostragem não tem linha do tempo.</strong> Correto — uma linha do tempo descreve uma passagem do cronômetro, então ela fica no relatório de cada tomada. Abra uma tomada na lista e use <strong>Relatório desta tomada</strong> (seção 11).</p>
+<p><strong>O relatório de amostragem diz &quot;Ainda não há testes suficientes para julgar&quot;.</strong> Alguma operação tem só uma leitura, e uma leitura não tem dispersão de onde extrapolar. Faça outro teste.</p>
+<p><strong>O relatório de amostragem não tem linha do tempo.</strong> Correto — uma linha do tempo descreve uma passagem do cronômetro, então ela fica no relatório de cada teste. Abra um teste na lista e use <strong>Relatório deste teste</strong> (seção 11).</p>
 <p><strong>Falta um estudo na comparação, ou falta uma operação.</strong> Os estudos são relacionados pelas operações de catálogo que têm em comum (seção 13). Uma operação criada na hora dentro de um estudo não tem com o que ser relacionada — ela vai aparecer como <em>fora da comparação</em>. Monte as sequências a partir do catálogo para manter as comparações possíveis.</p>
-<p><strong>A comparação mostra um tempo muito maior do que eu medi.</strong> Verifique se há <strong>x_n_ na sequência</strong> embaixo do número: ele é o total daquela quantidade de ocorrências da operação numa tomada, não uma delas.</p>
+<p><strong>A comparação mostra um tempo muito maior do que eu medi.</strong> Verifique se há <strong>x_n_ na sequência</strong> embaixo do número: ele é o total daquela quantidade de ocorrências da operação num teste, não uma delas.</p>
 <p><strong>Meus estudos desapareceram depois de uma atualização.</strong> Configurações → Dados → <strong>Cópias automáticas</strong>, e restaure a de ontem. Depois use <strong>Salvar diagnóstico</strong> e envie o arquivo — é para essa falha que as cópias existem, e o log diz se o banco de dados foi atualizado na abertura.</p>
 
 </body>

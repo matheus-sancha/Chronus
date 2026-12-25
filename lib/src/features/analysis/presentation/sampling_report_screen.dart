@@ -20,8 +20,8 @@ import '../application/time_study_report.dart';
 /// The aggregate Sampling Study report (DESIGN.md §11.6).
 ///
 /// No Gantt, no elapsed, no simultaneous — those describe one run and mean
-/// nothing summed across passes. A single pass keeps its own Time Study report,
-/// opened from the pass list.
+/// nothing summed across tests. A single test keeps its own Time Study report,
+/// opened from the test list.
 class SamplingReportScreen extends ConsumerWidget {
   const SamplingReportScreen({
     super.key,
@@ -38,7 +38,7 @@ class SamplingReportScreen extends ConsumerWidget {
     final study = ref.watch(studyByIdProvider(studyId)).value;
     final operations = ref.watch(studyOperationsProvider(studyId)).value ??
         const <StudyOperation>[];
-    final passes = ref.watch(passesProvider(studyId)).value ?? const [];
+    final tests = ref.watch(testsProvider(studyId)).value ?? const [];
     final instances = ref.watch(studyInstancesProvider(studyId)).value ??
         const <OperationInstance>[];
     final segments = ref.watch(studySegmentsProvider(studyId)).value ??
@@ -53,53 +53,53 @@ class SamplingReportScreen extends ConsumerWidget {
     }
 
     // Instances and segments arrive as two flat lists for the whole study; the
-    // per-pass timing each pass's column is built from is bucketed here, once.
+    // per-test timing each test's column is built from is bucketed here, once.
     final segmentsByInstance = <String, List<OperationTimeSegment>>{};
     for (final segment in segments) {
       (segmentsByInstance[segment.operationInstanceId] ??= []).add(segment);
     }
-    final instancesByPass = <String, List<OperationInstance>>{};
+    final instancesByTest = <String, List<OperationInstance>>{};
     for (final instance in instances) {
-      (instancesByPass[instance.observationId] ??= []).add(instance);
+      (instancesByTest[instance.observationId] ??= []).add(instance);
     }
 
     final subtypeById = {for (final s in subtypes) s.id: s};
 
     // Built once and used twice: the aggregate report reads the timing, and the
-    // export's per-pass appendix reads the same Time Study reports the pass
+    // export's per-test appendix reads the same Time Study reports the test
     // list would open — so the artifact cannot disagree with the screen.
-    final perPass = [
-      for (final pass in passes)
+    final perTest = [
+      for (final test in tests)
         (
-          observation: pass.observation,
-          instances: instancesByPass[pass.id] ?? const <OperationInstance>[],
+          observation: test.observation,
+          instances: instancesByTest[test.id] ?? const <OperationInstance>[],
           segments: [
-            for (final instance in instancesByPass[pass.id] ?? const [])
+            for (final instance in instancesByTest[test.id] ?? const [])
               ...?segmentsByInstance[instance.id],
           ],
         ),
     ];
-    final timingByPass = {
-      for (final pass in perPass)
-        pass.observation.id: timingByOperation(
-          instances: pass.instances,
-          segments: pass.segments,
+    final timingByTest = {
+      for (final test in perTest)
+        test.observation.id: timingByOperation(
+          instances: test.instances,
+          segments: test.segments,
         ),
     };
 
     final report = buildSamplingReport(
       operations: operations,
-      passes: [
-        for (final pass in perPass)
-          PassTiming(
-            observation: pass.observation,
-            timingByOperation: timingByPass[pass.observation.id]!,
+      tests: [
+        for (final test in perTest)
+          TestTiming(
+            observation: test.observation,
+            timingByOperation: timingByTest[test.observation.id]!,
           ),
       ],
       subtypeById: subtypeById,
       confidenceLevel: study.confidenceLevel,
       relativePrecision: study.relativePrecision,
-      targetPasses: study.targetPasses,
+      targetTests: study.targetPasses,
     );
 
     final hasAnything = report.rows.any((r) => r.statistics != null);
@@ -113,23 +113,23 @@ class SamplingReportScreen extends ConsumerWidget {
             ExportButton.sampling(
               study: study,
               sampling: report,
-              passes: [
-                for (final pass in perPass)
-                  PassExport(
-                    observation: pass.observation,
+              tests: [
+                for (final test in perTest)
+                  TestExport(
+                    observation: test.observation,
                     report: buildTimeStudyReport(
                       operations: operations,
-                      timing: timingByPass[pass.observation.id]!,
+                      timing: timingByTest[test.observation.id]!,
                       subtypeById: subtypeById,
-                      segments: pass.segments,
+                      segments: test.segments,
                     ),
                   ),
               ],
-              // Photos are resolved from timing; any pass's map keys the same
+              // Photos are resolved from timing; any test's map keys the same
               // operations, so the first is as good as another.
-              timing: timingByPass.values.isEmpty
+              timing: timingByTest.values.isEmpty
                   ? const {}
-                  : timingByPass.values.first,
+                  : timingByTest.values.first,
             ),
         ],
       ),
@@ -161,7 +161,7 @@ Widget _sectionTitle(BuildContext context, String text) => Padding(
       child: Text(text, style: Theme.of(context).textTheme.titleMedium),
     );
 
-/// The headline: passes taken, whether that is enough, and what decides.
+/// The headline: tests taken, whether that is enough, and what decides.
 class _Adequacy extends StatelessWidget {
   const _Adequacy({required this.report});
 
@@ -197,7 +197,7 @@ class _Adequacy extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              l10n.samplingPassesTaken(adequacy.passesTaken),
+              l10n.samplingTestsTaken(adequacy.testsTaken),
               style: theme.textTheme.titleLarge,
             ),
             // The analyst's plan, beside the verdict and never instead of it:
@@ -338,7 +338,7 @@ class _StatisticsTable extends StatelessWidget {
   }
 }
 
-/// Operations down, passes across — the shape of the paper form, and where a
+/// Operations down, tests across — the shape of the paper form, and where a
 /// reading is excluded from.
 class _ReadingsMatrix extends ConsumerWidget {
   const _ReadingsMatrix({required this.report});
@@ -355,12 +355,12 @@ class _ReadingsMatrix extends ConsumerWidget {
         columnSpacing: 20,
         columns: [
           DataColumn(label: Text(l10n.studyOperationsSection)),
-          for (final pass in report.passes)
+          for (final test in report.tests)
             DataColumn(
               numeric: true,
               label: Text(
-                '${pass.number}',
-                style: pass.isExcluded
+                '${test.number}',
+                style: test.isExcluded
                     ? const TextStyle(decoration: TextDecoration.lineThrough)
                     : null,
               ),
@@ -392,12 +392,12 @@ class _ReadingsMatrix extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final timing = ref.read(timingRepositoryProvider);
 
-    // A reading excluded because its whole pass was cannot be rescued on its
-    // own — putting it back means putting the pass back, which is a pass-list
+    // A reading excluded because its whole test was cannot be rescued on its
+    // own — putting it back means putting the test back, which is a test-list
     // action. Saying so beats a control that appears to do nothing.
-    if (reading.excludedBy == ExcludedBy.pass) {
+    if (reading.excludedBy == ExcludedBy.test) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.readingExcludedByPass)),
+        SnackBar(content: Text(l10n.readingExcludedByTest)),
       );
       return;
     }
@@ -414,7 +414,7 @@ class _ReadingsMatrix extends ConsumerWidget {
     final reason = await showDialog<String>(
       context: context,
       builder: (_) => _ExcludeReadingDialog(
-        title: l10n.readingExcludeTitle(row.operation.name, reading.passNumber),
+        title: l10n.readingExcludeTitle(row.operation.name, reading.testNumber),
       ),
     );
     if (reason == null) return;
@@ -493,7 +493,7 @@ class _ExcludeReadingDialogState extends State<_ExcludeReadingDialog> {
             controller: _controller,
             autofocus: true,
             decoration: InputDecoration(
-              labelText: l10n.passExcludeReasonHint,
+              labelText: l10n.testExcludeReasonHint,
               border: const OutlineInputBorder(),
             ),
             onSubmitted: (value) => Navigator.of(context).pop(value),

@@ -62,19 +62,19 @@ void main() {
         updatedAt: DateTime(2026),
       );
 
-  /// One study, with a reading per pass for each operation given.
+  /// One study, with a reading per test for each operation given.
   ComparisonInput input(
     String id,
     DateTime when,
     List<StudyOperation> operations,
-    List<Map<String, int>> passes, {
+    List<Map<String, int>> tests, {
     StudyType? type,
   }) {
     final report = buildSamplingReport(
       operations: operations,
-      passes: [
-        for (var i = 0; i < passes.length; i++)
-          PassTiming(
+      tests: [
+        for (var i = 0; i < tests.length; i++)
+          TestTiming(
             observation: Observation(
               id: '$id-obs-$i',
               studyId: id,
@@ -83,7 +83,7 @@ void main() {
               createdAt: when,
             ),
             timingByOperation: {
-              for (final e in passes[i].entries) e.key: timed(e.value),
+              for (final e in tests[i].entries) e.key: timed(e.value),
             },
           ),
       ],
@@ -164,7 +164,7 @@ void main() {
   });
 
   test('reading counts travel with every figure', () {
-    // §11.9: a mean over six passes and one press of a stopwatch are otherwise
+    // §11.9: a mean over six tests and one press of a stopwatch are otherwise
     // the same number in the same column.
     final comparison = buildCrossStudyComparison([
       input('mar', DateTime(2026, 3, 1), [op('a', 1, catalogId: 'c1')],
@@ -179,7 +179,7 @@ void main() {
     expect(cells[1].readingCount, 3);
     expect(cells[1].isSingleReading, isFalse);
     expect(comparison.hasSingleReadings, isTrue);
-    // A Time Study needs no special case: one pass, mean = that reading.
+    // A Time Study needs no special case: one test, mean = that reading.
     expect(cells[0].meanMs, 1200);
     expect(cells[1].meanMs, closeTo(1050, 0.001));
   });
@@ -251,8 +251,8 @@ void main() {
     final operations = [op('a', 1, catalogId: 'c1')];
     final report = buildSamplingReport(
       operations: operations,
-      passes: [
-        PassTiming(
+      tests: [
+        TestTiming(
           observation: Observation(
             id: 'o1',
             studyId: 's',
@@ -262,7 +262,7 @@ void main() {
           ),
           timingByOperation: {'a': timed(1000)},
         ),
-        PassTiming(
+        TestTiming(
           observation: Observation(
             id: 'o2',
             studyId: 's',
@@ -320,7 +320,7 @@ void main() {
       final cell = comparison.rows.single.cells.single;
 
       expect(cell.occurrences, 4);
-      expect(cell.meanMs, 4000); // the inspection content of a pass, not 1000
+      expect(cell.meanMs, 4000); // the inspection content of a test, not 1000
     });
 
     test('summing is what makes a process improvement visible', () {
@@ -391,7 +391,7 @@ void main() {
       final comparison = buildCrossStudyComparison([
         input('mar', DateTime(2026, 3, 1), operations, [
           {'a': 1000, 'b': 1000},
-          {'a': 1100}, // only the first was timed in pass 2
+          {'a': 1100}, // only the first was timed in test 2
         ]),
       ]);
 

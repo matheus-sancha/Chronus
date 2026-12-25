@@ -4,14 +4,14 @@ import 'package:uuid/uuid.dart';
 import '../../../data/database/database.dart';
 import '../../diagnostics/application/diagnostics.dart';
 
-/// One pass, with enough about it to draw a row in the pass list without a
-/// second query per pass.
+/// One test, with enough about it to draw a row in the test list without a
+/// second query per test.
 ///
-/// [timedOperations] out of [totalOperations] is what tells the analyst a pass
+/// [timedOperations] out of [totalOperations] is what tells the analyst a test
 /// came out short — the operation the shift interrupted, which is exactly the
-/// pass they will want to look at before excluding it.
-class PassSummary {
-  const PassSummary({
+/// test they will want to look at before excluding it.
+class TestSummary {
+  const TestSummary({
     required this.observation,
     required this.timedOperations,
     required this.totalOperations,
@@ -29,7 +29,7 @@ class PassSummary {
 
   bool get isExcluded => observation.excludedAt != null;
 
-  /// True when nothing was ever measured or typed in this pass, which is the
+  /// True when nothing was ever measured or typed in this test, which is the
   /// only condition under which it may be deleted rather than excluded.
   bool get isEmpty => timedOperations == 0;
 
@@ -37,10 +37,10 @@ class PassSummary {
       totalOperations > 0 && timedOperations == totalOperations;
 }
 
-/// Data access for the passes of a study (DESIGN.md §11.1, §11.3).
+/// Data access for the tests of a study (DESIGN.md §11.1, §11.3).
 ///
 /// Separate from [TimingRepository] on purpose: that one is the stopwatch and
-/// works *inside* one pass, this one manages the set of them. Nothing here
+/// works *inside* one test, this one manages the set of them. Nothing here
 /// touches a segment.
 class ObservationRepository {
   ObservationRepository(this._db);
@@ -48,31 +48,31 @@ class ObservationRepository {
   final AppDatabase _db;
   static const _uuid = Uuid();
 
-  /// Every pass of a study, in sequence order, each with its completeness.
+  /// Every test of a study, in sequence order, each with its completeness.
   ///
   /// A single stream rather than one query per row: the list is rebuilt whenever
   /// any timing changes, and a per-row query would mean N+1 of them on every
   /// keystroke of a run.
-  Stream<List<PassSummary>> watchPasses(String studyId) {
+  Stream<List<TestSummary>> watchTests(String studyId) {
     final query = _db.select(_db.observations)
       ..where((t) => t.studyId.equals(studyId))
       ..orderBy([(t) => OrderingTerm.asc(t.sequenceIndex)]);
 
-    return query.watch().asyncMap((passes) async {
+    return query.watch().asyncMap((tests) async {
       final total = await (_db.selectOnly(_db.studyOperations)
             ..addColumns([_db.studyOperations.id.count()])
             ..where(_db.studyOperations.studyId.equals(studyId)))
           .map((r) => r.read(_db.studyOperations.id.count()) ?? 0)
           .getSingle();
 
-      // One pass over every instance of the study, bucketed in memory — cheaper
+      // One sweep over every instance of the study, bucketed in memory — cheaper
       // and simpler than a grouped join, at these row counts.
       final instances = await (_db.select(_db.operationInstances)
-            ..where((t) => t.observationId.isIn(passes.map((p) => p.id))))
+            ..where((t) => t.observationId.isIn(tests.map((p) => p.id))))
           .get();
       final segments = await _segmentedInstanceIds(studyId);
 
-      final timedByPass = <String, int>{};
+      final timedByTest = <String, int>{};
       for (final instance in instances) {
         // "Timed" means it carries a real time — a measured segment or a typed
         // override. An instance can exist with neither: adding a note or a photo
@@ -80,16 +80,16 @@ class ObservationRepository {
         final timed = instance.manualActualMs != null ||
             segments.contains(instance.id);
         if (timed) {
-          timedByPass[instance.observationId] =
-              (timedByPass[instance.observationId] ?? 0) + 1;
+          timedByTest[instance.observationId] =
+              (timedByTest[instance.observationId] ?? 0) + 1;
         }
       }
 
       return [
-        for (final pass in passes)
-          PassSummary(
-            observation: pass,
-            timedOperations: timedByPass[pass.id] ?? 0,
+        for (final test in tests)
+          TestSummary(
+            observation: test,
+            timedOperations: timedByTest[test.id] ?? 0,
             totalOperations: total,
           ),
       ];
@@ -101,16 +101,16 @@ class ObservationRepository {
         .watchSingle();
   }
 
-  /// Opens the next pass of a study.
+  /// Opens the next test of a study.
   ///
   /// The index comes from the study's own counter, **not from
-  /// `MAX(sequenceIndex) + 1`** — that would hand a deleted pass's number
+  /// `MAX(sequenceIndex) + 1`** — that would hand a deleted test's number
   /// straight back to the next one, and numbers are never reused (DESIGN.md
   /// §11.3). Reading and bumping the counter in one transaction is also what
   /// keeps two rapid presses from producing the same index, which the
   /// `{studyId, sequenceIndex}` unique key would reject.
-  Future<Observation> addPass(String studyId) async {
-    final pass = await _db.transaction(() async {
+  Future<Observation> addTest(String studyId) async {
+    final test = await _db.transaction(() async {
       final study = await (_db.select(_db.studies)
             ..where((t) => t.id.equals(studyId)))
           .getSingle();
@@ -129,16 +129,16 @@ class ObservationRepository {
               nextPassIndex: Value(study.nextPassIndex + 1)));
       return created;
     });
-    Diag.event('pass.add', 'pass=${pass.sequenceIndex + 1}');
-    return pass;
+    Diag.event('test.add', 'test=${test.sequenceIndex + 1}');
+    return test;
   }
 
-  /// Takes a pass out of the statistics, or puts it back.
+  /// Takes a test out of the statistics, or puts it back.
   ///
   /// Non-destructive and reversible (DESIGN.md §11.3): the measurements stay, the
-  /// pass keeps its own report and its rows in the Segments sheet, and only the
+  /// test keeps its own report and its rows in the Segments sheet, and only the
   /// aggregate ignores it. [reason] is stored beside the flag because "the line
-  /// was starved" is the difference between a discarded pass and a suspicious
+  /// was starved" is the difference between a discarded test and a suspicious
   /// one — and the analyst reading the report in a month is usually the one who
   /// needs telling.
   Future<void> setExcluded(String id, {required bool excluded, String? reason}) {
@@ -151,26 +151,26 @@ class ObservationRepository {
     ));
   }
 
-  /// Deletes a pass that never measured anything — one opened by mistake.
+  /// Deletes a test that never measured anything — one opened by mistake.
   ///
-  /// Returns false and does nothing if the pass holds any time, or if it is the
-  /// study's only pass. A pass with measurements is **excluded, not deleted**
-  /// (§11.3), and the invariant that a study always has at least one pass (§11.1)
+  /// Returns false and does nothing if the test holds any time, or if it is the
+  /// study's only test. A test with measurements is **excluded, not deleted**
+  /// (§11.3), and the invariant that a study always has at least one test (§11.1)
   /// is what lets everything downstream drop its null branch. The guard lives
   /// here rather than in the UI so neither can be bypassed by a second caller.
   Future<bool> deleteIfEmpty(String id) async {
     return _db.transaction(() async {
-      final pass = await (_db.select(_db.observations)
+      final test = await (_db.select(_db.observations)
             ..where((t) => t.id.equals(id)))
           .getSingleOrNull();
-      if (pass == null) return false;
+      if (test == null) return false;
 
       final siblings = await (_db.select(_db.observations)
-            ..where((t) => t.studyId.equals(pass.studyId)))
+            ..where((t) => t.studyId.equals(test.studyId)))
           .get();
       if (siblings.length <= 1) return false;
 
-      final segmented = await _segmentedInstanceIds(pass.studyId);
+      final segmented = await _segmentedInstanceIds(test.studyId);
       final instances = await (_db.select(_db.operationInstances)
             ..where((t) => t.observationId.equals(id)))
           .get();
@@ -179,7 +179,7 @@ class ObservationRepository {
       if (holdsTime) return false;
 
       await (_db.delete(_db.observations)..where((t) => t.id.equals(id))).go();
-      Diag.event('pass.delete', 'pass=${pass.sequenceIndex + 1}');
+      Diag.event('test.delete', 'test=${test.sequenceIndex + 1}');
       return true;
     });
   }

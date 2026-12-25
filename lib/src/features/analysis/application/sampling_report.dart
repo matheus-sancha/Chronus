@@ -8,18 +8,18 @@ import 'sampling_statistics.dart';
 /// The aggregate Sampling Study report (DESIGN.md §11.6).
 ///
 /// Deliberately has **no elapsed, no simultaneous, no unattributed and no
-/// Gantt**: those measure one run, and summing or averaging them across passes
+/// Gantt**: those measure one run, and summing or averaging them across tests
 /// produces figures that describe nothing — §4's `elapsed = covered +
-/// unattributed` holds within a pass and nowhere else. A single pass IS a time
-/// study, so it keeps its own `TimeStudyReport`, reached from the pass list.
+/// unattributed` holds within a test and nowhere else. A single test IS a time
+/// study, so it keeps its own `TimeStudyReport`, reached from the test list.
 ///
 /// Pure functions over rows, like `time_study_report.dart` and
 /// `sampling_statistics.dart`: the numbers have to be identical on screen, in
 /// the PDF and in the spreadsheet, which means exactly one place computes them.
 
-/// The timing of one pass, as the report consumes it.
-class PassTiming {
-  const PassTiming({required this.observation, required this.timingByOperation});
+/// The timing of one test, as the report consumes it.
+class TestTiming {
+  const TestTiming({required this.observation, required this.timingByOperation});
 
   final Observation observation;
   final Map<String, OperationTiming> timingByOperation;
@@ -33,14 +33,14 @@ enum ExcludedBy {
   /// This single reading was excluded (§11.3).
   reading,
 
-  /// The whole pass was, so every reading in it is out.
-  pass,
+  /// The whole test was, so every reading in it is out.
+  test,
 }
 
-/// One operation's time in one pass — the cell of the readings matrix.
+/// One operation's time in one test — the cell of the readings matrix.
 class Reading {
   const Reading({
-    required this.passNumber,
+    required this.testNumber,
     required this.observationId,
     required this.ms,
     required this.isManual,
@@ -48,11 +48,11 @@ class Reading {
     required this.reason,
   });
 
-  final int passNumber;
+  final int testNumber;
   final String observationId;
 
-  /// Null when the operation was not timed in this pass at all — a hole, which
-  /// §11.2 allows: an operation added at pass 4 simply has fewer readings.
+  /// Null when the operation was not timed in this test at all — a hole, which
+  /// §11.2 allows: an operation added at test 4 simply has fewer readings.
   final int? ms;
 
   /// Typed rather than measured. Counts toward the statistics and is marked,
@@ -70,7 +70,7 @@ class Reading {
   bool get isIncluded => ms != null && excludedBy == null;
 }
 
-/// One operation across every pass.
+/// One operation across every test.
 class SamplingReportRow {
   SamplingReportRow({
     required this.operation,
@@ -83,7 +83,7 @@ class SamplingReportRow {
   final StudyOperation operation;
   final OperationSubtype? subtype;
 
-  /// One per pass, in pass order — including the passes that did not time this
+  /// One per test, in test order — including the tests that did not time this
   /// operation, so the matrix is rectangular and a hole is visible as a hole.
   final List<Reading> readings;
 
@@ -100,7 +100,7 @@ class SamplingReportRow {
   int get manualCount =>
       readings.where((r) => r.isIncluded && r.isManual).length;
 
-  /// True when no pass ever produced a time for this operation. Reported as
+  /// True when no test ever produced a time for this operation. Reported as
   /// coverage rather than as a failure — incomplete and inadequate are
   /// different problems (§11.5).
   bool get isNeverTimed => readings.every((r) => r.ms == null);
@@ -137,21 +137,21 @@ enum AdequacyState {
   nothingTimed,
 }
 
-/// Whether the study has enough passes, and which operation decides.
+/// Whether the study has enough tests, and which operation decides.
 ///
 /// **The worst included operation governs** (§11.5). Each operation is judged
-/// by its **own** included readings, not by the passes taken: a hole or an
+/// by its **own** included readings, not by the tests taken: a hole or an
 /// excluded reading is a smaller n (§11.2, §11.3), so an operation added at
-/// pass 5 of 8 can be short while the pass count looks ample. Passes are taken
-/// through the whole sequence — you cannot add passes for one operation alone —
+/// test 5 of 8 can be short while the test count looks ample. Tests are taken
+/// through the whole sequence — you cannot add tests for one operation alone —
 /// so the operation furthest short is the binding one, and naming it turns a
 /// grade into an instruction.
 class SamplingAdequacy {
   const SamplingAdequacy({
     required this.state,
     required this.governing,
-    required this.passesTaken,
-    required this.passesRequired,
+    required this.testsTaken,
+    required this.testsRequired,
     required this.shortfall,
     required this.neverTimed,
   });
@@ -162,47 +162,47 @@ class SamplingAdequacy {
   /// knows what to go and re-time.
   final SamplingReportRow? governing;
 
-  /// Passes that count — excluded ones are not among them. Context, not the
+  /// Tests that count — excluded ones are not among them. Context, not the
   /// verdict's yardstick: an operation's n can be smaller than this.
-  final int passesTaken;
+  final int testsTaken;
 
   /// What the governing operation asks for. Null unless [state] is
   /// [AdequacyState.adequate] or [AdequacyState.notAdequate].
-  final int? passesRequired;
+  final int? testsRequired;
 
-  /// Passes still needed for the governing operation: its required n minus its
+  /// Tests still needed for the governing operation: its required n minus its
   /// own included readings. Zero unless [state] is [AdequacyState.notAdequate].
   final int shortfall;
 
-  /// Operations no pass ever timed. Coverage, not failure.
+  /// Operations no test ever timed. Coverage, not failure.
   final List<StudyOperation> neverTimed;
 
   bool get isAdequate => state == AdequacyState.adequate;
 }
 
-/// The analyst's target number of passes, beside the passes taken
+/// The analyst's target number of tests, beside the tests taken
 /// (DESIGN.md §11.12).
 ///
 /// A plan, never a verdict: reaching it says nothing about whether the study
 /// is adequate. That stays [SamplingAdequacy]'s answer, shown beside it.
-class PassTarget {
-  const PassTarget({required this.passes, required this.taken});
+class TestTarget {
+  const TestTarget({required this.tests, required this.taken});
 
-  /// How many passes the analyst set out to take.
-  final int passes;
+  /// How many tests the analyst set out to take.
+  final int tests;
 
-  /// Included passes — the same count as [SamplingAdequacy.passesTaken], so
-  /// "3 of 5" and "3 passes taken" can never disagree.
+  /// Included tests — the same count as [SamplingAdequacy.testsTaken], so
+  /// "3 of 5" and "3 tests taken" can never disagree.
   final int taken;
 
-  bool get isReached => taken >= passes;
+  bool get isReached => taken >= tests;
 }
 
 /// The assembled Sampling Study report.
 class SamplingReport {
   SamplingReport({
     required this.rows,
-    required this.passes,
+    required this.tests,
     required this.adequacy,
     required this.confidenceLevel,
     required this.relativePrecision,
@@ -215,17 +215,17 @@ class SamplingReport {
 
   final List<SamplingReportRow> rows;
 
-  /// Every pass, in order — the columns of the readings matrix. Excluded passes
+  /// Every test, in order — the columns of the readings matrix. Excluded tests
   /// are here too: they are shown struck out rather than dropped, so the reader
-  /// can see that a pass was taken and what happened to it.
-  final List<PassTiming> passes;
+  /// can see that a test was taken and what happened to it.
+  final List<TestTiming> tests;
 
   final SamplingAdequacy adequacy;
   final double confidenceLevel;
   final double relativePrecision;
 
   /// Null when the study has no target, and then nothing else here changes.
-  final PassTarget? target;
+  final TestTarget? target;
 
   /// The target has been reached, the study is still not adequate, and the
   /// target itself is below what the governing operation calls for (§11.12).
@@ -238,10 +238,10 @@ class SamplingReport {
     return t != null &&
         t.isReached &&
         adequacy.state == AdequacyState.notAdequate &&
-        adequacy.passesRequired! > t.passes;
+        adequacy.testsRequired! > t.tests;
   }
 
-  /// Σ of the per-operation means — the work content of a representative pass.
+  /// Σ of the per-operation means — the work content of a representative test.
   /// Not an elapsed time, and deliberately not called one.
   final double meanWorkContentMs;
 
@@ -251,8 +251,8 @@ class SamplingReport {
   /// Σ reference ÷ Σ mean, over operations having both (§3.6).
   final double? efficiency;
 
-  int get includedPassCount => passes.where((p) => !p.isExcluded).length;
-  int get excludedPassCount => passes.where((p) => p.isExcluded).length;
+  int get includedTestCount => tests.where((p) => !p.isExcluded).length;
+  int get excludedTestCount => tests.where((p) => p.isExcluded).length;
 
   /// Total readings left out, at either grain — the report always states this
   /// beside the statistics rather than quietly shrinking n (§11.3).
@@ -272,16 +272,16 @@ class SamplingWasteParetoBar {
 
 SamplingReport buildSamplingReport({
   required List<StudyOperation> operations,
-  required List<PassTiming> passes,
+  required List<TestTiming> tests,
   required Map<String, OperationSubtype> subtypeById,
   required double confidenceLevel,
   required double relativePrecision,
-  int? targetPasses,
+  int? targetTests,
   int? nowMs,
 }) {
   final ordered = [...operations]
     ..sort((a, b) => a.orderIndex.compareTo(b.orderIndex));
-  final orderedPasses = [...passes]
+  final orderedTests = [...tests]
     ..sort((a, b) => a.observation.sequenceIndex
         .compareTo(b.observation.sequenceIndex));
   final now = nowMs ?? DateTime.now().millisecondsSinceEpoch;
@@ -295,29 +295,29 @@ SamplingReport buildSamplingReport({
 
   for (final op in ordered) {
     final readings = <Reading>[];
-    for (final pass in orderedPasses) {
-      final timing = pass.timingByOperation[op.id];
+    for (final test in orderedTests) {
+      final timing = test.timingByOperation[op.id];
       final instance = timing?.instance;
       final ms = timing?.actualMs(now);
       readings.add(Reading(
-        passNumber: pass.number,
-        observationId: pass.observation.id,
+        testNumber: test.number,
+        observationId: test.observation.id,
         ms: ms,
         isManual: instance?.manualActualMs != null,
-        // A reading in an excluded pass is out whether or not it was itself
+        // A reading in an excluded test is out whether or not it was itself
         // flagged; reporting which of the two it was lets the analyst put the
-        // pass back and see the reading return.
+        // test back and see the reading return.
         excludedBy: ms == null
             ? null
             : instance?.excludedAt != null
                 ? ExcludedBy.reading
-                : pass.isExcluded
-                    ? ExcludedBy.pass
+                : test.isExcluded
+                    ? ExcludedBy.test
                     : null,
         reason: instance?.excludedAt != null
             ? instance?.exclusionReason
-            : pass.isExcluded
-                ? pass.observation.exclusionReason
+            : test.isExcluded
+                ? test.observation.exclusionReason
                 : null,
       ));
     }
@@ -329,7 +329,7 @@ SamplingReport buildSamplingReport({
     final statistics = statisticsFor(included);
     final sampleSize = statistics == null
         ? null
-        : requiredPasses(
+        : requiredTests(
             statistics: statistics,
             confidenceLevel: confidenceLevel,
             relativePrecision: relativePrecision,
@@ -344,8 +344,8 @@ SamplingReport buildSamplingReport({
     );
     rows.add(row);
 
-    // Roll-ups run on the MEAN, so they describe a representative pass rather
-    // than the total across however many passes happen to have been taken.
+    // Roll-ups run on the MEAN, so they describe a representative test rather
+    // than the total across however many tests happen to have been taken.
     final mean = statistics?.mean;
     if (mean != null) {
       meanWorkContent += mean;
@@ -367,16 +367,16 @@ SamplingReport buildSamplingReport({
       .toList()
     ..sort((a, b) => b.ms.compareTo(a.ms));
 
-  final adequacy = _adequacy(rows, orderedPasses);
+  final adequacy = _adequacy(rows, orderedTests);
   return SamplingReport(
     rows: rows,
-    passes: orderedPasses,
+    tests: orderedTests,
     adequacy: adequacy,
     confidenceLevel: confidenceLevel,
     relativePrecision: relativePrecision,
-    target: targetPasses == null
+    target: targetTests == null
         ? null
-        : PassTarget(passes: targetPasses, taken: adequacy.passesTaken),
+        : TestTarget(tests: targetTests, taken: adequacy.testsTaken),
     meanWorkContentMs: meanWorkContent,
     workContentByCategory: workByCategory,
     wastePareto: pareto,
@@ -386,20 +386,20 @@ SamplingReport buildSamplingReport({
 }
 
 SamplingAdequacy _adequacy(
-    List<SamplingReportRow> rows, List<PassTiming> passes) {
+    List<SamplingReportRow> rows, List<TestTiming> tests) {
   final neverTimed = [
     for (final row in rows)
       if (row.isNeverTimed) row.operation,
   ];
   final judged = rows.where((r) => r.countsTowardVerdict).toList();
-  final passesTaken = passes.where((p) => !p.isExcluded).length;
+  final testsTaken = tests.where((p) => !p.isExcluded).length;
 
   if (judged.isEmpty) {
     return SamplingAdequacy(
       state: AdequacyState.nothingTimed,
       governing: null,
-      passesTaken: passesTaken,
-      passesRequired: null,
+      testsTaken: testsTaken,
+      testsRequired: null,
       shortfall: 0,
       neverTimed: neverTimed,
     );
@@ -413,15 +413,15 @@ SamplingAdequacy _adequacy(
     return SamplingAdequacy(
       state: AdequacyState.notDeterminable,
       governing: undecidable.first,
-      passesTaken: passesTaken,
-      passesRequired: null,
+      testsTaken: testsTaken,
+      testsRequired: null,
       shortfall: 0,
       neverTimed: neverTimed,
     );
   }
 
   // Each operation against its OWN n (§11.5): a hole or an excluded reading
-  // leaves it fewer readings than there are passes (§11.2).
+  // leaves it fewer readings than there are tests (§11.2).
   int shortOf(SamplingReportRow r) =>
       math.max(0, r.sampleSize!.required_! - r.includedCount);
 
@@ -439,8 +439,8 @@ SamplingAdequacy _adequacy(
   return SamplingAdequacy(
     state: short.isEmpty ? AdequacyState.adequate : AdequacyState.notAdequate,
     governing: governing,
-    passesTaken: passesTaken,
-    passesRequired: governing.sampleSize!.required_!,
+    testsTaken: testsTaken,
+    testsRequired: governing.sampleSize!.required_!,
     shortfall: shortOf(governing),
     neverTimed: neverTimed,
   );

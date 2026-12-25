@@ -732,73 +732,74 @@ class AppLocalizationsEs extends AppLocalizations {
       'Anotado. Se envía junto al guardar el diagnóstico.';
 
   @override
-  String get passesTitle => 'Tomas';
+  String get testsTitle => 'Pruebas';
 
   @override
-  String passLabel(int number) {
-    return 'Toma $number';
+  String testLabel(int number) {
+    return 'Prueba $number';
   }
 
   @override
-  String get passAdd => 'Nueva toma';
+  String get testAdd => 'Nueva prueba';
 
   @override
-  String passTimedCount(int timed, int total) {
+  String testTimedCount(int timed, int total) {
     return '$timed de $total cronometradas';
   }
 
   @override
-  String get passNothingTimed => 'Nada cronometrado aún';
+  String get testNothingTimed => 'Nada cronometrado aún';
 
   @override
-  String get passExcludedBadge => 'Excluida';
+  String get testExcludedBadge => 'Excluida';
 
   @override
-  String get passExclude => 'Excluir de las estadísticas';
+  String get testExclude => 'Excluir de las estadísticas';
 
   @override
-  String get passInclude => 'Devolver a las estadísticas';
+  String get testInclude => 'Devolver a las estadísticas';
 
   @override
-  String passExcludeTitle(String pass) {
-    return '¿Excluir la $pass?';
+  String testExcludeTitle(String test) {
+    return '¿Excluir la $test?';
   }
 
   @override
-  String get passExcludeMessage =>
+  String get testExcludeMessage =>
       'Conserva sus mediciones y su propio informe — solo queda fuera de los promedios. Puedes revertirlo cuando quieras.';
 
   @override
-  String get passExcludeReasonHint => '¿Por qué? (p. ej., línea sin material)';
+  String get testExcludeReasonHint => '¿Por qué? (p. ej., línea sin material)';
 
   @override
-  String get passDelete => 'Eliminar toma';
+  String get testDelete => 'Eliminar prueba';
 
   @override
-  String get passDeleteBlocked =>
-      'Esta toma tiene mediciones. Mejor exclúyela — así la evidencia se conserva.';
+  String get testDeleteBlocked =>
+      'Esta prueba tiene mediciones. Mejor exclúyela — así la evidencia se conserva.';
 
   @override
-  String get passDeleteLastBlocked => 'Un estudio conserva al menos una toma.';
+  String get testDeleteLastBlocked =>
+      'Un estudio conserva al menos una prueba.';
 
   @override
-  String passDeleteConfirmTitle(String pass) {
-    return '¿Eliminar la $pass?';
+  String testDeleteConfirmTitle(String test) {
+    return '¿Eliminar la $test?';
   }
 
   @override
-  String get passDeleteConfirmMessage =>
+  String get testDeleteConfirmMessage =>
       'No se cronometró nada en ella. El número no se reutiliza.';
 
   @override
-  String get passReport => 'Informe de esta toma';
+  String get testReport => 'Informe de esta prueba';
 
   @override
   String get samplingReportTitle => 'Informe de muestreo';
 
   @override
   String get samplingReportEmpty =>
-      'Cronometra una operación en al menos una toma para ver el informe.';
+      'Cronometra una operación en al menos una prueba para ver el informe.';
 
   @override
   String samplingCriteria(String confidence, String precision) {
@@ -806,8 +807,8 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String samplingPassesTaken(int taken) {
-    return '$taken tomas realizadas';
+  String samplingTestsTaken(int taken) {
+    return '$taken pruebas realizadas';
   }
 
   @override
@@ -817,7 +818,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String samplingNotAdequate(int shortfall) {
-    return 'No adecuado — faltan $shortfall tomas';
+    return 'No adecuado — faltan $shortfall pruebas';
   }
 
   @override
@@ -825,7 +826,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get samplingNotDeterminable =>
-      'Aún no hay tomas suficientes para juzgar';
+      'Aún no hay pruebas suficientes para juzgar';
 
   @override
   String get samplingNothingTimed => 'Nada cronometrado aún';
@@ -842,7 +843,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String samplingTarget(int taken, int target) {
-    return 'Meta: $taken de $target tomas';
+    return 'Meta: $taken de $target pruebas';
   }
 
   @override
@@ -850,18 +851,18 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String samplingTargetBelowNeed(int target, int required, String operation) {
-    return 'La meta de $target está por debajo de las $required tomas que $operation requiere';
+    return 'La meta de $target está por debajo de las $required pruebas que $operation requiere';
   }
 
   @override
-  String get studyTargetPasses => 'Meta de tomas';
+  String get studyTargetTests => 'Meta de pruebas';
 
   @override
-  String get studyTargetPassesHelper =>
+  String get studyTargetTestsHelper =>
       'Opcional; déjelo vacío para no tener meta. El veredicto sigue indicando si esa cantidad basta.';
 
   @override
-  String get studyTargetPassesInvalid =>
+  String get studyTargetTestsInvalid =>
       'Introduzca un número entero de 1 o más';
 
   @override
@@ -903,7 +904,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get samplingMeanWorkContent => 'Contenido de trabajo (toma media)';
+  String get samplingMeanWorkContent => 'Contenido de trabajo (prueba media)';
 
   @override
   String get readingExclude => 'Excluir esta lectura';
@@ -912,16 +913,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get readingInclude => 'Devolver esta lectura';
 
   @override
-  String readingExcludeTitle(String operation, int pass) {
-    return '¿Excluir $operation, toma $pass?';
+  String readingExcludeTitle(String operation, int test) {
+    return '¿Excluir $operation, prueba $test?';
   }
 
   @override
   String get readingExcludeMessage =>
-      'La medición se conserva y sigue apareciendo en el informe de esa toma. Solo queda fuera de los promedios.';
+      'La medición se conserva y sigue apareciendo en el informe de esa prueba. Solo queda fuera de los promedios.';
 
   @override
-  String get readingExcludedByPass => 'Excluida junto con toda la toma.';
+  String get readingExcludedByTest => 'Excluida junto con toda la prueba.';
 
   @override
   String get studyCriteriaSection => 'Tamaño de la muestra';
@@ -939,7 +940,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get colMax => 'Máx';
 
   @override
-  String get samplingAppendixTitle => 'Tomas en detalle';
+  String get samplingAppendixTitle => 'Pruebas en detalle';
 
   @override
   String get compareAction => 'Comparar estudios';

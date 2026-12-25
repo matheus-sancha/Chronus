@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-/// Statistics across the passes of a Sampling Study, and how many passes the
+/// Statistics across the tests of a Sampling Study, and how many tests the
 /// observed variability actually calls for (DESIGN.md §4, §11).
 ///
 /// Pure functions over plain numbers: no database rows, no widgets. The whole
@@ -8,7 +8,7 @@ import 'dart:math' as math;
 /// testable in isolation and identical wherever they are shown — screen, PDF or
 /// spreadsheet.
 
-/// One operation's spread across the passes that measured it.
+/// One operation's spread across the tests that measured it.
 class OperationStatistics {
   const OperationStatistics({
     required this.times,
@@ -18,7 +18,7 @@ class OperationStatistics {
     required this.standardDeviation,
   });
 
-  /// The measured times that went in, in pass order. Kept so a report can show
+  /// The measured times that went in, in test order. Kept so a report can show
   /// what the summary was computed from.
   final List<int> times;
 
@@ -28,9 +28,9 @@ class OperationStatistics {
 
   /// **Sample** standard deviation (divides by n−1), not the population one.
   ///
-  /// These passes are a sample of an ongoing process, never the whole of it, and
+  /// These tests are a sample of an ongoing process, never the whole of it, and
   /// the sample-size formula this feeds assumes the same. Null with fewer than
-  /// two passes, where spread is not defined rather than zero.
+  /// two tests, where spread is not defined rather than zero.
   final double? standardDeviation;
 
   int get count => times.length;
@@ -76,14 +76,14 @@ OperationStatistics? statisticsFor(List<int> times) {
 /// Why a sample size could not be computed, so a report can say which rather
 /// than showing a blank.
 enum SampleSizeUnavailable {
-  /// Fewer than two passes: no spread to extrapolate from.
-  tooFewPasses,
+  /// Fewer than two tests: no spread to extrapolate from.
+  tooFewTests,
 
   /// A zero mean — nothing to express a relative precision against.
   zeroMean,
 }
 
-/// How many passes the observed variability calls for, and whether we are there.
+/// How many tests the observed variability calls for, and whether we are there.
 class SampleSizeVerdict {
   const SampleSizeVerdict({
     required this.required_,
@@ -98,7 +98,7 @@ class SampleSizeVerdict {
         tValue = null,
         degreesOfFreedom = null;
 
-  /// Passes needed. Null when [unavailable] says why not.
+  /// Tests needed. Null when [unavailable] says why not.
   final int? required_;
 
   final int have;
@@ -106,7 +106,7 @@ class SampleSizeVerdict {
   /// The t value and degrees of freedom the answer came from.
   ///
   /// Shown in the report on purpose: Student's t asks for one to three more
-  /// passes than the Z formula in most textbooks, so without these an analyst
+  /// tests than the Z formula in most textbooks, so without these an analyst
   /// checking the tool by hand finds a disagreement and no way to explain it.
   /// With them they can look the value up and see it is right.
   final double? tValue;
@@ -115,11 +115,11 @@ class SampleSizeVerdict {
   final SampleSizeUnavailable? unavailable;
 
   /// True when a perfectly consistent operation needs nothing more. Also true
-  /// once enough passes exist.
+  /// once enough tests exist.
   bool get isAdequate => required_ != null && have >= required_!;
 }
 
-/// Passes required for [statistics] at [confidenceLevel] and [relativePrecision].
+/// Tests required for [statistics] at [confidenceLevel] and [relativePrecision].
 ///
 /// Uses **Student's t** rather than the Z formula found in most cronoanálise
 /// texts. The answer is the **smallest n ≥ 2** that meets
@@ -127,14 +127,14 @@ class SampleSizeVerdict {
 ///     n ≥ ⌈( t(n − 1) · s / (E · x̄) )²⌉
 ///
 /// Z assumes a known population deviation and a large sample; these studies have
-/// five to ten passes, where that understates what is needed. t depends on the
+/// five to ten tests, where that understates what is needed. t depends on the
 /// degrees of freedom, which depend on the answer, so the answer is searched
 /// for upward from 2 rather than computed in one step (DESIGN.md §11.5).
 ///
 /// The right-hand side never grows as n does (t only falls with df), so the
 /// first n that meets it is the answer, and it depends only on s, x̄ and the
-/// criteria — never on how many passes happen to exist.
-SampleSizeVerdict requiredPasses({
+/// criteria — never on how many tests happen to exist.
+SampleSizeVerdict requiredTests({
   required OperationStatistics statistics,
   required double confidenceLevel,
   required double relativePrecision,
@@ -142,7 +142,7 @@ SampleSizeVerdict requiredPasses({
   final sd = statistics.standardDeviation;
   if (sd == null) {
     return SampleSizeVerdict.unavailable(
-      SampleSizeUnavailable.tooFewPasses,
+      SampleSizeUnavailable.tooFewTests,
       have: statistics.count,
     );
   }
@@ -155,7 +155,7 @@ SampleSizeVerdict requiredPasses({
 
   // A perfectly repeatable operation needs no more evidence than it has. Stated
   // explicitly because the formula would otherwise return zero, which reads as
-  // "no passes required" rather than "this one is settled".
+  // "no tests required" rather than "this one is settled".
   if (sd == 0) {
     final df = statistics.count - 1;
     return SampleSizeVerdict(

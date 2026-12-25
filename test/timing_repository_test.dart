@@ -199,7 +199,7 @@ void main() {
       opA = ops[0].id;
       opB = ops[1].id;
       opC = ops[2].id;
-      // Every action below is scoped to a pass (DESIGN.md §11.1); the caller
+      // Every action below is scoped to a test (DESIGN.md §11.1); the caller
       // resolves it once, which is exactly what the workspace does.
       obsId = await timing.ensureObservationId(studyId);
     });
@@ -213,7 +213,7 @@ void main() {
           OperationTiming(instance: null, segments: const []);
     }
 
-    test('ensureObservationId creates one pass and then only reads it',
+    test('ensureObservationId creates one test and then only reads it',
         () async {
       // Called once per workspace, not once per action — so it has to be
       // idempotent, or a second press would collide on {studyId, sequenceIndex}.
@@ -372,7 +372,7 @@ void main() {
       expect(instance.excludedAt, isNotNull);
       expect(instance.exclusionReason, 'wire feed jam'); // trimmed
       // §11.3: the measurement stays. It is out of the aggregate, not gone —
-      // this pass's own report and the Segments sheet still carry it.
+      // this test's own report and the Segments sheet still carry it.
       expect((await timingOf(opA)).measuredMs(), measured);
       expect((await timing.watchSegments(obsId).first), isNotEmpty);
 
@@ -409,7 +409,7 @@ void main() {
       expect(ins.orderIndex, lessThan(2.0)); // between A(1) and B(2)
     });
 
-    test('discardRun clears the measurements but keeps the pass itself',
+    test('discardRun clears the measurements but keeps the test itself',
         () async {
       await timing.start(observationId: obsId, studyOperationId: opA);
       await sequence.insertUnplannedAfter(
@@ -421,9 +421,9 @@ void main() {
 
       await timing.discardRun(obsId);
 
-      // The pass survives with its sequenceIndex intact (DESIGN.md §11.1):
-      // throwing away a run is not un-taking the pass, and renumbering would
-      // make "Pass 4" in an exported file point somewhere else.
+      // The test survives with its sequenceIndex intact (DESIGN.md §11.1):
+      // throwing away a run is not un-taking the test, and renumbering would
+      // make "Test 4" in an exported file point somewhere else.
       final obs = await timing.watchObservation(studyId).first;
       expect(obs, isNotNull);
       expect(obs!.id, obsId);

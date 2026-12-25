@@ -163,12 +163,12 @@ class AppDatabase extends _$AppDatabase {
             // foreign key to point at the temporary table.
             await m.alterTable(TableMigration(studyOperations));
 
-            // Every study owns pass 1 (§11.1). Studies that were opened but
+            // Every study owns test 1 (§11.1). Studies that were opened but
             // never timed have no observation at all, and the invariant the rest
             // of Phase 7 is built on is that one always exists.
             //
             // sequenceIndex 0, matching what the engine has always inserted —
-            // 1 here would collide with the next pass created for a study that
+            // 1 here would collide with the next test created for a study that
             // already had one.
             //
             // Written through the typed API rather than as raw SQL, which is
@@ -191,7 +191,7 @@ class AppDatabase extends _$AppDatabase {
                     id: _uuid.v4(),
                     studyId: study.id,
                     sequenceIndex: 0,
-                    // The study's own date, not today's: a pass backfilled for a
+                    // The study's own date, not today's: a test backfilled for a
                     // study run in March did not happen at upgrade time.
                     performedAt: study.performedAt,
                     createdAt: now,
@@ -200,10 +200,10 @@ class AppDatabase extends _$AppDatabase {
               }
             });
 
-            // The never-reused pass counter (§11.3), seeded past whatever each
-            // study already has. Last, so the backfilled passes above are
-            // counted — a study seeded to 0 would hand pass 1's number out
-            // again on the first Add pass.
+            // The never-reused test counter (§11.3), seeded past whatever each
+            // study already has. Last, so the backfilled tests above are
+            // counted — a study seeded to 0 would hand test 1's number out
+            // again on the first Add test.
             await customStatement(
               'UPDATE studies SET next_pass_index = COALESCE('
               '(SELECT MAX(o.sequence_index) + 1 FROM observations o '
@@ -214,7 +214,7 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(appSettings, appSettings.starterCatalogSeededAt);
           }
           if (from < 8) {
-            // The analyst's target number of passes (DESIGN.md §11.12).
+            // The analyst's target number of tests (DESIGN.md §11.12).
             // Nullable with no default: every existing study has no target,
             // and a study with none reports exactly as it did before.
             await m.addColumn(studies, studies.targetPasses);

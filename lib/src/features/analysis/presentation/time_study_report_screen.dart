@@ -32,11 +32,11 @@ class TimeStudyReportScreen extends ConsumerWidget {
   final String projectId;
   final String studyId;
 
-  /// The pass to report on. Null means the study's first — which for a Time
+  /// The test to report on. Null means the study's first — which for a Time
   /// Study is its only one.
   ///
-  /// A single pass **is** a time study (DESIGN.md §11.6), so a Sampling Study's
-  /// per-pass report is this same screen with the pass named, rather than a
+  /// A single test **is** a time study (DESIGN.md §11.6), so a Sampling Study's
+  /// per-test report is this same screen with the test named, rather than a
   /// parallel implementation that could drift from it.
   final String? observationId;
 
@@ -68,16 +68,16 @@ class TimeStudyReportScreen extends ConsumerWidget {
       segments: segments,
     );
 
-    final pass = observationId == null
+    final test = observationId == null
         ? null
-        : ref.watch(passProvider(observationId!)).value;
+        : ref.watch(testProvider(observationId!)).value;
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(pass == null
+        title: Text(test == null
             ? l10n.reportTitle
             : '${l10n.reportTitle} · '
-                '${l10n.passLabel(pass.sequenceIndex + 1)}'),
+                '${l10n.testLabel(test.sequenceIndex + 1)}'),
         actions: [
           // Same gate as the body: nothing timed, nothing worth exporting.
           if (study != null && report.totalWorkContentMs > 0)

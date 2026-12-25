@@ -108,7 +108,7 @@ void main() {
       expect(await projectNames(), ['Cell 4 baseline']);
     });
 
-    test('restores a study\'s target number of passes', () async {
+    test('restores a study\'s target number of tests', () async {
       // §11.12. The copy lists columns from the live schema, so a new column
       // travels without being named — this pins that it does.
       await addProject('p1', 'Cell 4 baseline');

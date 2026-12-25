@@ -250,7 +250,7 @@ class _RecordingTiming extends TimingRepository {
   final List<OperationTimeSegment> segments;
   final calls = <String>[];
 
-  /// Always a pass, never null: a study has had one from creation since §11.1,
+  /// Always a test, never null: a study has had one from creation since §11.1,
   /// and the Time Study workspace waits on this before it will build.
   @override
   Stream<Observation?> watchObservation(String studyId) => Stream.value(

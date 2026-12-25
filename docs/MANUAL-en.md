@@ -18,7 +18,7 @@ Internal preview · Covers the Windows build · [Versão em português](MANUAL-p
 8. [The report](#8-the-report)
 9. [Reading the timeline](#9-reading-the-timeline)
 10. [Why the numbers do not add up](#10-why-the-numbers-do-not-add-up)
-11. [Sampling studies: taking several passes](#11-sampling-studies-taking-several-passes)
+11. [Sampling studies: taking several tests](#11-sampling-studies-taking-several-tests)
 12. [The sampling report](#12-the-sampling-report)
 13. [Comparing studies](#13-comparing-studies)
 14. [Notes and photos](#14-notes-and-photos)
@@ -67,7 +67,7 @@ Paste that into the File Explorer address bar to open it. Because your data is s
 ```
 Project
  └─ Study
-     └─ Pass  (one for a Time Study, several for a Sampling Study)
+     └─ Test  (one for a Time Study, several for a Sampling Study)
          └─ Operations (timed individually)
 
 Catalog  — reusable operation definitions, shared across all studies
@@ -76,9 +76,9 @@ Template — a reusable ordered sequence of operations
 
 - A **Project** groups related studies — usually a cell, a line, or a product family.
 - A **Study** is one investigation of a sequence. It comes in two types, chosen when you create it and changeable later:
-  - **Time Study** — measured once. One pass, and opening the study takes you straight to it.
+  - **Time Study** — measured once. One test, and opening the study takes you straight to it.
   - **Sampling Study** — the same sequence measured several times, then averaged, with statistics and a sample-size verdict. See §11.
-- A **Pass** is one run through the sequence. Everything about timing works identically in either type, because a Time Study *is* a study with a single pass — there is no second way to run a stopwatch to learn.
+- A **Test** is one run through the sequence. Everything about timing works identically in either type, because a Time Study *is* a study with a single test — there is no second way to run a stopwatch to learn.
 - An **Operation** inside a study is a *copy* taken from the catalog at the moment you added it. Editing the catalog later will **not** change studies you have already run. That is deliberate: a report from March must not silently change because someone revised a standard in July.
 
 ### Classification
@@ -317,46 +317,46 @@ Total elapsed = covered time + unattributed time
 
 ---
 
-## 11. Sampling studies: taking several passes
+## 11. Sampling studies: taking several tests
 
 One reading is not a measurement of a repeating process. Time the same cycle five times and you get five different numbers — the question is what the real time is, and how sure you are. A **Sampling Study** is the same sequence measured several times, averaged, with the statistics to say whether you have measured enough.
 
 Set **Study type → Sampling Study** when you create the study, or change it later from the edit screen. Everything else works exactly as in §6: there is no second way to run a stopwatch to learn.
 
-### The pass list
+### The test list
 
-Opening a Sampling Study shows its **Passes**, not the workspace.
+Opening a Sampling Study shows its **Tests**, not the workspace.
 
-Each row is one run through the sequence: its number, when it was timed, and how many operations it covered (*3 of 7 timed*, or *Nothing timed yet*). **New pass** adds one. Tap any pass to open the workspace from §6 on it — unchanged, including Space and the pace alerts.
+Each row is one run through the sequence: its number, when it was timed, and how many operations it covered (*3 of 7 timed*, or *Nothing timed yet*). **New test** adds one. Tap any test to open the workspace from §6 on it — unchanged, including Space and the pace alerts.
 
-A Time Study is the same thing with a single pass, so it skips this screen and opens the workspace directly.
+A Time Study is the same thing with a single test, so it skips this screen and opens the workspace directly.
 
-**Pass numbers are never reused and never renumbered.** *Pass 4* in an exported file, or written on a sheet of paper, means the same pass forever. Delete a pass and the list shows the gap rather than quietly closing it.
+**Test numbers are never reused and never renumbered.** *Test 4* in an exported file, or written on a sheet of paper, means the same test forever. Delete a test and the list shows the gap rather than quietly closing it.
 
 ### Editing the sequence part-way through
 
-You can add, remove and reorder operations at any point, including after passes have been timed — a run across a whole shift will certainly hit an interruption that needs recording, and refusing to record it would push its time into *unattributed*, which is exactly where attributed dead time should not go.
+You can add, remove and reorder operations at any point, including after tests have been timed — a run across a whole shift will certainly hit an interruption that needs recording, and refusing to record it would push its time into *unattributed*, which is exactly where attributed dead time should not go.
 
-- An operation added at pass 4 simply has fewer readings than its neighbours. The report shows **n per operation**, so partial coverage is visible rather than something you have to infer.
-- **Deleting** an operation warns you how many passes lose measurements, because it removes that row's evidence from every pass, not just the one you are in.
+- An operation added at test 4 simply has fewer readings than its neighbours. The report shows **n per operation**, so partial coverage is visible rather than something you have to infer.
+- **Deleting** an operation warns you how many tests lose measurements, because it removes that row's evidence from every test, not just the one you are in.
 - An operation marked **unplanned** is shown with its statistics but left out of the study-level verdict. An interruption timed once would otherwise pin the study at "not adequate" forever, for a row that is not part of the standard sequence.
 
-### Throwing out a bad reading, or a bad pass
+### Throwing out a bad reading, or a bad test
 
 Cronoanálise discards anomalous readings before averaging. Chronus lets you do that explicitly, and the rules are the same at both levels: **exclusion is reversible, attributed, and never automatic.**
 
 - **One reading** — from the readings matrix in the sampling report (§12), **Exclude this reading**.
-- **A whole pass** — from its row menu in the pass list, **Exclude from statistics**. Use this when the run itself was rubbish: the line was starved, the operator was training. It carries an optional reason, and the row is badged **Excluded**.
+- **A whole test** — from its row menu in the test list, **Exclude from statistics**. Use this when the run itself was rubbish: the line was starved, the operator was training. It carries an optional reason, and the row is badged **Excluded**.
 
-> **Excluding is not deleting.** The measurement stays in the database, stays in that pass's own report — the pass really did take that long — and stays in the **Segments** sheet of an export. It is only left out of the mean, the deviation, the CV and the sample-size verdict. **Put back in the statistics** undoes it at any time.
+> **Excluding is not deleting.** The measurement stays in the database, stays in that test's own report — the test really did take that long — and stays in the **Segments** sheet of an export. It is only left out of the mean, the deviation, the CV and the sample-size verdict. **Put back in the statistics** undoes it at any time.
 
 The report always states how many readings were excluded, so a mean can never quietly rest on a smaller sample than it appears to.
 
-**Chronus never excludes anything on its own.** It has no automatic outlier rule, because at these sample sizes the textbook one does not work — a single outlier inflates the standard deviation enough to bring itself back inside the bound, so with five passes it usually excludes nothing, and when it does fire it changes numbers you never agreed to. Only you know whether a long cycle was legitimate.
+**Chronus never excludes anything on its own.** It has no automatic outlier rule, because at these sample sizes the textbook one does not work — a single outlier inflates the standard deviation enough to bring itself back inside the bound, so with five tests it usually excludes nothing, and when it does fire it changes numbers you never agreed to. Only you know whether a long cycle was legitimate.
 
-**Deleting a pass** is refused while it holds measurements — the app tells you to exclude it instead, which keeps the evidence. An empty pass deletes without argument, and a study always keeps at least one.
+**Deleting a test** is refused while it holds measurements — the app tells you to exclude it instead, which keeps the evidence. An empty test deletes without argument, and a study always keeps at least one.
 
-**Report for this pass**, from the row menu, opens the full §8 report for that pass alone: summary tiles, timeline, the lot. A single pass *is* a time study. This is how you explain an outlier — what ran alongside it, where it paused — **before** deciding to exclude it, rather than after.
+**Report for this test**, from the row menu, opens the full §8 report for that test alone: summary tiles, timeline, the lot. A single test *is* a time study. This is how you explain an outlier — what ran alongside it, where it paused — **before** deciding to exclude it, rather than after.
 
 ---
 
@@ -364,7 +364,7 @@ The report always states how many readings were excluded, so a mean can never qu
 
 The toolbar report button on a Sampling Study opens this instead of §8. It answers two questions: *what is the time*, and *have I measured enough*.
 
-It is aggregate only. There is deliberately **no timeline, no total elapsed, no simultaneous and no unattributed** here — those describe one run of the clock, and averaging them across passes produces figures that do not describe anything. They live in each pass's own report (§11).
+It is aggregate only. There is deliberately **no timeline, no total elapsed, no simultaneous and no unattributed** here — those describe one run of the clock, and averaging them across tests produces figures that do not describe anything. They live in each test's own report (§11).
 
 ### The verdict
 
@@ -373,19 +373,19 @@ At the top, in words:
 | What you see | What it means |
 |---|---|
 | **Adequate — 6 needed** | Every operation has at least as many readings as its own n asks for, at the precision you set; 6 is the largest n among them |
-| **Not adequate — 4 more passes** | You are short, by that many |
-| **Not enough passes to judge yet** | Some operation has fewer than two readings, so there is no spread to extrapolate from |
-| **Nothing timed yet** | No operation has a reading in any pass |
+| **Not adequate — 4 more tests** | You are short, by that many |
+| **Not enough tests to judge yet** | Some operation has fewer than two readings, so there is no spread to extrapolate from |
+| **Nothing timed yet** | No operation has a reading in any test |
 
-Beside it: your criteria (*95 % confidence · ±5 %*), how many passes you have taken, and — when you are short — **Governed by: _operation_**.
+Beside it: your criteria (*95 % confidence · ±5 %*), how many tests you have taken, and — when you are short — **Governed by: _operation_**.
 
-**That last line is the point.** Passes are taken through the whole sequence; you cannot add passes for one operation alone. Each operation is judged by its own readings, not by the number of passes: one added at pass 5 of 8 has four readings, and those are what count. So the operation furthest short of its own n decides the answer for the study, and naming it turns the verdict into an instruction — *four more passes, and Inspect is what needs them* — instead of a grade.
+**That last line is the point.** Tests are taken through the whole sequence; you cannot add tests for one operation alone. Each operation is judged by its own readings, not by the number of tests: one added at test 5 of 8 has four readings, and those are what count. So the operation furthest short of its own n decides the answer for the study, and naming it turns the verdict into an instruction — *four more tests, and Inspect is what needs them* — instead of a grade.
 
 **Never timed: _operations_** is listed separately, because incomplete is not the same as inadequate. An operation nobody has timed yet is missing coverage, not failing a precision test.
 
 Set the criteria per study on the edit screen: **Confidence level** and **Precision (± % of the mean)**. They default to the usual 95 % and ±5 %.
 
-You can also set a **Target number of passes** there: how many you mean to take. Leave it empty for no target. The pass list and the report then show *Target: 3 of 5 passes*, counting the passes that are not excluded, and *Target reached* once you get there. The target does not replace the verdict: reaching it does not make a study adequate. When you reach it and the study is still short, and your target is lower than what the variability calls for, the report says so — *The target of 5 is below the 9 passes Inspect calls for*.
+You can also set a **Target number of tests** there: how many you mean to take. Leave it empty for no target. The test list and the report then show *Target: 3 of 5 tests*, counting the tests that are not excluded, and *Target reached* once you get there. The target does not replace the verdict: reaching it does not make a study adequate. When you reach it and the study is still short, and your target is lower than what the variability calls for, the report says so — *The target of 5 is below the 9 tests Inspect calls for*.
 
 ### Per-operation statistics
 
@@ -398,19 +398,19 @@ One row per operation:
 | **Range** | Largest reading minus smallest |
 | **Std dev** | Spread of the readings |
 | **CV** | Standard deviation as a percentage of the mean — comparable between a 5-second and a 5-minute operation |
-| **Needed** | Passes required for your criteria |
+| **Needed** | Tests required for your criteria |
 
 A high **CV** is the number to watch. It says the operation is inconsistent, which is usually more interesting than its mean — an inconsistent operation is one you can improve by making it repeatable, before trying to make it faster.
 
-Above the table, **Work content (mean pass)** and the aggregate **Efficiency** describe the average pass as a whole.
+Above the table, **Work content (mean test)** and the aggregate **Efficiency** describe the average test as a whole.
 
 ### The readings matrix
 
-Operations down, passes across, so you can see the actual numbers behind every mean and spot the odd one out by eye.
+Operations down, tests across, so you can see the actual numbers behind every mean and spot the odd one out by eye.
 
 - An excluded reading is struck through and stays visible — it is evidence, not a mistake.
 - A reading that was **entered by hand** rather than measured is marked, and the count of them is stated with the statistics. Typed times do count toward the mean: a study transcribed from paper would otherwise have no statistics at all. But a standard deviation over typed numbers means very little, and you can only know that if you are told.
-- A blank means that pass never timed that operation. Not a zero — a zero would be a measurement.
+- A blank means that test never timed that operation. Not a zero — a zero would be a measurement.
 
 Tap a reading to exclude it or put it back.
 
@@ -434,12 +434,12 @@ Every figure carries the things that decide whether it can be trusted:
 |---|---|
 | **n = 6** | How many readings stand behind the figure |
 | **○** | A single reading, not a mean |
-| **x4 in the sequence** | The figure is the total of four occurrences of that operation in one pass |
+| **x4 in the sequence** | The figure is the total of four occurrences of that operation in one test |
 | *blank* | That study never timed this operation |
 
-**Why n is on every cell.** "Weld seam improved 6 % since March" reads as a finding until you notice March was one press of a stopwatch. A mean over six passes and a single reading are otherwise the same number in the same column.
+**Why n is on every cell.** "Weld seam improved 6 % since March" reads as a finding until you notice March was one press of a stopwatch. A mean over six tests and a single reading are otherwise the same number in the same column.
 
-**Why occurrences are summed, not averaged.** A boring cycle that inspects after every tool pass has four inspections in one pass. The cell shows the *inspection content of a pass* — all four added up — because that is the figure that changes when the process improves. Averaging them instead would report **no change** when a process went from inspecting four times to twice, which is precisely the improvement you opened this screen to see. The count is shown so a repeated operation is never mistaken for a slow one.
+**Why occurrences are summed, not averaged.** A boring cycle that inspects after every tool pass has four inspections in one test. The cell shows the *inspection content of a test* — all four added up — because that is the figure that changes when the process improves. Averaging them instead would report **no change** when a process went from inspecting four times to twice, which is precisely the improvement you opened this screen to see. The count is shown so a repeated operation is never mistaken for a slow one.
 
 The operation's name and reference standard come from the **newest** study in the comparison: names are snapshotted per study and legitimately differ, and "are we meeting it" means the standard in force now.
 
@@ -474,7 +474,7 @@ From any report screen. Two formats, two jobs — the PDF is what you hand to so
 
 Durations are written as decimal seconds so they behave as numbers in a spreadsheet. Sheet names stay in English regardless of app language, so formulas built on top of an export survive a language change. On Windows, export opens a save dialog.
 
-### A time study, or a single pass
+### A time study, or a single test
 
 **PDF.** Study header, summary tiles, category breakdown, the timeline, the waste Pareto, the operations table, and any attached photos. One fixed layout.
 
@@ -490,25 +490,25 @@ The **Segments** sheet is the one to reach for when somebody challenges a result
 
 ### A sampling study
 
-**One workbook for the whole study**, every pass included, one row per fact:
+**One workbook for the whole study**, every test included, one row per fact:
 
 | Sheet | Contents |
 |---|---|
 | Summary | Header, your criteria, the verdict, the governing operation |
-| Statistics | One row per operation — n, mean, min, max, range, std dev, CV, passes needed |
-| Observations | One row per **pass × operation** — the reading, and whether it was excluded or entered by hand |
-| Segments | As above, with a leading **Pass** column |
+| Statistics | One row per operation — n, mean, min, max, range, std dev, CV, tests needed |
+| Observations | One row per **test × operation** — the reading, and whether it was excluded or entered by hand |
+| Segments | As above, with a leading **Tests** column |
 
 **Observations is what makes the mean checkable.** Filter it to `Excluded = 0`, average the seconds column, and you will land on the number the app reports. The flags are written as `1` and `0`, not as words, so the column filters and sums. There is a test in Chronus that performs exactly that check, because the guarantee would otherwise rot silently.
 
 Two details worth knowing:
 
-- A pass that never timed an operation contributes **no row at all**. A zero would be a measurement and a blank would be a reading; absence is the only honest encoding of "not timed here".
-- An **excluded pass still contributes its Segments rows**. Exclusion is a statement about the average, not about whether the clock ran.
+- A test that never timed an operation contributes **no row at all**. A zero would be a measurement and a blank would be a reading; absence is the only honest encoding of "not timed here".
+- An **excluded test still contributes its Segments rows**. Exclusion is a statement about the average, not about whether the clock ran.
 
-The **Statistics** sheet also carries the `t` value and degrees of freedom, so you can check the answer by hand: put them into the sample-size formula, n ≥ (t·s / (E·x̄))², and the n shown meets it. It is the smallest n that does — one fewer pass, with its own `t`, would not.
+The **Statistics** sheet also carries the `t` value and degrees of freedom, so you can check the answer by hand: put them into the sample-size formula, n ≥ (t·s / (E·x̄))², and the n shown meets it. It is the smallest n that does — one fewer test, with its own `t`, would not.
 
-The **PDF** leads with the aggregate sections and follows with **Passes in detail** — an appendix carrying each pass's summary and timeline. One file to hand over, rather than eleven for a ten-pass study.
+The **PDF** leads with the aggregate sections and follows with **Tests in detail** — an appendix carrying each test's summary and timeline. One file to hand over, rather than eleven for a ten-test study.
 
 ### A comparison
 
@@ -584,7 +584,7 @@ This is an internal preview. These are designed but not yet available:
 - **Confidence bands on the comparison trend** — the trend shows the means; it does not yet draw the interval around them, so "did this actually get faster" is still eyeballed rather than answered
 - **iPhone / iPad version**
 
-Times, categories, passes, statistics, reports, comparisons and exports are complete and safe to rely on.
+Times, categories, tests, statistics, reports, comparisons and exports are complete and safe to rely on.
 
 ---
 
@@ -606,12 +606,12 @@ Times, categories, passes, statistics, reports, comparisons and exports are comp
 
 **Space does nothing.** Either two or more operations are running at once — pick a row and press **Enter** or **S** instead (§6) — or every operation already has a time.
 
-**The sampling report says "Not enough passes to judge yet".** Some operation has only one reading, and one reading has no spread to extrapolate from. Take another pass.
+**The sampling report says "Not enough tests to judge yet".** Some operation has only one reading, and one reading has no spread to extrapolate from. Take another test.
 
-**The sampling report has no timeline.** Correct — a timeline describes one run of the clock, so it lives in each pass's own report. Open a pass from the list and use **Report for this pass** (§11).
+**The sampling report has no timeline.** Correct — a timeline describes one run of the clock, so it lives in each test's own report. Open a test from the list and use **Report for this test** (§11).
 
 **A study is missing from the comparison, or an operation is.** Studies are matched by the catalog operations they share (§13). An operation created on the spot inside one study has nothing to match against — it will be listed under *not compared*. Build sequences from the catalog to keep comparisons possible.
 
-**The comparison shows a much larger time than I measured.** Check for **x_n_ in the sequence** under the figure: it is the total of that many occurrences of the operation in one pass, not one of them.
+**The comparison shows a much larger time than I measured.** Check for **x_n_ in the sequence** under the figure: it is the total of that many occurrences of the operation in one test, not one of them.
 
 **My studies vanished after an upgrade.** Settings → Data → **Automatic copies**, and restore yesterday's. Then **Save diagnostics** and send it on — that is the failure the copies exist for, and the log says whether the database was upgraded at launch.

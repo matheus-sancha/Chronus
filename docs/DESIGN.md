@@ -43,9 +43,9 @@ Chronus lets a manufacturing engineer or technician stand at a machine and, one-
 ```
 Project
  └─ Study (Time Study | Sampling Study)
-     ├─ Operation instance (snapshot from Catalog)  ← Time Study: one pass
-     └─ Observation (Sampling Study only: N passes)
-          └─ Operation instance (per pass)
+     ├─ Operation instance (snapshot from Catalog)  ← Time Study: one test
+     └─ Observation (Sampling Study only: N tests)
+          └─ Operation instance (per test)
 
 Catalog (reusable operation definitions)  ── referenced by hidden id from instances
 Template (reusable ordered sequence + default settings)
@@ -53,8 +53,8 @@ Template (reusable ordered sequence + default settings)
 
 ### 3.2 Study types
 
-- **Time Study** — one ordered pass through operations, timed live.
-- **Sampling Study** — a container of **multiple observations**; each observation is one timed pass through the same operation set, **reusing the same per-operation timing engine** (§3.5). Aggregated across passes (mean, min, max, range, std dev, coefficient of variation, % deviation vs standard).
+- **Time Study** — one **test**: one ordered run through the operations, timed live.
+- **Sampling Study** — a container of **multiple observations**; each observation is one **test**, a timed run through the same operation set, **reusing the same per-operation timing engine** (§3.5). Aggregated across tests (mean, min, max, range, std dev, coefficient of variation, % deviation vs standard).
 - **"Standard vs. actual" is a comparison _view_**, shown whenever operations carry standards — **not** a separate study type.
 
 _Alternative rejected:_ three study modes (direct / standard-vs-actual / sampling). Collapsed to two because standard-vs-actual is a view, and sampling is "run the time study K times and roll it up."
@@ -365,42 +365,44 @@ _Added 2026-07-27, from the design review that preceded implementation of Phases
 
 > The statistics layer shipped ahead of this section and cites **"§10.9"** in two places (`tables.dart`, `sampling_statistics.dart`). That section never existed; the references are to this one, and are corrected.
 
-### 11.1 The pass
+### 11.1 The test
 
-A Sampling Study opens on a **list of passes**, not on the timing workspace. Each row is one observation — index, time, how many operations it timed, whether it is excluded — and opening one pushes the **existing workspace, unchanged**.
+**The word is "test".** One timed run through the study's operations is a **test** (pt-BR *Teste*, es *Prueba*) in the UI, the exports, these docs and the code. It was called a *pass* (*Tomada*, *Toma*) until issue #18 renamed it (2026-12-25). **The database keeps the old names**: the table is `Observations`, the number is `Observations.sequenceIndex`, and the `Studies` columns are `nextPassIndex` (§11.3) and `targetPasses` (§11.12). Renaming them would take a schema migration, and for some a table rebuild, for no difference anyone can see. So they stay, along with the Dart getters drift generates from them; the code that reads those two columns uses their names, and everywhere else the code says "test".
 
-- **The workspace is not modified by Phase 7 at all.** It knows about one observation and does not know that others exist: no pass switcher, no rollover, no new keyboard semantics, and `lapActionFor`'s three outcomes (§10.7) keep their current meanings. This is the whole reason the pass lives on its own screen — the workspace is the one screen with real use behind it, and the riskiest step of this phase (§11.10) becomes a mechanical re-key with no behaviour change.
-- _Rejected: an active-pass switcher inside the workspace._ It is the smaller number of taps and the worse blast radius; it puts pass state into the screen that must not regress.
-- _Rejected: `Space` rolling over into the next pass._ It reads as the purest form of §10.7 — the entire study as one repeated keypress — but it converts `NothingToStart`, a defined no-op, into a row-creating mutation, so a stray press at the end of a run silently opens an empty pass.
-- **The cost is accepted and named:** a pass boundary is a back-navigation and a tap, at the moment the analyst has least attention to spare, on the screen §10.7 exists to keep them off. It is **two interactions × K passes**. This is pure UI with no schema behind it, so a "finish pass & start next" action stays cheap to add if real use asks for it — which is why the decision was deferred rather than taken now.
+A Sampling Study opens on a **list of tests**, not on the timing workspace. Each row is one observation — index, time, how many operations it timed, whether it is excluded — and opening one pushes the **existing workspace, unchanged**.
 
-**An observation is created with the study, never lazily.** The invariant is that **a study always has at least one pass**: a Time Study has exactly one forever, a Sampling Study grows more.
+- **The workspace is not modified by Phase 7 at all.** It knows about one observation and does not know that others exist: no test switcher, no rollover, no new keyboard semantics, and `lapActionFor`'s three outcomes (§10.7) keep their current meanings. This is the whole reason the test lives on its own screen — the workspace is the one screen with real use behind it, and the riskiest step of this phase (§11.10) becomes a mechanical re-key with no behaviour change.
+- _Rejected: an active-test switcher inside the workspace._ It is the smaller number of taps and the worse blast radius; it puts test state into the screen that must not regress.
+- _Rejected: `Space` rolling over into the next test._ It reads as the purest form of §10.7 — the entire study as one repeated keypress — but it converts `NothingToStart`, a defined no-op, into a row-creating mutation, so a stray press at the end of a run silently opens an empty test.
+- **The cost is accepted and named:** a test boundary is a back-navigation and a tap, at the moment the analyst has least attention to spare, on the screen §10.7 exists to keep them off. It is **two interactions × K tests**. This is pure UI with no schema behind it, so a "finish test & start next" action stays cheap to add if real use asks for it — which is why the decision was deferred rather than taken now.
+
+**An observation is created with the study, never lazily.** The invariant is that **a study always has at least one test**: a Time Study has exactly one forever, a Sampling Study grows more.
 
 - Everything downstream loses its nullable-observation branch — workspace, report, Gantt, export. `_ensureObservation` disappears rather than being generalised.
 - `discardRun` changes from **deleting the observation** to **clearing its instances and segments**. Better regardless: `sequenceIndex` survives, so throwing away a bad run does not renumber anything.
-- Existing observations are inserted at **`sequenceIndex: 0`**, so the v6 backfill uses 0 and the label is `sequenceIndex + 1`. Getting this wrong would collide with the `{studyId, sequenceIndex}` unique key on the next pass created.
+- Existing observations are inserted at **`sequenceIndex: 0`**, so the v6 backfill uses 0 and the label is `sequenceIndex + 1`. Getting this wrong would collide with the `{studyId, sequenceIndex}` unique key on the next test created.
 
-### 11.2 Sequence edits across passes
+### 11.2 Sequence edits across tests
 
-`StudyOperations` is per-study and shared by every pass (by design — `tables.dart`). Editing it mid-study therefore reaches backwards into passes already timed.
+`StudyOperations` is per-study and shared by every test (by design — `tables.dart`). Editing it mid-study therefore reaches backwards into tests already timed.
 
-- **It stays editable.** §3.5 is explicit that the operation list *is* the live workspace and that an unplanned operation can be inserted mid-study; a ten-pass run across a shift will certainly hit one. _Freezing the sequence after pass 1 was rejected_ for that reason: an interruption in pass 6 would then have nowhere to be recorded, and its time would land in `unattributed` where §3.5 says attributed dead time belongs.
-- **A hole is just a smaller n.** `statisticsFor` already takes whatever times exist, so an operation added at pass 4 has n=2 while its neighbours have n=5. The report **shows n per operation** so partial coverage is visible rather than inferred — the same disclosure §3.5 makes with "5 of 7 ops" on the Expected tile.
-- **Deleting an operation warns with the number of passes that lose measurements.** `remove` hard-deletes and cascades through every observation, so during pass 5 it destroys passes 1–4's evidence for that row. Silent is not acceptable for that.
+- **It stays editable.** §3.5 is explicit that the operation list *is* the live workspace and that an unplanned operation can be inserted mid-study; a ten-test run across a shift will certainly hit one. _Freezing the sequence after test 1 was rejected_ for that reason: an interruption in test 6 would then have nowhere to be recorded, and its time would land in `unattributed` where §3.5 says attributed dead time belongs.
+- **A hole is just a smaller n.** `statisticsFor` already takes whatever times exist, so an operation added at test 4 has n=2 while its neighbours have n=5. The report **shows n per operation** so partial coverage is visible rather than inferred — the same disclosure §3.5 makes with "5 of 7 ops" on the Expected tile.
+- **Deleting an operation warns with the number of tests that lose measurements.** `remove` hard-deletes and cascades through every observation, so during test 5 it destroys tests 1–4's evidence for that row. Silent is not acceptable for that.
 - **An operation flagged `isUnplanned` is shown with statistics but excluded from the study-level verdict** (§11.5). An interruption timed once would otherwise pin the study at "not adequate" forever, for a row that is not part of the standard sequence.
-- _Rejected: a per-pass sequence._ It matches the mental model of independent passes and contradicts the schema. It also makes matching rows across passes a problem with no good key — `catalogOperationId` is null for custom and unplanned operations, `name` is editable, `orderIndex` shifts.
+- _Rejected: a per-test sequence._ It matches the mental model of independent tests and contradicts the schema. It also makes matching rows across tests a problem with no good key — `catalogOperationId` is null for custom and unplanned operations, `name` is editable, `orderIndex` shifts.
 
-### 11.3 Exclusion — readings and passes
+### 11.3 Exclusion — readings and tests
 
 Cronoanálise discards anomalous readings before computing a mean, and nothing in the app could express that. Two levels now can, on one principle: **exclusion is non-destructive, reversible, attributed, and never automatic.**
 
-- **A reading** (an `OperationInstance`) carries an exclusion stamp and an optional reason. **A pass** (an `Observation`) carries the same, and excludes all of its readings at once — that is what an analyst actually decides when a whole run was rubbish because the line was starved, and it is cheaper than looping the reading-level flag over every row.
-- Excluded readings stay in the database, stay in **that pass's own Time Study report** (the pass really did take that long), and stay in the **XLSX Segments sheet** — they are real evidence. They are out of the aggregate mean, deviation, CV and sample-size verdict, and **both counts are always stated** ("n 5 of 6").
+- **A reading** (an `OperationInstance`) carries an exclusion stamp and an optional reason. **A test** (an `Observation`) carries the same, and excludes all of its readings at once — that is what an analyst actually decides when a whole run was rubbish because the line was starved, and it is cheaper than looping the reading-level flag over every row.
+- Excluded readings stay in the database, stay in **that test's own Time Study report** (the test really did take that long), and stay in the **XLSX Segments sheet** — they are real evidence. They are out of the aggregate mean, deviation, CV and sample-size verdict, and **both counts are always stated** ("n 5 of 6").
 - **The app may flag, it may not act.** Readings beyond ±3s can be surfaced as candidates; the exclusion is always the analyst's. This is §10.4's reasoning exactly — only the analyst knows whether a long cycle was legitimate.
 - _Rejected: automatic ±3s trimming_, the classic textbook rule. At these sample sizes it does not work: a single outlier inflates the deviation enough to bring itself back inside the bound, so with n=5 the rule most often excludes nothing, and when it does fire it silently changes numbers the analyst never agreed to.
-- _Rejected: no exclusion in v1._ The workarounds are both worse than the problem — deleting a pass throws away every other operation's good reading in it, and a manual override invents a number, which §5 and §10.4 both go out of their way to refuse.
-- **Passes are excluded, not deleted.** Hard delete is available only for a pass with **no timing at all** — one opened by mistake, and never the study's last, since §11.1's invariant is what lets everything downstream drop its null branch. Both guards live in the repository rather than in the menu, so a second caller cannot route around them; the menu shows the action **disabled rather than hidden**, because "where did delete go?" is worse than being told that a pass with measurements is excluded instead.
-- `sequenceIndex` is never renumbered and never reused, so "Pass 4" in an exported file or a written note means the same pass forever (§3.3's historical integrity, applied to passes). A gap in the list is labelled, not silent. The next index therefore comes from a **counter on the study** (`nextPassIndex`), not from `MAX(sequenceIndex) + 1` — that would hand a deleted pass's number straight back to the next one, which is the same rule failing in the one case it exists for.
+- _Rejected: no exclusion in v1._ The workarounds are both worse than the problem — deleting a test throws away every other operation's good reading in it, and a manual override invents a number, which §5 and §10.4 both go out of their way to refuse.
+- **Tests are excluded, not deleted.** Hard delete is available only for a test with **no timing at all** — one opened by mistake, and never the study's last, since §11.1's invariant is what lets everything downstream drop its null branch. Both guards live in the repository rather than in the menu, so a second caller cannot route around them; the menu shows the action **disabled rather than hidden**, because "where did delete go?" is worse than being told that a test with measurements is excluded instead.
+- `sequenceIndex` is never renumbered and never reused, so "Test 4" in an exported file or a written note means the same test forever (§3.3's historical integrity, applied to tests). A gap in the list is labelled, not silent. The next index therefore comes from a **counter on the study** (`nextPassIndex`), not from `MAX(sequenceIndex) + 1` — that would hand a deleted test's number straight back to the next one, which is the same rule failing in the one case it exists for.
 
 ### 11.4 Manual overrides in the statistics
 
@@ -412,15 +414,15 @@ The obligation that comes with counting them is disclosure: each overridden read
 
 ### 11.5 Sample-size adequacy at study level
 
-Criteria are per-study (§10.9 → here; `Studies.confidenceLevel` / `relativePrecision`, schema v5); `requiredPasses` returns a verdict per operation. The study-level answer is that **the worst included operation governs, and is named.**
+Criteria are per-study (§10.9 → here; `Studies.confidenceLevel` / `relativePrecision`, schema v5); `requiredTests` returns a verdict per operation. The study-level answer is that **the worst included operation governs, and is named.**
 
-**An operation's required n is the smallest n ≥ 2 that meets the formula** `n ≥ ⌈(t(n − 1)·s/(E·x̄))²⌉`, found by trying n = 2, 3, 4… in turn (`requiredPasses` in `sampling_statistics.dart`). Student's t, not z, because these studies have five to ten passes, where z understates what is needed; and t depends on the answer through its degrees of freedom, which is why n is searched for rather than computed. The right-hand side only falls as n grows, so the first n that meets it is the answer, and it depends on s, x̄ and the criteria alone. The `t` and `df` reported are the ones for that n, so an analyst can check by hand that n meets the formula and n − 1 does not. Between tabulated rows the **next lower df** row is read (df 31–39 → 30, 41–59 → 40, 61–119 → 60, above 120 → ∞), as a printed table is read conservatively: the lower row has the larger t, so n errs high rather than low.
+**An operation's required n is the smallest n ≥ 2 that meets the formula** `n ≥ ⌈(t(n − 1)·s/(E·x̄))²⌉`, found by trying n = 2, 3, 4… in turn (`requiredTests` in `sampling_statistics.dart`). Student's t, not z, because these studies have five to ten tests, where z understates what is needed; and t depends on the answer through its degrees of freedom, which is why n is searched for rather than computed. The right-hand side only falls as n grows, so the first n that meets it is the answer, and it depends on s, x̄ and the criteria alone. The `t` and `df` reported are the ones for that n, so an analyst can check by hand that n meets the formula and n − 1 does not. Between tabulated rows the **next lower df** row is read (df 31–39 → 30, 41–59 → 40, 61–119 → 60, above 120 → ∞), as a printed table is read conservatively: the lower row has the larger t, so n errs high rather than low.
 
-- _Rejected: iterating `n(i+1) = (t(n(i) − 1)·s/(E·x̄))²` from the pass count_, the first implementation. It could fall into a two-cycle and take the larger value, which overshot the smallest n that meets the formula (in one case 9 where 5 is enough), and its answer changed with the number of passes the statistics came from.
+- _Rejected: iterating `n(i+1) = (t(n(i) − 1)·s/(E·x̄))²` from the test count_, the first implementation. It could fall into a two-cycle and take the larger value, which overshot the smallest n that meets the formula (in one case 9 where 5 is enough), and its answer changed with the number of tests the statistics came from.
 
-**Each operation is judged by its own n, not by the passes taken.** A hole is a smaller n (§11.2) and so is an excluded reading (§11.3), so an operation added at pass 5 of 8 has four readings to set against its required n, not eight. An operation is **short** when its included readings are fewer than its required n, and the study is not adequate when any judged operation is short. _Rejected: comparing each required n with the passes taken_ — that was the first implementation, and it called a study adequate while the governing operation's own row said it was not.
+**Each operation is judged by its own n, not by the tests taken.** A hole is a smaller n (§11.2) and so is an excluded reading (§11.3), so an operation added at test 5 of 8 has four readings to set against its required n, not eight. An operation is **short** when its included readings are fewer than its required n, and the study is not adequate when any judged operation is short. _Rejected: comparing each required n with the tests taken_ — that was the first implementation, and it called a study adequate while the governing operation's own row said it was not.
 
-Passes are taken through the whole sequence — you cannot add passes for one operation alone — so the binding constraint is the operation **furthest short**: the shortfall is its required n minus its own included readings, and on a tie the earlier operation in sequence governs. When none is short, the operation asking for most is named, and its required n is the "needed" figure. Naming it turns the verdict into an instruction ("four more passes; Inspect is what needs them") rather than a grade. The screen, the PDF and the XLSX Summary state the same verdict in the same words.
+Tests are taken through the whole sequence — you cannot add tests for one operation alone — so the binding constraint is the operation **furthest short**: the shortfall is its required n minus its own included readings, and on a tie the earlier operation in sequence governs. When none is short, the operation asking for most is named, and its required n is the "needed" figure. Naming it turns the verdict into an instruction ("four more tests; Inspect is what needs them") rather than a grade. The screen, the PDF and the XLSX Summary state the same verdict in the same words.
 
 Three cases are kept distinct because they mean different things:
 
@@ -428,7 +430,7 @@ Three cases are kept distinct because they mean different things:
 |---|---|
 | Included operation short of its required n | **not adequate**, with the shortfall |
 | Included operation with n < 2 | **not yet determinable** — no spread to extrapolate from |
-| Operation never timed in any pass | **coverage**, not failure — incomplete ≠ inadequate |
+| Operation never timed in any test | **coverage**, not failure — incomplete ≠ inadequate |
 | Operation flagged `isUnplanned` | excluded from the verdict (§11.2) |
 
 - _Rejected: no study-level verdict._ "Is this study done?" is the question the report is opened to answer, and every reader would take the maximum in their head anyway.
@@ -436,37 +438,37 @@ Three cases are kept distinct because they mean different things:
 
 ### 11.6 Reports
 
-**The study's report is aggregate only.** Criteria and verdict, per-operation statistics, the readings matrix (operations × passes, carrying the excluded and manual marks), mean vs reference standard and efficiency, and category roll-up + waste Pareto computed **on means**.
+**The study's report is aggregate only.** Criteria and verdict, per-operation statistics, the readings matrix (operations × tests, carrying the excluded and manual marks), mean vs reference standard and efficiency, and category roll-up + waste Pareto computed **on means**.
 
-**It has no Gantt, no elapsed, no simultaneous and no unattributed** — those are per-pass measurements of one run, and summing or averaging them across passes produces figures that do not describe anything. §4's reconciliation `elapsed = covered + unattributed` holds within a pass and nowhere else.
+**It has no Gantt, no elapsed, no simultaneous and no unattributed** — those are per-test measurements of one run, and summing or averaging them across tests produces figures that do not describe anything. §4's reconciliation `elapsed = covered + unattributed` holds within a test and nowhere else.
 
-**Each pass row in the list opens `time_study_report_screen` verbatim**, because a single pass *is* a time study. One screen per concept, no tabs, no duplicated navigation — and the per-pass Gantt is how an analyst explains an outlier (what ran alongside it, where it paused) **before** deciding to exclude it under §11.3.
+**Each test row in the list opens `time_study_report_screen` verbatim**, because a single test *is* a time study. One screen per concept, no tabs, no duplicated navigation — and the per-test Gantt is how an analyst explains an outlier (what ran alongside it, where it paused) **before** deciding to exclude it under §11.3.
 
-- _Rejected: one tabbed report, Summary plus a tab per pass._ It duplicates navigation the pass list already provides, and a ten-pass study is eleven tabs.
-- _Rejected: aggregate only, with no per-pass report._ The data is there and already renders, and it is the evidence behind every exclusion decision.
+- _Rejected: one tabbed report, Summary plus a tab per test._ It duplicates navigation the test list already provides, and a ten-test study is eleven tabs.
+- _Rejected: aggregate only, with no per-test report._ The data is there and already renders, and it is the evidence behind every exclusion decision.
 
 ### 11.7 Export
 
-**One workbook, flat — one row per fact.** Sheet names stay fixed identifiers (§5), and the study-level export carries every pass:
+**One workbook, flat — one row per fact.** Sheet names stay fixed identifiers (§5), and the study-level export carries every test:
 
 | Sheet | Grain |
 |---|---|
 | `Summary` | study header, criteria, verdict, governing operation |
 | `Statistics` | one row per operation — n, mean, min, max, range, s, CV, required n |
-| `Observations` | one row per **pass × operation** — reading, excluded flag, manual flag |
-| `Segments` | as §5, gaining a leading **Pass** column |
+| `Observations` | one row per **test × operation** — reading, excluded flag, manual flag |
+| `Segments` | as §5, gaining a leading **Tests** column |
 
 Carrying the excluded and manual flags into `Observations` is what extends §5's guarantee to the aggregate: the reported overlap was already recomputable downstream, and now **the reported mean is too** — a spreadsheet can filter out the excluded rows and arrive at our number.
 
-The PDF leads with the aggregate sections and follows with a **per-pass appendix** — each pass's summary and Gantt, reusing Phase 5's chunked-row renderer.
+The PDF leads with the aggregate sections and follows with a **per-test appendix** — each test's summary and Gantt, reusing Phase 5's chunked-row renderer.
 
-- _Rejected: aggregate only, with per-pass export left as a separate action._ A ten-pass study is then eleven files to hand to anyone, and the raw segments never sit alongside the statistics they support.
-- _Rejected: sheets per pass_ (`Operations_P1`, `Segments_P1`, …). Twenty-two sheets for ten passes, and every formula written against one pass has to be rewritten for each of the others.
+- _Rejected: aggregate only, with per-test export left as a separate action._ A ten-test study is then eleven files to hand to anyone, and the raw segments never sit alongside the statistics they support.
+- _Rejected: sheets per test_ (`Operations_P1`, `Segments_P1`, …). Twenty-two sheets for ten tests, and every formula written against one test has to be rewritten for each of the others.
 
 **Implementation notes (Phase 7d):**
 - **The excluded and manual flags are written as `1`/`0`, not as words**, so the column filters and sums. There is a test that filters `Observations` to `Excluded = 0`, averages the seconds column, and asserts it equals the mean the app reports — that assertion *is* the guarantee, and it would silently rot without it.
-- **A pass that never timed an operation contributes no `Observations` row at all.** A zero would be a measurement and a blank row would be a reading; absence is the only honest encoding of "not timed here".
-- **An excluded pass still contributes its `Segments` rows.** Exclusion is a statement about the average, not about whether the clock ran, and §5's promise that the sheet holds the raw evidence does not bend for it.
+- **A test that never timed an operation contributes no `Observations` row at all.** A zero would be a measurement and a blank row would be a reading; absence is the only honest encoding of "not timed here".
+- **An excluded test still contributes its `Segments` rows.** Exclusion is a statement about the average, not about whether the clock ran, and §5's promise that the sheet holds the raw evidence does not bend for it.
 - **The `Statistics` sheet carries `t` and `df`.** §11.5's whole reason for surfacing them on screen applies harder to the artifact: an analyst checking by hand needs to be able to put that `t` back into `n ≥ (t·s/(E·x̄))²` and see that this `n` meets it (§11.5).
 - **Nothing reaches a PDF table cell without `pdfSafeText`.** `_text` sanitises, but `TableHelper.fromTextArray` bypasses it — so an em dash used as a "no value" placeholder is silently *undrawable* by the built-in fonts and vanishes from the page. This was caught by the PDF tests emitting "Unable to find a font" warnings, not by reading. §5's Latin-1 warning applies to every string an exporter builds, not only to text the user typed; the placeholder is an ASCII hyphen.
 
@@ -487,13 +489,13 @@ Cross-study matching is by `catalogOperationId` (§4), and §3.3 promises that "
 
 §4 settles the shape (matched by catalog id, side-by-side table + per-operation trend, mixed types allowed, within one project). Two things it left implicit, both resolved the same way — **disclose, do not silently normalise**:
 
-- **Every representative time carries its n**, and the trend chart marks a single reading distinctly from a mean. A Sampling mean over six passes and one press of a stopwatch are otherwise the same number in the same column, and "Weld seam improved 6 % since March" reads as a finding when March was one reading.
+- **Every representative time carries its n**, and the trend chart marks a single reading distinctly from a mean. A Sampling mean over six tests and one press of a stopwatch are otherwise the same number in the same column, and "Weld seam improved 6 % since March" reads as a finding when March was one reading.
 - **"Unmatched excluded" becomes a stated count**, naming the operations dropped for having no catalog link (custom or unplanned). A comparison that quietly omits a third of the work content is worse than one that admits it — and this is the artifact most likely to be read by someone who ran neither study.
 
 _Deferred, not rejected: a t-based confidence band on the trend._ The machinery exists — statistics give s and n, `studentT` is already tabulated — and it would make "did this actually get faster" answerable rather than eyeballed, since two means whose intervals overlap have not been shown to differ. It costs a second render path in the PDF vector chart builder, and is worth revisiting once the comparison is in real use.
 
 **Implementation notes (Phase 8):**
-- **Both study types come in as a `SamplingReport`.** A Time Study is a study with one pass, so its representative time is that pass's reading and its n is 1 — which the sampling builder already produces. One code path means the two types cannot drift, and §11.9's n disclosure falls out rather than being a special case someone has to remember to write.
+- **Both study types come in as a `SamplingReport`.** A Time Study is a study with one test, so its representative time is that test's reading and its n is 1 — which the sampling builder already produces. One code path means the two types cannot drift, and §11.9's n disclosure falls out rather than being a special case someone has to remember to write.
 - **Rows are keyed by `catalogOperationId`, and the newest study decides the label and the standard.** Names are snapshotted per study (§3.3) and legitimately differ between them; the catalog cannot be consulted for a canonical one because §11.8 deliberately dropped that link. "Are we meeting it" means the standard in force now, so the newest is the one to compare against.
 - **A study that did not time an operation contributes a blank, never a zero** — on screen, and no row at all in the flat sheet. Same rule as §11.7's `Observations`.
 - **An unmatched operation is only named if it was actually timed.** One that was never timed contributes nothing to any comparison, matched or not, and listing it would be noise in the one place that has to stay readable.
@@ -505,10 +507,10 @@ _Deferred, not rejected: a t-based confidence band on the trend._ The machinery 
 
 The first implementation took the **first** appearance and dropped the rest. That is the silent omission this section exists to prevent, arriving through the back door: three measured operations vanished from the comparison with nothing said.
 
-**Occurrences are summed, and the count is disclosed.** The figure in the cell is the operation's *content in one pass* — the inspection time of a cycle, not the time of an inspection.
+**Occurrences are summed, and the count is disclosed.** The figure in the cell is the operation's *content in one test* — the inspection time of a cycle, not the time of an inspection.
 
 - _Rejected: averaging the occurrences._ A process that went from inspecting four times to twice would report **no change**, which is precisely the improvement a comparison exists to show. Summing reports it as the halving it is.
-- _Rejected: one row per occurrence._ There is no stable identity to match them on across studies — occurrence #2 in March is not occurrence #2 in July when a pass was removed between them — so the rows would pair up arbitrarily and the trend would be noise.
+- _Rejected: one row per occurrence._ There is no stable identity to match them on across studies — occurrence #2 in March is not occurrence #2 in July when a test was removed between them — so the rows would pair up arbitrarily and the trend would be noise.
 
 Three consequences follow, each the same disclose-don't-normalise rule as the rest of §11.9:
 
@@ -516,7 +518,7 @@ Three consequences follow, each the same disclose-don't-normalise rule as the re
 - **The weakest occurrence governs n.** A sum is only as trustworthy as the least-measured thing in it, so `readingCount` is the minimum across the occurrences, not their total or their mean.
 - **Efficiency is Σ reference ÷ Σ observed**, per §3.6 — and the row's reference standard is likewise summed over the *newest study's* occurrences. One occurrence's standard against the summed time would call a process that inspects four times **four times over its standard**, which is not a finding, it is an arithmetic error with a red badge on it.
 
-  **The cell's time and its efficiency sum over different sets, on purpose.** The time sums **every measured occurrence**, because it is the operation's content in one pass. The efficiency sums reference and observed time over only the measured occurrences that **carry a standard** — §3.6's "operations that have both", the same rule the Time Study report applies. An occurrence with no standard would otherwise put its time in the denominator with nothing in the numerator: two 10 s occurrences, one with a 10 s standard, would read 50 % rather than 100 %. When no measured occurrence carries a standard, the cell has no efficiency.
+  **The cell's time and its efficiency sum over different sets, on purpose.** The time sums **every measured occurrence**, because it is the operation's content in one test. The efficiency sums reference and observed time over only the measured occurrences that **carry a standard** — §3.6's "operations that have both", the same rule the Time Study report applies. An occurrence with no standard would otherwise put its time in the denominator with nothing in the numerator: two 10 s occurrences, one with a 10 s standard, would read 50 % rather than 100 %. When no measured occurrence carries a standard, the cell has no efficiency.
 
   Each cell sums the references of **the occurrences it actually measured**, so the ratio is like against like. Where a study left one of four occurrences untimed, that makes the cell's denominator narrower than the reference shown on the row — the same split the row already carries, since the displayed standard is the *newest* study's while each cell's efficiency uses its own snapshot (§3.3). The disclosure is the `occurrences` count sitting in the cell: a row whose sequence has four and a cell that says three is telling the reader exactly that.
 
@@ -526,13 +528,13 @@ One migration, carrying five changes:
 
 1. **`Observations`** gains an exclusion stamp + reason (§11.3).
 2. **`OperationInstances`** gains an exclusion stamp + reason (§11.3).
-3. **`Studies`** gains `nextPassIndex`, the pass counter (§11.3).
+3. **`Studies`** gains `nextPassIndex`, the test counter (§11.3).
 4. **`StudyOperations` is rebuilt** to drop the foreign key on `catalogOperationId` (§11.8).
 5. **Backfill** one observation at `sequenceIndex: 0` for every study that has none (§11.1), then seed every study's counter past whatever it now has.
 
 The fourth makes this the **riskiest migration so far** — the first that rebuilds a table rather than adding to one. §2's warning applies directly: columns are copied **explicitly, never `SELECT *`**, because a table rebuilt by a migration can have a different column order than a freshly created one. Drift's `alterTable` does that, and also holds `legacy_alter_table` across the rename — without which SQLite rewrites `OperationInstances`' own foreign key to follow the table being renamed out of the way, leaving it pointing at something about to be dropped. There is a test that asserts `PRAGMA foreign_key_check` is clean afterwards.
 
-The ordering is deliberate: additive steps first, so a failure in the rebuild leaves the least behind, and the backfill last, so it runs against final tables — and the counter is seeded after the backfill, or a study that gained pass 0 there would hand out `0` again on the first **New pass**.
+The ordering is deliberate: additive steps first, so a failure in the rebuild leaves the least behind, and the backfill last, so it runs against final tables — and the counter is seeded after the backfill, or a study that gained test 0 there would hand out `0` again on the first **New test**.
 
 **The `operation_instances` columns are added only `from >= 3`.** The 2→3 step rebuilds that table with `m.createTable`, which builds it from the *current* Dart definition — so on a v1/v2 database it already arrives carrying them, and adding them again fails the whole upgrade. This applies to any future column on `OperationInstances` or `OperationTimeSegments`; `Observations` needs no such guard, because no migration step creates it. This was found by the v1→v6 test, not by reading.
 
@@ -540,23 +542,23 @@ The ordering is deliberate: additive steps first, so a failure in the rebuild le
 
 ### 11.11 Build order
 
-**7a** re-key the timing layer from `studyId` to `observationId` · **7b** pass list + v6 · **7c** sampling report · **7d** sampling export · **8** cross-study comparison.
+**7a** re-key the timing layer from `studyId` to `observationId` · **7b** test list + v6 · **7c** sampling report · **7d** sampling export · **8** cross-study comparison.
 
 7a is mechanical and touches everything; it stays its own step, with no behaviour change to justify, which §11.1's decision is what makes possible.
 
-**One drop, after both phases.** Comparison is arguably what makes sampling worth doing — the point of a settled mean is having something to compare it against — so the two ship as one coherent release rather than handing colleagues an intermediate build. _The cost is named:_ the v6 migration then arrives alongside whatever Phase 8 adds, so a fault in either is harder to attribute, which is why the migration test above is not optional. _Rejected: dropping 7a+7b early_ to expose the migration on its own — it would hand colleagues a build where a sampling study can be run in passes and still not be reported on, which is the dead end that exists today.
+**One drop, after both phases.** Comparison is arguably what makes sampling worth doing — the point of a settled mean is having something to compare it against — so the two ship as one coherent release rather than handing colleagues an intermediate build. _The cost is named:_ the v6 migration then arrives alongside whatever Phase 8 adds, so a fault in either is harder to attribute, which is why the migration test above is not optional. _Rejected: dropping 7a+7b early_ to expose the migration on its own — it would hand colleagues a build where a sampling study can be run in tests and still not be reported on, which is the dead end that exists today.
 
-### 11.12 Target number of passes
+### 11.12 Target number of tests
 
 _Added 2026-12-25, from Matheus's request (issue #11)._
 
-A Sampling Study can carry a **target number of passes** the analyst sets: how many they mean to take. It is optional (`Studies.targetPasses`, null for none), edited beside the confidence and precision, and a study without one reports and exports exactly as before.
+A Sampling Study can carry a **target number of tests** the analyst sets: how many they mean to take. It is optional (`Studies.targetPasses`, null for none), edited beside the confidence and precision, and a study without one reports and exports exactly as before.
 
-**The target is a plan, not a verdict.** §11.5's verdict is still computed and shown beside it, so a study can reach its target and still be told it is not adequate. _Rejected: letting the target replace the confidence criteria_ as the definition of done. Five passes are not made enough by having planned five; a study that called itself complete on the count alone would hand a mean that is not trustworthy to ±5 % to someone with no way to tell.
+**The target is a plan, not a verdict.** §11.5's verdict is still computed and shown beside it, so a study can reach its target and still be told it is not adequate. _Rejected: letting the target replace the confidence criteria_ as the definition of done. Five tests are not made enough by having planned five; a study that called itself complete on the count alone would hand a mean that is not trustworthy to ±5 % to someone with no way to tell.
 
-- **Progress counts included passes**, the same count as "passes taken" in the verdict (§11.3), so the pass list's "3 of 5" and the report's "3 passes taken" can never disagree. Excluded passes do not count toward the target, as they do not count toward the statistics.
-- **When the target is reached and the study is not adequate, both are stated**, and when the target is also below what the governing operation calls for, the report says so and names it: "The target of 5 is below the 9 passes Inspect calls for". That sentence appears only when it is true. A study can also be short through a hole or an excluded reading (§11.5) with a target that would have been enough had every pass timed that operation; there the shortfall and the governing operation already say what to re-time, and blaming the target would send the analyst the wrong way.
-- **It stops nothing.** More passes than the target can still be taken; the count simply reads "6 of 5".
-- **Where it shows:** the pass list's footer, the report's headline, the PDF summary block, and a `Target number of passes` row in the XLSX `Summary`, written as a number. The below-the-need sentence travels into the PDF and the `Summary` in the same words as on screen, as §11.5's verdict does.
+- **Progress counts included tests**, the same count as "tests taken" in the verdict (§11.3), so the test list's "3 of 5" and the report's "3 tests taken" can never disagree. Excluded tests do not count toward the target, as they do not count toward the statistics.
+- **When the target is reached and the study is not adequate, both are stated**, and when the target is also below what the governing operation calls for, the report says so and names it: "The target of 5 is below the 9 tests Inspect calls for". That sentence appears only when it is true. A study can also be short through a hole or an excluded reading (§11.5) with a target that would have been enough had every test timed that operation; there the shortfall and the governing operation already say what to re-time, and blaming the target would send the analyst the wrong way.
+- **It stops nothing.** More tests than the target can still be taken; the count simply reads "6 of 5".
+- **Where it shows:** the test list's footer, the report's headline, the PDF summary block, and a `Target number of tests` row in the XLSX `Summary`, written as a number. The below-the-need sentence travels into the PDF and the `Summary` in the same words as on screen, as §11.5's verdict does.
 
 **Schema v8** adds the one nullable column; existing studies arrive with no target. It is on `studies`, which no migration step creates, so it needs no `from >=` guard (§11.10). The `.chronus` bundle copies columns by name from the live schema (§2), so the target travels in a backup without being listed anywhere; a test pins that it does.
