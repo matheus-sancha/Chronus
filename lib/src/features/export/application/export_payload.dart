@@ -39,13 +39,13 @@ class StudyExportPayload {
       photosByStudyOperationId.values.any((list) => list.isNotEmpty);
 }
 
-/// One pass, and the Time Study report over it.
+/// One test, and the Time Study report over it.
 ///
-/// A pass **is** a time study (DESIGN.md §11.6), so the PDF appendix and the
-/// Segments sheet reuse the exact structure the single-pass export already
+/// A test **is** a time study (DESIGN.md §11.6), so the PDF appendix and the
+/// Segments sheet reuse the exact structure the single-test export already
 /// produces, rather than a second rendering that could disagree with it.
-class PassExport {
-  const PassExport({required this.observation, required this.report});
+class TestExport {
+  const TestExport({required this.observation, required this.report});
 
   final Observation observation;
   final TimeStudyReport report;
@@ -64,17 +64,17 @@ class SamplingExportPayload {
   const SamplingExportPayload({
     required this.study,
     required this.report,
-    required this.passes,
+    required this.tests,
     required this.photosByStudyOperationId,
   });
 
   final Study study;
   final SamplingReport report;
 
-  /// Every pass in order, **including excluded ones** — the appendix shows that
-  /// a pass was taken and what became of it, which a reader cannot infer from
+  /// Every test in order, **including excluded ones** — the appendix shows that
+  /// a test was taken and what became of it, which a reader cannot infer from
   /// its absence.
-  final List<PassExport> passes;
+  final List<TestExport> tests;
 
   final Map<String, List<ExportPhoto>> photosByStudyOperationId;
 

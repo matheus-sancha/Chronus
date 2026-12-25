@@ -26,16 +26,16 @@ Color? paceColor(OperationPace? pace) => switch (pace) {
 /// and the XLSX Summary, which all read the same [SamplingAdequacy] (§11.5).
 String samplingVerdictLabel(AppLocalizations l10n, SamplingAdequacy a) =>
     switch (a.state) {
-      AdequacyState.adequate => l10n.samplingAdequate(a.passesRequired!),
+      AdequacyState.adequate => l10n.samplingAdequate(a.testsRequired!),
       AdequacyState.notAdequate => l10n.samplingNotAdequate(a.shortfall),
       AdequacyState.notDeterminable => l10n.samplingNotDeterminable,
       AdequacyState.nothingTimed => l10n.samplingNothingTimed,
     };
 
-/// "Target: 3 of 5 passes", and "Target reached" once it is (DESIGN.md §11.12).
-/// One wording for the pass list, the report screen and the PDF.
-String samplingTargetLabel(AppLocalizations l10n, PassTarget t) => [
-      l10n.samplingTarget(t.taken, t.passes),
+/// "Target: 3 of 5 tests", and "Target reached" once it is (DESIGN.md §11.12).
+/// One wording for the test list, the report screen and the PDF.
+String samplingTargetLabel(AppLocalizations l10n, TestTarget t) => [
+      l10n.samplingTarget(t.taken, t.tests),
       if (t.isReached) l10n.samplingTargetReached,
     ].join(' · ');
 
@@ -44,8 +44,8 @@ String samplingTargetLabel(AppLocalizations l10n, PassTarget t) => [
 String? samplingTargetBelowNeedLabel(AppLocalizations l10n, SamplingReport r) =>
     r.targetIsBelowNeed
         ? l10n.samplingTargetBelowNeed(
-            r.target!.passes,
-            r.adequacy.passesRequired!,
+            r.target!.tests,
+            r.adequacy.testsRequired!,
             r.adequacy.governing!.operation.name,
           )
         : null;

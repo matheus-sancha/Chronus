@@ -359,7 +359,7 @@ class _Cell extends StatelessWidget {
       children: [
         Text(formatHmsd(cell.meanMs!.round())),
         // n travels with every figure (§11.9). Without it, a mean over six
-        // passes and one press of a stopwatch read identically.
+        // tests and one press of a stopwatch read identically.
         Text(
           l10n.compareReadings(cell.readingCount),
           style: theme.textTheme.bodySmall?.copyWith(

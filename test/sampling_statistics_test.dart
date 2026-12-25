@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// asserting vague properties.
 void main() {
   group('operation statistics', () {
-    test('mean, min, max and range over the measured passes', () {
+    test('mean, min, max and range over the measured tests', () {
       final s = statisticsFor([10000, 12000, 11000, 13000])!;
       expect(s.count, 4);
       expect(s.mean, 11500);
@@ -17,13 +17,13 @@ void main() {
 
     test('standard deviation divides by n-1, not n', () {
       // 2, 4, 4, 4, 5, 5, 7, 9 has population sd 2 and sample sd 2.13809…
-      // These passes are a sample of an ongoing process, never all of it.
+      // These tests are a sample of an ongoing process, never all of it.
       final s = statisticsFor([2, 4, 4, 4, 5, 5, 7, 9])!;
       expect(s.mean, 5);
       expect(s.standardDeviation, closeTo(2.13809, 0.00001));
     });
 
-    test('one pass has no deviation, which is not the same as zero', () {
+    test('one test has no deviation, which is not the same as zero', () {
       final s = statisticsFor([12000])!;
       expect(s.count, 1);
       expect(s.mean, 12000);
@@ -34,7 +34,7 @@ void main() {
       expect(s.coefficientOfVariation, isNull);
     });
 
-    test('identical passes really do have zero deviation', () {
+    test('identical tests really do have zero deviation', () {
       final s = statisticsFor([9000, 9000, 9000])!;
       expect(s.standardDeviation, 0);
       expect(s.coefficientOfVariation, 0);
@@ -105,10 +105,10 @@ void main() {
     });
   });
 
-  group('required passes', () {
+  group('required tests', () {
     test('a consistent operation is already adequate', () {
       // sd 1414 on a mean of 10 000 is 14 % variation; at ±5 % that needs more.
-      final verdict = requiredPasses(
+      final verdict = requiredTests(
         statistics: statisticsFor([9000, 11000])!,
         confidenceLevel: 0.95,
         relativePrecision: 0.05,
@@ -122,7 +122,7 @@ void main() {
       // 95 %, ±30 %, readings 10, 12, 8 s: x̄ 10 s, s 2 s, E·x̄ 3 s. By hand:
       // n 4: t(3) 3.182 → (3.182·2/3)² = 4.50, so 5 needed and 4 < 5.
       // n 5: t(4) 2.776 → (2.776·2/3)² = 3.43, so 4 needed and 5 ≥ 4.
-      final verdict = requiredPasses(
+      final verdict = requiredTests(
         statistics: statisticsFor([10000, 12000, 8000])!,
         confidenceLevel: 0.95,
         relativePrecision: 0.30,
@@ -132,32 +132,32 @@ void main() {
       expect(verdict.degreesOfFreedom, 4);
     });
 
-    test('the answer depends on s and x̄, not on how many passes exist', () {
+    test('the answer depends on s and x̄, not on how many tests exist', () {
       // Each set has x̄ 10 s and s 2 s exactly. The old iteration started
-      // from the pass count and answered 9, 5 and 9.
+      // from the test count and answered 9, 5 and 9.
       const readings = {
         3: [10000, 12000, 8000],
         5: [12000, 8000, 12000, 8000, 10000],
         8: [13000, 7000, 12000, 8000, 11000, 9000, 10000, 10000],
       };
-      for (final MapEntry(key: passes, value: times) in readings.entries) {
+      for (final MapEntry(key: tests, value: times) in readings.entries) {
         final stats = statisticsFor(times)!;
-        expect(stats.count, passes);
+        expect(stats.count, tests);
         expect((stats.mean, stats.standardDeviation), (10000, 2000));
-        final verdict = requiredPasses(
+        final verdict = requiredTests(
           statistics: stats,
           confidenceLevel: 0.95,
           relativePrecision: 0.30,
         );
         expect((verdict.required_, verdict.tValue, verdict.degreesOfFreedom),
             (5, 2.776, 4),
-            reason: 'from $passes passes');
+            reason: 'from $tests tests');
       }
     });
 
     test('the reported n meets the formula with its t, and n − 1 does not', () {
       final stats = statisticsFor([10000, 12000, 11000, 13000, 11500])!;
-      final verdict = requiredPasses(
+      final verdict = requiredTests(
         statistics: stats,
         confidenceLevel: 0.95,
         relativePrecision: 0.05,
@@ -180,9 +180,9 @@ void main() {
       expect(needed(tFewer), greaterThan(n - 1));
     });
 
-    test('Student\'s t asks for at least as many passes as z would', () {
+    test('Student\'s t asks for at least as many tests as z would', () {
       final stats = statisticsFor([10000, 12000, 11000, 13000, 11500])!;
-      final verdict = requiredPasses(
+      final verdict = requiredTests(
         statistics: stats,
         confidenceLevel: 0.95,
         relativePrecision: 0.05,
@@ -194,33 +194,33 @@ void main() {
           greaterThanOrEqualTo((zAnswer * zAnswer).ceil()));
     });
 
-    test('a perfectly repeatable operation needs one pass, not zero', () {
-      final verdict = requiredPasses(
+    test('a perfectly repeatable operation needs one test, not zero', () {
+      final verdict = requiredTests(
         statistics: statisticsFor([9000, 9000, 9000])!,
         confidenceLevel: 0.95,
         relativePrecision: 0.05,
       );
-      // The formula would give 0, which reads as "no passes required" instead of
+      // The formula would give 0, which reads as "no tests required" instead of
       // "this one is settled".
       expect(verdict.required_, 1);
       expect(verdict.isAdequate, isTrue);
       expect(verdict.tValue, isNotNull);
     });
 
-    test('one pass cannot say how many are needed, and says why', () {
-      final verdict = requiredPasses(
+    test('one test cannot say how many are needed, and says why', () {
+      final verdict = requiredTests(
         statistics: statisticsFor([12000])!,
         confidenceLevel: 0.95,
         relativePrecision: 0.05,
       );
-      expect(verdict.unavailable, SampleSizeUnavailable.tooFewPasses);
+      expect(verdict.unavailable, SampleSizeUnavailable.tooFewTests);
       expect(verdict.required_, isNull);
       expect(verdict.isAdequate, isFalse);
       expect(verdict.have, 1);
     });
 
     test('a zero mean is reported as such rather than dividing by it', () {
-      final verdict = requiredPasses(
+      final verdict = requiredTests(
         statistics: statisticsFor([0, 0])!,
         confidenceLevel: 0.95,
         relativePrecision: 0.05,
@@ -230,9 +230,9 @@ void main() {
       expect(verdict.unavailable, SampleSizeUnavailable.zeroMean);
     });
 
-    test('looser precision needs fewer passes, tighter needs more', () {
+    test('looser precision needs fewer tests, tighter needs more', () {
       final stats = statisticsFor([10000, 12000, 11000, 13000])!;
-      int need(double precision) => requiredPasses(
+      int need(double precision) => requiredTests(
             statistics: stats,
             confidenceLevel: 0.95,
             relativePrecision: precision,
@@ -242,9 +242,9 @@ void main() {
       expect(need(0.05), lessThan(need(0.02)));
     });
 
-    test('higher confidence needs more passes', () {
+    test('higher confidence needs more tests', () {
       final stats = statisticsFor([10000, 12000, 11000, 13000])!;
-      int need(double confidence) => requiredPasses(
+      int need(double confidence) => requiredTests(
             statistics: stats,
             confidenceLevel: confidence,
             relativePrecision: 0.05,
@@ -260,7 +260,7 @@ void main() {
       // ±2 %, readings 1, 90, 5, 120 s: x̄ 54 s, s² = 10 862 000 000 / 3 ms²
       // (s ≈ 60.17 s), E·x̄ 1.08 s. With z 2.576:
       // (2.576·s/1080)² = 6.635776 · 3104.138 = 20 598.37, so 20 599.
-      final verdict = requiredPasses(
+      final verdict = requiredTests(
         statistics: statisticsFor([1000, 90000, 5000, 120000])!,
         confidenceLevel: 0.99,
         relativePrecision: 0.02,
@@ -274,9 +274,9 @@ void main() {
       // 95 %, ±5 %, readings 10, 12.8, 7.2 s: x̄ 10 s, s 2.8 s, E·x̄ 0.5 s, so
       // s/(E·x̄) is 5.6. By hand:
       // n 121: t(120) 1.980 → (1.980·5.6)² = 122.94, so 123 needed and 121 < 123.
-      // z 1.960 → (1.960·5.6)² = 120.47, so 121 would do — but 121 passes is
+      // z 1.960 → (1.960·5.6)² = 120.47, so 121 would do — but 121 tests is
       // df 120, whose t is 1.980, not z. The first n that z applies to is 122.
-      final verdict = requiredPasses(
+      final verdict = requiredTests(
         statistics: statisticsFor([10000, 12800, 7200])!,
         confidenceLevel: 0.95,
         relativePrecision: 0.05,

@@ -89,7 +89,7 @@ void main() {
               ],
       );
 
-  Study study({int? targetPasses}) => Study(
+  Study study({int? targetTests}) => Study(
         id: 's',
         projectId: 'p',
         type: StudyType.samplingStudy,
@@ -98,7 +98,7 @@ void main() {
         confidenceLevel: 0.95,
         relativePrecision: 0.05,
         nextPassIndex: 4,
-        targetPasses: targetPasses,
+        targetPasses: targetTests,
         analyst: 'M. Sancha',
         machineWorkstation: 'CNC-2',
         notes: 'Repeat study.',
@@ -106,11 +106,11 @@ void main() {
         updatedAt: DateTime(2026),
       );
 
-  /// Three passes of one operation: 10 s, 12 s (excluded), 11 s.
+  /// Three tests of one operation: 10 s, 12 s (excluded), 11 s.
   /// Included mean is therefore 10.5 s, not 11.
   SamplingExportPayload payload({int? target}) {
     final operations = [op('P', 1, reference: 9000)];
-    final passes = <({Observation observation, OperationTiming timing})>[
+    final tests = <({Observation observation, OperationTiming timing})>[
       (observation: obs(0), timing: reading('P', 0, 10000)),
       (
         observation: obs(1),
@@ -122,9 +122,9 @@ void main() {
 
     final report = buildSamplingReport(
       operations: operations,
-      passes: [
-        for (final p in passes)
-          PassTiming(
+      tests: [
+        for (final p in tests)
+          TestTiming(
             observation: p.observation,
             timingByOperation: {'P': p.timing},
           ),
@@ -132,16 +132,16 @@ void main() {
       subtypeById: const {},
       confidenceLevel: 0.95,
       relativePrecision: 0.05,
-      targetPasses: target,
+      targetTests: target,
       nowMs: 0,
     );
 
     return SamplingExportPayload(
-      study: study(targetPasses: target),
+      study: study(targetTests: target),
       report: report,
-      passes: [
-        for (final p in passes)
-          PassExport(
+      tests: [
+        for (final p in tests)
+          TestExport(
             observation: p.observation,
             report: buildTimeStudyReport(
               operations: operations,
@@ -168,17 +168,17 @@ void main() {
 
   group('XLSX', () {
     test('ships exactly the four flat sheets', () {
-      // Not sheets per pass: ten passes would be twenty-two of them, and a
+      // Not sheets per test: ten tests would be twenty-two of them, and a
       // formula written against one would need rewriting for the rest (§11.7).
       expect(decode().tables.keys.toSet(),
           {'Summary', 'Statistics', 'Observations', 'Segments'});
     });
 
-    test('Observations is one row per pass × operation, with its flags', () {
+    test('Observations is one row per test × operation, with its flags', () {
       final rows = decode()['Observations'].rows;
       expect(rows.length, 4); // header + three readings
 
-      // pass | operation | seconds | excluded | manual | reason
+      // test | operation | seconds | excluded | manual | reason
       expect(rows[1][0]?.value.toString(), '1');
       expect(_number(rows[1][2]), 10);
       expect(rows[1][3]?.value.toString(), '0');
@@ -211,26 +211,35 @@ void main() {
       expect(recomputed, closeTo(10.5, 1e-9)); // not 11
     });
 
-    test('Segments carries a Pass column and only measured intervals', () {
+    test('Segments carries a Test column and only measured intervals', () {
       final rows = decode()['Segments'].rows;
-      // Pass 3 was typed, not measured — fabricated time is not a segment (§5),
+      // Test 3 was typed, not measured — fabricated time is not a segment (§5),
       // so it contributes no row even though it counts toward the mean.
-      expect(rows.length, 3); // header + passes 1 and 2
+      expect(rows.length, 3); // header + tests 1 and 2
       expect(rows[1][0]?.value.toString(), '1');
       expect(rows[2][0]?.value.toString(), '2');
       expect(rows[1][1]?.value.toString(), 'Op P');
       expect(_number(rows[1][5]), 10);
     });
 
-    test('an excluded pass still contributes its segments', () {
+    test('the test number column is headed "Tests"', () {
+      // The concept was "pass" until issue #18; the sheet names stay as they
+      // were, and only the header changed (DESIGN.md §11.1).
+      for (final sheet in ['Observations', 'Segments']) {
+        expect(decode()[sheet].rows.first.first?.value.toString(), 'Tests',
+            reason: sheet);
+      }
+    });
+
+    test('an excluded test still contributes its segments', () {
       // Exclusion is a statement about the average, not about whether the
       // measurement happened.
-      final passNumbers = decode()['Segments']
+      final testNumbers = decode()['Segments']
           .rows
           .skip(1)
           .map((r) => r[0]?.value.toString())
           .toList();
-      expect(passNumbers, contains('2'));
+      expect(testNumbers, contains('2'));
     });
 
     test('Statistics carries t and df so a hand check can reproduce n', () {
@@ -261,13 +270,13 @@ void main() {
     });
 
     test('Summary states the verdict, judged by each operation\'s own n', () {
-      // 8 passes; B timed in the first 4 only, at ±10 %. B needs 6 and has 4,
-      // so the study is 2 short though 8 passes were taken (§11.5, §11.2).
+      // 8 tests; B timed in the first 4 only, at ±10 %. B needs 6 and has 4,
+      // so the study is 2 short though 8 tests were taken (§11.5, §11.2).
       const bMs = [10000, 11000, 9000, 10000];
       final operations = [op('A', 1), op('B', 2)];
-      final passes = [
+      final tests = [
         for (var i = 0; i < 8; i++)
-          PassTiming(
+          TestTiming(
             observation: obs(i),
             timingByOperation: {
               'A': reading('A', i * 100000, 10000),
@@ -277,7 +286,7 @@ void main() {
       ];
       final report = buildSamplingReport(
         operations: operations,
-        passes: passes,
+        tests: tests,
         subtypeById: const {},
         confidenceLevel: 0.95,
         relativePrecision: 0.10,
@@ -287,9 +296,9 @@ void main() {
         SamplingExportPayload(
           study: study(),
           report: report,
-          passes: [
-            for (final p in passes)
-              PassExport(
+          tests: [
+            for (final p in tests)
+              TestExport(
                 observation: p.observation,
                 report: buildTimeStudyReport(
                   operations: operations,
@@ -314,8 +323,8 @@ void main() {
             row.first!.value.toString():
                 row.length > 1 ? row[1]?.value.toString() : null,
       };
-      expect(summary['Verdict'], 'Not adequate — 2 more passes');
-      expect(summary['Passes'], '8');
+      expect(summary['Verdict'], 'Not adequate — 2 more tests');
+      expect(summary['Tests'], '8');
       expect(summary['Needed'], '6');
       final governedBy =
           summary.entries.firstWhere((e) => e.key.startsWith('Governed by'));
@@ -323,58 +332,66 @@ void main() {
     });
   });
 
-  // §11.12. The fixture has three passes taken; its operation has two
+  // §11.12. The fixture has three tests taken; its operation has two
   // included readings (10 s and 11 s, at ±5 %) and needs far more, so a target
   // of 3 is reached and too low, and a target of 5 is 3 of 5.
   group('XLSX target', () {
     test('a study with no target has no target row', () {
       final summary = summaryOf(decode());
-      expect(summary.containsKey('Target number of passes'), isFalse);
+      expect(summary.containsKey('Target number of tests'), isFalse);
       expect(summary.containsKey('Target reached'), isFalse);
     });
 
-    test('Summary carries the target as a number beside the passes', () {
+    test('Summary carries the target as a number beside the tests', () {
       final summary = summaryOf(decode(target: 5));
-      expect(summary['Target number of passes'], '5');
-      expect(summary['Passes'], '3');
+      expect(summary['Target number of tests'], '5');
+      expect(summary['Tests'], '3');
       // Not reached, so nothing is said about it being too low.
       expect(summary.containsKey('Target reached'), isFalse);
     });
 
     test('Summary says when the target is reached and too low', () {
       final summary = summaryOf(decode(target: 3));
-      expect(summary['Target number of passes'], '3');
-      expect(summary['Verdict'], 'Not adequate — 8 more passes');
+      expect(summary['Target number of tests'], '3');
+      expect(summary['Verdict'], 'Not adequate — 8 more tests');
       expect(summary['Target reached'],
-          'The target of 3 is below the 10 passes Op P calls for');
+          'The target of 3 is below the 10 tests Op P calls for');
     });
   });
 
   group('PDF', () {
-    test('produces a PDF with the pass appendix included', () async {
+    test('produces a PDF with the test appendix included', () async {
       final bytes = await buildSamplingPdf(payload(), _l10n, localeName: 'en');
       expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
-      // Three passes of appendix plus the aggregate sections make this
+      // Three tests of appendix plus the aggregate sections make this
       // comfortably larger than an empty document.
       expect(bytes.length, greaterThan(2000));
     });
 
+    test('the appendix speaks of tests', () async {
+      final text = _pdfText(
+          await buildSamplingPdf(payload(), _l10n, localeName: 'en'));
+      expect(text, contains('Tests in detail'));
+      expect(text, contains('Test 1'));
+      expect(text, isNot(contains('Pass')));
+    });
+
     test('builds even when nothing was measured at all', () async {
-      // A study opened, passes created, nothing timed: the exporter must not
+      // A study opened, tests created, nothing timed: the exporter must not
       // divide by zero or index an empty Pareto.
       final empty = SamplingExportPayload(
         study: study(),
         report: buildSamplingReport(
           operations: [op('P', 1)],
-          passes: [
-            PassTiming(observation: obs(0), timingByOperation: const {}),
+          tests: [
+            TestTiming(observation: obs(0), timingByOperation: const {}),
           ],
           subtypeById: const {},
           confidenceLevel: 0.95,
           relativePrecision: 0.05,
           nowMs: 0,
         ),
-        passes: const [],
+        tests: const [],
         photosByStudyOperationId: const {},
       );
       final bytes = await buildSamplingPdf(empty, _l10n, localeName: 'en');
@@ -385,22 +402,22 @@ void main() {
       final text =
           _pdfText(await buildSamplingPdf(payload(target: 3), _l10n,
               localeName: 'en'));
-      expect(text, contains('Target: 3 of 3 passes · Target reached'));
-      expect(text, contains('Not adequate - 8 more passes'));
-      expect(text, contains('The target of 3 is below the 10 passes Op P'));
+      expect(text, contains('Target: 3 of 3 tests · Target reached'));
+      expect(text, contains('Not adequate - 8 more tests'));
+      expect(text, contains('The target of 3 is below the 10 tests Op P'));
     });
 
     test('3 of 5, not yet reached', () async {
       final text = _pdfText(
           await buildSamplingPdf(payload(target: 5), _l10n, localeName: 'en'));
-      expect(text, contains('Target: 3 of 5 passes'));
+      expect(text, contains('Target: 3 of 5 tests'));
       expect(text, isNot(contains('Target reached')));
     });
 
     test('a study with no target says nothing of one', () async {
       final text = _pdfText(
           await buildSamplingPdf(payload(), _l10n, localeName: 'en'));
-      expect(text, contains('passes taken')); // the text is readable at all
+      expect(text, contains('tests taken')); // the text is readable at all
       expect(text, isNot(contains('Target')));
     });
   });

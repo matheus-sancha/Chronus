@@ -59,13 +59,13 @@ void main() {
     String id,
     DateTime when,
     List<StudyOperation> operations,
-    List<Map<String, int>> passes,
+    List<Map<String, int>> tests,
   ) {
     return ComparisonInput(
       study: Study(
         id: id,
         projectId: 'p',
-        type: passes.length > 1
+        type: tests.length > 1
             ? StudyType.samplingStudy
             : StudyType.timeStudy,
         name: 'Study $id',
@@ -80,9 +80,9 @@ void main() {
       operations: operations,
       report: buildSamplingReport(
         operations: operations,
-        passes: [
-          for (var i = 0; i < passes.length; i++)
-            PassTiming(
+        tests: [
+          for (var i = 0; i < tests.length; i++)
+            TestTiming(
               observation: Observation(
                 id: '$id-o$i',
                 studyId: id,
@@ -91,7 +91,7 @@ void main() {
                 createdAt: when,
               ),
               timingByOperation: {
-                for (final e in passes[i].entries) e.key: timed(e.value),
+                for (final e in tests[i].entries) e.key: timed(e.value),
               },
             ),
         ],
@@ -103,7 +103,7 @@ void main() {
     );
   }
 
-  /// March: one Time Study reading of 12 s. July: three passes averaging 10 s.
+  /// March: one Time Study reading of 12 s. July: three tests averaging 10 s.
   /// Plus a custom operation in March that cannot be matched.
   ComparisonExportPayload payload() {
     final comparison = buildCrossStudyComparison([

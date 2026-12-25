@@ -11,12 +11,12 @@ import '../../diagnostics/application/diagnostics.dart';
 /// (re)start opens a new one. The database is the single source of truth, so a
 /// run survives backgrounding and resumes on reopen.
 ///
-/// **Every operation here is scoped to one [Observation] — one timed pass.** A
+/// **Every operation here is scoped to one [Observation] — one timed test.** A
 /// Time Study has exactly one; a Sampling Study has many, and reuses this engine
-/// unchanged (DESIGN.md §11.1). Callers resolve the pass once, via
+/// unchanged (DESIGN.md §11.1). Callers resolve the test once, via
 /// [ensureObservationId], and hand its id to each action — rather than the
-/// engine re-deriving "the study's pass" on every keystroke, which is what made
-/// it structurally single-pass.
+/// engine re-deriving "the study's test" on every keystroke, which is what made
+/// it structurally single-test.
 ///
 /// Derived state (pending / running / paused / done, observed time, wall-clock
 /// total) lives in `timing_model.dart` as pure functions over the rows these
@@ -29,7 +29,7 @@ class TimingRepository {
 
   // --- streams --------------------------------------------------------------
 
-  /// The study's first pass, or null if it has none yet.
+  /// The study's first test, or null if it has none yet.
   ///
   /// Still the way a Time Study finds its single observation. §11.1 makes an
   /// observation exist from study creation, at which point this becomes a plain
@@ -60,10 +60,10 @@ class TimingRepository {
     return query.watch().map((rows) => rows.map((r) => r.readTable(seg)).toList());
   }
 
-  /// Every operation instance in a study, across all of its passes.
+  /// Every operation instance in a study, across all of its tests.
   ///
-  /// One query rather than one per pass: the sampling report needs all of them
-  /// at once, and a per-pass query would be N+1 of them re-running on every
+  /// One query rather than one per test: the sampling report needs all of them
+  /// at once, and a per-test query would be N+1 of them re-running on every
   /// keystroke of a live run.
   Stream<List<OperationInstance>> watchInstancesForStudy(String studyId) {
     final inst = _db.operationInstances;
@@ -75,7 +75,7 @@ class TimingRepository {
     return query.watch().map((rows) => rows.map((r) => r.readTable(inst)).toList());
   }
 
-  /// Every timed segment in a study, across all of its passes.
+  /// Every timed segment in a study, across all of its tests.
   Stream<List<OperationTimeSegment>> watchSegmentsForStudy(String studyId) {
     final seg = _db.operationTimeSegments;
     final inst = _db.operationInstances;
@@ -90,9 +90,9 @@ class TimingRepository {
 
   /// Takes a single reading out of the statistics, or puts it back (§11.3).
   ///
-  /// The finer grain of the pass-level flag: one operation went wrong in an
-  /// otherwise good pass. Non-destructive — the measurement stays, appears in
-  /// that pass's own report and in the Segments sheet, and is only out of the
+  /// The finer grain of the test-level flag: one operation went wrong in an
+  /// otherwise good test. Non-destructive — the measurement stays, appears in
+  /// that test's own report and in the Segments sheet, and is only out of the
   /// aggregate.
   Future<void> setReadingExcluded({
     required String observationId,
@@ -305,17 +305,17 @@ class TimingRepository {
     });
   }
 
-  /// Throw the pass's measurements away: delete its instances (segments cascade)
+  /// Throw the test's measurements away: delete its instances (segments cascade)
   /// and the unplanned operations that only existed for it.
   ///
   /// **The observation row itself survives** (DESIGN.md §11.1). Discarding a run
-  /// is not un-taking the pass, and keeping the row keeps [Observation.sequenceIndex]
-  /// stable — so "Pass 4" in an exported file or a written note still means the
-  /// same pass afterwards.
+  /// is not un-taking the test, and keeping the row keeps [Observation.sequenceIndex]
+  /// stable — so "Test 4" in an exported file or a written note still means the
+  /// same test afterwards.
   ///
   /// Deleting the study's unplanned operations is correct while a study has one
-  /// pass and will not be once it has several: they are per-study rows shared by
-  /// every pass (§11.2), so discarding pass 4 would reach back into passes 1–3.
+  /// test and will not be once it has several: they are per-study rows shared by
+  /// every test (§11.2), so discarding test 4 would reach back into tests 1–3.
   /// §11.2's delete-warning work is where that is resolved.
   Future<void> discardRun(String observationId) async {
     await _db.transaction(() async {
@@ -454,11 +454,11 @@ class TimingRepository {
     return obs?.id;
   }
 
-  /// The study's first pass, creating it if it has none — the id every action
+  /// The study's first test, creating it if it has none — the id every action
   /// below is scoped to.
   ///
   /// Resolved **once, by the caller**, rather than on every action: two actions
-  /// racing to create the first pass would both find none and both insert
+  /// racing to create the first test would both find none and both insert
   /// `sequenceIndex: 0`, which the `{studyId, sequenceIndex}` unique key rejects.
   /// One resolve on entry cannot race with itself.
   ///

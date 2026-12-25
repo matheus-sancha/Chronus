@@ -18,25 +18,25 @@ ObservationRepository observationRepository(Ref ref) {
   return ObservationRepository(ref.watch(appDatabaseProvider));
 }
 
-/// Every pass of a study, in order, each with its completeness (§11.1).
-final passesProvider =
-    StreamProvider.family<List<PassSummary>, String>((ref, studyId) {
-  return ref.watch(observationRepositoryProvider).watchPasses(studyId);
+/// Every test of a study, in order, each with its completeness (§11.1).
+final testsProvider =
+    StreamProvider.family<List<TestSummary>, String>((ref, studyId) {
+  return ref.watch(observationRepositoryProvider).watchTests(studyId);
 });
 
-/// One pass by id — what a pass workspace titles itself from.
-final passProvider =
+/// One test by id — what a test workspace titles itself from.
+final testProvider =
     StreamProvider.family<Observation, String>((ref, observationId) {
   return ref.watch(observationRepositoryProvider).watchById(observationId);
 });
 
-/// Every instance in a study, across its passes — the sampling report's input.
+/// Every instance in a study, across its tests — the sampling report's input.
 final studyInstancesProvider =
     StreamProvider.family<List<OperationInstance>, String>((ref, studyId) {
   return ref.watch(timingRepositoryProvider).watchInstancesForStudy(studyId);
 });
 
-/// Every segment in a study, across its passes.
+/// Every segment in a study, across its tests.
 final studySegmentsProvider =
     StreamProvider.family<List<OperationTimeSegment>, String>((ref, studyId) {
   return ref.watch(timingRepositoryProvider).watchSegmentsForStudy(studyId);
@@ -44,22 +44,22 @@ final studySegmentsProvider =
 
 // Hand-written (Drift-typed) providers — see projects_providers.dart.
 
-/// A study's first pass, or null before any timing.
+/// A study's first test, or null before any timing.
 ///
 /// Keyed by study, unlike the two below — it is how a Time Study screen finds
-/// the one pass it works in. §11.1 replaces it with a pass the route carries.
+/// the one test it works in. §11.1 replaces it with a test the route carries.
 final observationProvider =
     StreamProvider.family<Observation?, String>((ref, studyId) {
   return ref.watch(timingRepositoryProvider).watchObservation(studyId);
 });
 
-/// Per-operation timing records within one pass.
+/// Per-operation timing records within one test.
 final operationInstancesProvider =
     StreamProvider.family<List<OperationInstance>, String>((ref, observationId) {
   return ref.watch(timingRepositoryProvider).watchInstances(observationId);
 });
 
-/// Every timed segment in one pass (across all its operations).
+/// Every timed segment in one test (across all its operations).
 final operationSegmentsProvider =
     StreamProvider.family<List<OperationTimeSegment>, String>(
         (ref, observationId) {

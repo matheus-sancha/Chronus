@@ -20,7 +20,7 @@ Phase 6 (Licensing) is **skipped** — Windows is internal-only, so there is
 nothing to gate. Windows operation ([`docs/DESIGN.md`](docs/DESIGN.md) §10) was
 inserted in its place: build identity, a diagnostics log, an in-app feedback
 channel, recovery for runs left timing, automatic database snapshots, remembered
-window geometry, and keyboard timing. Sampling studies run in passes, with
+window geometry, and keyboard timing. Sampling studies run in tests, with
 statistics, sample-size adequacy and their own exports; studies can be compared
 against each other ([`docs/DESIGN.md`](docs/DESIGN.md) §11).
 
@@ -56,7 +56,7 @@ Requires the Flutter SDK matching `environment.sdk` in `pubspec.yaml`
 
 ```bash
 flutter analyze
-flutter test                                  # 280 tests
+flutter test                                  # 282 tests
 
 dart run build_runner build --delete-conflicting-outputs   # Drift + Riverpod
 flutter gen-l10n                                           # ARB -> AppLocalizations

@@ -45,20 +45,20 @@ class ExportButton extends ConsumerStatefulWidget {
     required this.report,
     required this.timing,
   })  : sampling = null,
-        passes = const [];
+        tests = const [];
 
   const ExportButton.sampling({
     super.key,
     required this.study,
     required SamplingReport this.sampling,
-    required this.passes,
+    required this.tests,
     required this.timing,
   }) : report = null;
 
   final Study study;
   final TimeStudyReport? report;
   final SamplingReport? sampling;
-  final List<PassExport> passes;
+  final List<TestExport> tests;
 
   /// Used only to resolve the photos to embed, so it is the same either way.
   final Map<String, OperationTiming> timing;
@@ -132,7 +132,7 @@ class _ExportButtonState extends ConsumerState<ExportButton> {
         final payload = SamplingExportPayload(
           study: widget.study,
           report: sampling,
-          passes: widget.passes,
+          tests: widget.tests,
           photosByStudyOperationId: photos,
         );
         bytes = switch (format) {

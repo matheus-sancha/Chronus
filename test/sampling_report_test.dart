@@ -39,7 +39,7 @@ void main() {
         createdAt: DateTime(2026, 7, 27),
       );
 
-  /// An operation's timing in one pass, expressed as a finished measurement.
+  /// An operation's timing in one test, expressed as a finished measurement.
   OperationTiming timed(
     int ms, {
     bool manual = false,
@@ -70,47 +70,47 @@ void main() {
               ],
       );
 
-  /// Builds a report over one operation measured once per pass.
+  /// Builds a report over one operation measured once per test.
   SamplingReport reportOf(
-    List<OperationTiming?> perPass, {
+    List<OperationTiming?> perTest, {
     int? reference,
     double precision = 0.05,
     List<Observation>? observations,
     int? target,
   }) {
-    final passes = [
-      for (var i = 0; i < perPass.length; i++)
-        PassTiming(
+    final tests = [
+      for (var i = 0; i < perTest.length; i++)
+        TestTiming(
           observation: observations?[i] ?? observation(i),
-          timingByOperation: perPass[i] == null ? {} : {'a': perPass[i]!},
+          timingByOperation: perTest[i] == null ? {} : {'a': perTest[i]!},
         ),
     ];
     return buildSamplingReport(
       operations: [op('a', 1, reference: reference)],
-      passes: passes,
+      tests: tests,
       subtypeById: const {},
       confidenceLevel: 0.95,
       relativePrecision: precision,
-      targetPasses: target,
+      targetTests: target,
       nowMs: 0,
     );
   }
 
   group('readings matrix', () {
-    test('is rectangular — a pass that never timed an operation is a hole', () {
-      // §11.2: an operation added at pass 3 has fewer readings, and the hole has
+    test('is rectangular — a test that never timed an operation is a hole', () {
+      // §11.2: an operation added at test 3 has fewer readings, and the hole has
       // to be visible as a hole rather than shift the other readings along.
       final report = reportOf([timed(1000), null, timed(1200)]);
       final row = report.rows.single;
 
       expect(row.readings, hasLength(3));
       expect(row.readings.map((r) => r.ms), [1000, null, 1200]);
-      expect(row.readings.map((r) => r.passNumber), [1, 2, 3]);
+      expect(row.readings.map((r) => r.testNumber), [1, 2, 3]);
       expect(row.includedCount, 2);
       expect(row.statistics!.count, 2);
     });
 
-    test('an operation no pass ever timed is coverage, not a zero', () {
+    test('an operation no test ever timed is coverage, not a zero', () {
       final report = reportOf([null, null]);
       final row = report.rows.single;
 
@@ -148,7 +148,7 @@ void main() {
       expect(report.excludedReadingCount, 1);
     });
 
-    test('excluding a pass excludes its readings, and says which it was', () {
+    test('excluding a test excludes its readings, and says which it was', () {
       final report = reportOf(
         [timed(1000), timed(5000), timed(1100)],
         observations: [
@@ -161,16 +161,16 @@ void main() {
       final row = report.rows.single;
 
       expect(row.readings[1].isExcluded, isTrue);
-      // Which grain excluded it, so putting the pass back visibly returns the
+      // Which grain excluded it, so putting the test back visibly returns the
       // reading rather than leaving the analyst wondering.
-      expect(row.readings[1].excludedBy, ExcludedBy.pass);
+      expect(row.readings[1].excludedBy, ExcludedBy.test);
       expect(row.readings[1].reason, 'line starved');
       expect(row.statistics!.count, 2);
-      expect(report.excludedPassCount, 1);
-      expect(report.includedPassCount, 2);
+      expect(report.excludedTestCount, 1);
+      expect(report.includedTestCount, 2);
     });
 
-    test('an excluded pass does not count toward the passes taken', () {
+    test('an excluded test does not count toward the tests taken', () {
       final report = reportOf(
         [timed(1000), timed(1000), timed(1000)],
         observations: [
@@ -179,7 +179,7 @@ void main() {
           observation(2),
         ],
       );
-      expect(report.adequacy.passesTaken, 2);
+      expect(report.adequacy.testsTaken, 2);
     });
   });
 
@@ -216,11 +216,11 @@ void main() {
 
   group('adequacy', () {
     test('the worst included operation governs, and is named', () {
-      // Steady op needs few passes; erratic op needs many. The study is judged
-      // by the erratic one, because passes are taken through the sequence.
-      final passes = [
+      // Steady op needs few tests; erratic op needs many. The study is judged
+      // by the erratic one, because tests are taken through the sequence.
+      final tests = [
         for (var i = 0; i < 5; i++)
-          PassTiming(
+          TestTiming(
             observation: observation(i),
             timingByOperation: {
               'steady': timed(1000 + i), // almost no spread
@@ -230,7 +230,7 @@ void main() {
       ];
       final report = buildSamplingReport(
         operations: [op('steady', 1), op('erratic', 2)],
-        passes: passes,
+        tests: tests,
         subtypeById: const {},
         confidenceLevel: 0.95,
         relativePrecision: 0.05,
@@ -239,22 +239,22 @@ void main() {
 
       expect(report.adequacy.governing!.operation.id, 'erratic');
       expect(report.adequacy.state, AdequacyState.notAdequate);
-      expect(report.adequacy.passesTaken, 5);
-      expect(report.adequacy.passesRequired, greaterThan(5));
+      expect(report.adequacy.testsTaken, 5);
+      expect(report.adequacy.testsRequired, greaterThan(5));
       expect(report.adequacy.shortfall,
-          report.adequacy.passesRequired! - 5);
+          report.adequacy.testsRequired! - 5);
     });
 
     test('an unplanned operation is kept out of the verdict', () {
       // §11.2: an interruption timed once would otherwise pin the study at
       // "not adequate" forever, for a row that is not part of the sequence.
-      final passes = [
+      final tests = [
         for (var i = 0; i < 5; i++)
-          PassTiming(
+          TestTiming(
             observation: observation(i),
             timingByOperation: {
               'planned': timed(1000 + i),
-              // Timed in one pass only, and wildly different — exactly what
+              // Timed in one test only, and wildly different — exactly what
               // would govern if it counted.
               if (i == 2) 'interruption': timed(90000),
             },
@@ -262,7 +262,7 @@ void main() {
       ];
       final report = buildSamplingReport(
         operations: [op('planned', 1), op('interruption', 1.5, unplanned: true)],
-        passes: passes,
+        tests: tests,
         subtypeById: const {},
         confidenceLevel: 0.95,
         relativePrecision: 0.05,
@@ -283,37 +283,37 @@ void main() {
       // study could be short OF — a different thing from being short (§11.5).
       final report = reportOf([timed(1000)]);
       expect(report.adequacy.state, AdequacyState.notDeterminable);
-      expect(report.adequacy.passesRequired, isNull);
+      expect(report.adequacy.testsRequired, isNull);
       expect(report.adequacy.shortfall, 0);
     });
 
-    test('a perfectly repeatable operation is adequate at one pass', () {
+    test('a perfectly repeatable operation is adequate at one test', () {
       final report = reportOf([timed(1000), timed(1000), timed(1000)]);
       expect(report.adequacy.state, AdequacyState.adequate);
-      expect(report.adequacy.passesRequired, 1);
+      expect(report.adequacy.testsRequired, 1);
     });
 
-    test('tighter precision asks for more passes', () {
+    test('tighter precision asks for more tests', () {
       final readings = [timed(1000), timed(1100), timed(1050), timed(1080)];
       final loose = reportOf(readings, precision: 0.10);
       final tight = reportOf(readings, precision: 0.01);
-      expect(tight.adequacy.passesRequired!,
-          greaterThan(loose.adequacy.passesRequired!));
+      expect(tight.adequacy.testsRequired!,
+          greaterThan(loose.adequacy.testsRequired!));
     });
 
     group('each operation is judged by its own n', () {
       // §11.2: a hole is a smaller n. Comparing an operation's requirement
-      // with the number of passes instead of with its own readings would call
+      // with the number of tests instead of with its own readings would call
       // a study adequate while that operation's own row says it is not.
 
-      /// Builds a two-operation study at ±10 %: A timed in every pass with a
-      /// perfectly steady 10 s, and B timed in the passes [bReadings] covers.
-      SamplingReport holeStudy(int passCount, Map<int, int> bReadings) {
+      /// Builds a two-operation study at ±10 %: A timed in every test with a
+      /// perfectly steady 10 s, and B timed in the tests [bReadings] covers.
+      SamplingReport holeStudy(int testCount, Map<int, int> bReadings) {
         return buildSamplingReport(
           operations: [op('A', 1), op('B', 2)],
-          passes: [
-            for (var i = 0; i < passCount; i++)
-              PassTiming(
+          tests: [
+            for (var i = 0; i < testCount; i++)
+              TestTiming(
                 observation: observation(i),
                 timingByOperation: {
                   'A': timed(10000),
@@ -328,9 +328,9 @@ void main() {
         );
       }
 
-      test('an operation timed in half the passes makes the study short', () {
-        // 8 passes; B timed in passes 1 to 4 only. B needs 6 and has 4, so it
-        // is 2 short — even though 8 passes were taken. By hand, E = 1 s and
+      test('an operation timed in half the tests makes the study short', () {
+        // 8 tests; B timed in tests 1 to 4 only. B needs 6 and has 4, so it
+        // is 2 short — even though 8 tests were taken. By hand, E = 1 s and
         // s 0.816 s, the smallest n with n ≥ ⌈(t(n − 1)·0.816)²⌉:
         // n 5: t(4) 2.776 → 5.13, so 6 needed and 5 < 6;
         // n 6: t(5) 2.571 → 4.40, so 5 needed and 6 ≥ 5.
@@ -341,8 +341,8 @@ void main() {
 
         expect(report.adequacy.state, AdequacyState.notAdequate);
         expect(report.adequacy.governing!.operation.id, 'B');
-        expect(report.adequacy.passesTaken, 8);
-        expect(report.adequacy.passesRequired, 6);
+        expect(report.adequacy.testsTaken, 8);
+        expect(report.adequacy.testsRequired, 6);
         expect(report.adequacy.shortfall, 2);
       });
 
@@ -351,9 +351,9 @@ void main() {
         // n = 4 as a hole, by the other road §11.3 gives.
         final report = buildSamplingReport(
           operations: [op('A', 1), op('B', 2)],
-          passes: [
+          tests: [
             for (var i = 0; i < 8; i++)
-              PassTiming(
+              TestTiming(
                 observation: observation(i),
                 timingByOperation: {
                   'A': timed(10000),
@@ -374,7 +374,7 @@ void main() {
       });
 
       test('every operation at or above its own n is adequate', () {
-        // B timed in 6 of 8 passes: 10, 11, 9, 10, 11, 9 s, s 0.894 s. It
+        // B timed in 6 of 8 tests: 10, 11, 9, 10, 11, 9 s, s 0.894 s. It
         // needs 6 and has 6 — the boundary, which counts as enough. By hand:
         // n 5: t(4) 2.776 → 6.16, so 7 needed; n 6: t(5) 2.571 → 5.28, so 6.
         // A is steady and needs 1.
@@ -398,9 +398,9 @@ void main() {
         const b = [10000, 11000, 9000, 10000];
         final report = buildSamplingReport(
           operations: [op('late', 3), op('early', 2)],
-          passes: [
+          tests: [
             for (var i = 0; i < 8; i++)
-              PassTiming(
+              TestTiming(
                 observation: observation(i),
                 timingByOperation: {
                   if (i < 4) 'early': timed(b[i]),
@@ -432,9 +432,9 @@ void main() {
         const y = [9485, 10000, 10515];
         final report = buildSamplingReport(
           operations: [op('X', 1), op('Y', 2)],
-          passes: [
+          tests: [
             for (var i = 0; i < 6; i++)
-              PassTiming(
+              TestTiming(
                 observation: observation(i),
                 timingByOperation: {
                   'X': timed(x[i]),
@@ -454,7 +454,7 @@ void main() {
 
         expect(report.adequacy.state, AdequacyState.notAdequate);
         expect(report.adequacy.governing!.operation.id, 'Y');
-        expect(report.adequacy.passesRequired, 4);
+        expect(report.adequacy.testsRequired, 4);
         expect(report.adequacy.shortfall, 1);
       });
     });
@@ -467,8 +467,8 @@ void main() {
   });
 
   group('roll-ups run on means', () {
-    test('work content is a representative pass, not a total across passes', () {
-      // Three passes of ~1000 ms is 1000 ms of work content, not 3000.
+    test('work content is a representative test, not a total across tests', () {
+      // Three tests of ~1000 ms is 1000 ms of work content, not 3000.
       final report = reportOf([timed(1000), timed(1100), timed(900)]);
       expect(report.meanWorkContentMs, closeTo(1000, 0.001));
       expect(
@@ -501,9 +501,9 @@ void main() {
           createdAt: DateTime(2026, 7, 27),
         ),
       };
-      final passes = [
+      final tests = [
         for (var i = 0; i < 2; i++)
-          PassTiming(
+          TestTiming(
             observation: observation(i),
             timingByOperation: {'w': timed(400), 'm': timed(900)},
           ),
@@ -515,7 +515,7 @@ void main() {
           op('m', 2,
               category: OperationCategory.unproductive, subtypeId: 'motion'),
         ],
-        passes: passes,
+        tests: tests,
         subtypeById: subtypes,
         confidenceLevel: 0.95,
         relativePrecision: 0.05,
@@ -529,16 +529,16 @@ void main() {
 
   // §11.12: a target the analyst sets, shown beside the verdict rather than
   // replacing it — so reaching it never by itself makes a study adequate.
-  group('target number of passes', () {
+  group('target number of tests', () {
     test('no target is no target: nothing about the report changes', () {
       final report = reportOf([timed(10000), timed(10000)]);
       expect(report.target, isNull);
       expect(report.targetIsBelowNeed, isFalse);
     });
 
-    test('counts included passes only: 3 of 5', () {
-      // Four passes, one excluded: three count toward the target, as they do
-      // toward "passes taken".
+    test('counts included tests only: 3 of 5', () {
+      // Four tests, one excluded: three count toward the target, as they do
+      // toward "tests taken".
       final report = reportOf(
         [timed(10000), timed(10100), timed(9900), timed(30000)],
         observations: [
@@ -549,14 +549,14 @@ void main() {
         ],
         target: 5,
       );
-      expect(report.target!.passes, 5);
+      expect(report.target!.tests, 5);
       expect(report.target!.taken, 3);
       expect(report.target!.isReached, isFalse);
       expect(report.targetIsBelowNeed, isFalse);
     });
 
     test('reached and not adequate: both stand, and the target is too low', () {
-      // Mean 10 s, s 3.16 s at ±5 %: far more than five passes are needed.
+      // Mean 10 s, s 3.16 s at ±5 %: far more than five tests are needed.
       final report = reportOf(
         [timed(10000), timed(14000), timed(6000), timed(12000), timed(8000)],
         target: 5,
@@ -566,7 +566,7 @@ void main() {
       // Reaching the target does not touch the verdict.
       expect(report.adequacy.state, AdequacyState.notAdequate);
       expect(report.adequacy.governing!.operation.id, 'a');
-      expect(report.adequacy.passesRequired, greaterThan(5));
+      expect(report.adequacy.testsRequired, greaterThan(5));
       expect(report.targetIsBelowNeed, isTrue);
     });
 
@@ -581,15 +581,15 @@ void main() {
     });
 
     test('short through a hole, not through the target, says nothing of it', () {
-      // 8 passes against a target of 6. B was timed in four of them and needs
+      // 8 tests against a target of 6. B was timed in four of them and needs
       // 6 (the hole study in "adequacy" works the 6 out by hand), so the study
-      // is short — but 6 passes would be enough had B been timed in each. The
+      // is short — but 6 tests would be enough had B been timed in each. The
       // target is not what is too low, and the report must not say it is.
       final report = buildSamplingReport(
         operations: [op('A', 1), op('B', 2)],
-        passes: [
+        tests: [
           for (var i = 0; i < 8; i++)
-            PassTiming(
+            TestTiming(
               observation: observation(i),
               timingByOperation: {
                 'A': timed(10000),
@@ -600,12 +600,12 @@ void main() {
         subtypeById: const {},
         confidenceLevel: 0.95,
         relativePrecision: 0.10,
-        targetPasses: 6,
+        targetTests: 6,
         nowMs: 0,
       );
       expect(report.target!.isReached, isTrue);
       expect(report.adequacy.state, AdequacyState.notAdequate);
-      expect(report.adequacy.passesRequired, 6);
+      expect(report.adequacy.testsRequired, 6);
       expect(report.targetIsBelowNeed, isFalse);
     });
   });
@@ -614,8 +614,8 @@ void main() {
       () {
     final report = buildSamplingReport(
       operations: [op('c', 3), op('a', 1), op('b', 2)],
-      passes: [
-        PassTiming(
+      tests: [
+        TestTiming(
           observation: observation(0),
           timingByOperation: {'a': timed(100), 'b': timed(200), 'c': timed(300)},
         ),

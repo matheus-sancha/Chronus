@@ -81,21 +81,21 @@ GoRouter router(Ref ref) {
                               studyId: state.pathParameters['studyId']!,
                             ),
                           ),
-                          // One pass of a Sampling Study. The pass is a route
+                          // One test of a Sampling Study. The test is a route
                           // parameter rather than screen state (DESIGN.md
                           // §11.1), so the workspace never has to ask which
                           // one it is timing.
                           GoRoute(
-                            path: 'passes/:observationId',
-                            builder: (context, state) => PassWorkspaceScreen(
+                            path: 'tests/:observationId',
+                            builder: (context, state) => TestWorkspaceScreen(
                               projectId: state.pathParameters['projectId']!,
                               studyId: state.pathParameters['studyId']!,
                               observationId:
                                   state.pathParameters['observationId']!,
                             ),
                             routes: [
-                              // One pass IS a time study (§11.6), so its report
-                              // is the Time Study report screen with the pass
+                              // One test IS a time study (§11.6), so its report
+                              // is the Time Study report screen with the test
                               // named — not a parallel implementation.
                               GoRoute(
                                 path: 'report',

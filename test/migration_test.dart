@@ -312,7 +312,7 @@ void main() {
       return db;
     }
 
-    test('backfills pass 1 only for studies that have none, at index 0',
+    test('backfills test 1 only for studies that have none, at index 0',
         () async {
       final v5 = await openV5();
       // s1 was opened but never timed: no observation at all.
@@ -333,26 +333,26 @@ void main() {
 
       final backfilled = all.firstWhere((o) => o.studyId == 's1');
       // 0, not 1 — the engine has always inserted 0, and 1 here would collide
-      // with the next pass created for a study that already had one.
+      // with the next test created for a study that already had one.
       expect(backfilled.sequenceIndex, 0);
       // The study's own date, not the upgrade's.
       expect(backfilled.performedAt, DateTime.fromMillisecondsSinceEpoch(1000000));
       expect(backfilled.excludedAt, isNull);
 
-      // s2 keeps exactly the pass it had.
+      // s2 keeps exactly the test it had.
       expect(all.where((o) => o.studyId == 's2').map((o) => o.id), ['o2']);
     });
 
-    test('seeds the pass counter past whatever each study already has',
+    test('seeds the test counter past whatever each study already has',
         () async {
       final v5 = await openV5();
       v5.execute("INSERT INTO studies VALUES "
-          "('s1','p1','samplingStudy','Three passes',1000,NULL,"
+          "('s1','p1','samplingStudy','Three tests',1000,NULL,"
           "NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,0.95,0.05,0,0)");
       v5.execute("INSERT INTO observations VALUES ('o1','s1',0,1000,NULL,0)");
       v5.execute("INSERT INTO observations VALUES ('o2','s1',1,1000,NULL,0)");
       v5.execute("INSERT INTO observations VALUES ('o3','s1',2,1000,NULL,0)");
-      // s2 gets its pass from the backfill, so the counter has to be seeded
+      // s2 gets its test from the backfill, so the counter has to be seeded
       // after that step rather than from the empty table it started with.
       v5.execute("INSERT INTO studies VALUES "
           "('s2','p1','timeStudy','Never timed',1000,NULL,"
@@ -365,7 +365,7 @@ void main() {
         for (final s in await db.select(db.studies).get()) s.id: s.nextPassIndex
       };
       expect(byId['s1'], 3); // past 0, 1, 2
-      expect(byId['s2'], 1); // past the backfilled pass 0
+      expect(byId['s2'], 1); // past the backfilled test 0
     });
 
     test('the study_operations rebuild keeps its rows and its dependants',
@@ -436,7 +436,7 @@ void main() {
     });
   });
 
-  // v7 -> v8 adds the analyst's target number of passes (DESIGN.md §11.12). The
+  // v7 -> v8 adds the analyst's target number of tests (DESIGN.md §11.12). The
   // fixture is the v7 schema exactly as `createAll` built it, rather than a
   // hand-trimmed shape: this is the database every user has today.
   group('v7 -> v8', () {

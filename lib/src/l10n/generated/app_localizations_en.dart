@@ -358,7 +358,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAlertSoundsSubtitle =>
-      'Sound when an operation nears or passes its expected time';
+      'Sound when an operation nears or exceeds its expected time';
 
   @override
   String get settingsManual => 'Manual';
@@ -726,73 +726,73 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feedbackSaved => 'Noted. It goes along when you save diagnostics.';
 
   @override
-  String get passesTitle => 'Passes';
+  String get testsTitle => 'Tests';
 
   @override
-  String passLabel(int number) {
-    return 'Pass $number';
+  String testLabel(int number) {
+    return 'Test $number';
   }
 
   @override
-  String get passAdd => 'New pass';
+  String get testAdd => 'New test';
 
   @override
-  String passTimedCount(int timed, int total) {
+  String testTimedCount(int timed, int total) {
     return '$timed of $total timed';
   }
 
   @override
-  String get passNothingTimed => 'Nothing timed yet';
+  String get testNothingTimed => 'Nothing timed yet';
 
   @override
-  String get passExcludedBadge => 'Excluded';
+  String get testExcludedBadge => 'Excluded';
 
   @override
-  String get passExclude => 'Exclude from statistics';
+  String get testExclude => 'Exclude from statistics';
 
   @override
-  String get passInclude => 'Put back in the statistics';
+  String get testInclude => 'Put back in the statistics';
 
   @override
-  String passExcludeTitle(String pass) {
-    return 'Exclude $pass?';
+  String testExcludeTitle(String test) {
+    return 'Exclude $test?';
   }
 
   @override
-  String get passExcludeMessage =>
+  String get testExcludeMessage =>
       'It keeps its measurements and its own report — it is only left out of the averages. You can put it back at any time.';
 
   @override
-  String get passExcludeReasonHint => 'Why? (e.g. line starved)';
+  String get testExcludeReasonHint => 'Why? (e.g. line starved)';
 
   @override
-  String get passDelete => 'Delete pass';
+  String get testDelete => 'Delete test';
 
   @override
-  String get passDeleteBlocked =>
-      'This pass has measurements. Exclude it instead — that keeps the evidence.';
+  String get testDeleteBlocked =>
+      'This test has measurements. Exclude it instead — that keeps the evidence.';
 
   @override
-  String get passDeleteLastBlocked => 'A study keeps at least one pass.';
+  String get testDeleteLastBlocked => 'A study keeps at least one test.';
 
   @override
-  String passDeleteConfirmTitle(String pass) {
-    return 'Delete $pass?';
+  String testDeleteConfirmTitle(String test) {
+    return 'Delete $test?';
   }
 
   @override
-  String get passDeleteConfirmMessage =>
+  String get testDeleteConfirmMessage =>
       'Nothing was timed in it. The number is not used again.';
 
   @override
-  String get passReport => 'Report for this pass';
+  String get testReport => 'Report for this test';
 
   @override
   String get samplingReportTitle => 'Sampling report';
 
   @override
   String get samplingReportEmpty =>
-      'Time an operation in at least one pass to see the report.';
+      'Time an operation in at least one test to see the report.';
 
   @override
   String samplingCriteria(String confidence, String precision) {
@@ -800,8 +800,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String samplingPassesTaken(int taken) {
-    return '$taken passes taken';
+  String samplingTestsTaken(int taken) {
+    return '$taken tests taken';
   }
 
   @override
@@ -811,14 +811,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String samplingNotAdequate(int shortfall) {
-    return 'Not adequate — $shortfall more passes';
+    return 'Not adequate — $shortfall more tests';
   }
 
   @override
   String get samplingVerdict => 'Verdict';
 
   @override
-  String get samplingNotDeterminable => 'Not enough passes to judge yet';
+  String get samplingNotDeterminable => 'Not enough tests to judge yet';
 
   @override
   String get samplingNothingTimed => 'Nothing timed yet';
@@ -835,7 +835,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String samplingTarget(int taken, int target) {
-    return 'Target: $taken of $target passes';
+    return 'Target: $taken of $target tests';
   }
 
   @override
@@ -843,18 +843,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String samplingTargetBelowNeed(int target, int required, String operation) {
-    return 'The target of $target is below the $required passes $operation calls for';
+    return 'The target of $target is below the $required tests $operation calls for';
   }
 
   @override
-  String get studyTargetPasses => 'Target number of passes';
+  String get studyTargetTests => 'Target number of tests';
 
   @override
-  String get studyTargetPassesHelper =>
+  String get studyTargetTestsHelper =>
       'Optional; leave empty for no target. The verdict still says whether that many is enough.';
 
   @override
-  String get studyTargetPassesInvalid => 'Enter a whole number of 1 or more';
+  String get studyTargetTestsInvalid => 'Enter a whole number of 1 or more';
 
   @override
   String get samplingStatisticsTitle => 'Per-operation statistics';
@@ -895,7 +895,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get samplingMeanWorkContent => 'Work content (mean pass)';
+  String get samplingMeanWorkContent => 'Work content (mean test)';
 
   @override
   String get readingExclude => 'Exclude this reading';
@@ -904,16 +904,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get readingInclude => 'Put this reading back';
 
   @override
-  String readingExcludeTitle(String operation, int pass) {
-    return 'Exclude $operation, pass $pass?';
+  String readingExcludeTitle(String operation, int test) {
+    return 'Exclude $operation, test $test?';
   }
 
   @override
   String get readingExcludeMessage =>
-      'The measurement stays, and still appears in that pass\'s own report. It is only left out of the averages.';
+      'The measurement stays, and still appears in that test\'s own report. It is only left out of the averages.';
 
   @override
-  String get readingExcludedByPass => 'Excluded with the whole pass.';
+  String get readingExcludedByTest => 'Excluded with the whole test.';
 
   @override
   String get studyCriteriaSection => 'Sample size';
@@ -931,7 +931,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get colMax => 'Max';
 
   @override
-  String get samplingAppendixTitle => 'Passes in detail';
+  String get samplingAppendixTitle => 'Tests in detail';
 
   @override
   String get compareAction => 'Compare studies';

@@ -769,7 +769,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAlertSoundsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Sound when an operation nears or passes its expected time'**
+  /// **'Sound when an operation nears or exceeds its expected time'**
   String get settingsAlertSoundsSubtitle;
 
   /// No description provided for @settingsManual.
@@ -1426,107 +1426,107 @@ abstract class AppLocalizations {
   /// **'Noted. It goes along when you save diagnostics.'**
   String get feedbackSaved;
 
-  /// No description provided for @passesTitle.
+  /// No description provided for @testsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Passes'**
-  String get passesTitle;
+  /// **'Tests'**
+  String get testsTitle;
 
-  /// No description provided for @passLabel.
+  /// No description provided for @testLabel.
   ///
   /// In en, this message translates to:
-  /// **'Pass {number}'**
-  String passLabel(int number);
+  /// **'Test {number}'**
+  String testLabel(int number);
 
-  /// No description provided for @passAdd.
+  /// No description provided for @testAdd.
   ///
   /// In en, this message translates to:
-  /// **'New pass'**
-  String get passAdd;
+  /// **'New test'**
+  String get testAdd;
 
-  /// No description provided for @passTimedCount.
+  /// No description provided for @testTimedCount.
   ///
   /// In en, this message translates to:
   /// **'{timed} of {total} timed'**
-  String passTimedCount(int timed, int total);
+  String testTimedCount(int timed, int total);
 
-  /// No description provided for @passNothingTimed.
+  /// No description provided for @testNothingTimed.
   ///
   /// In en, this message translates to:
   /// **'Nothing timed yet'**
-  String get passNothingTimed;
+  String get testNothingTimed;
 
-  /// No description provided for @passExcludedBadge.
+  /// No description provided for @testExcludedBadge.
   ///
   /// In en, this message translates to:
   /// **'Excluded'**
-  String get passExcludedBadge;
+  String get testExcludedBadge;
 
-  /// No description provided for @passExclude.
+  /// No description provided for @testExclude.
   ///
   /// In en, this message translates to:
   /// **'Exclude from statistics'**
-  String get passExclude;
+  String get testExclude;
 
-  /// No description provided for @passInclude.
+  /// No description provided for @testInclude.
   ///
   /// In en, this message translates to:
   /// **'Put back in the statistics'**
-  String get passInclude;
+  String get testInclude;
 
-  /// No description provided for @passExcludeTitle.
+  /// No description provided for @testExcludeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Exclude {pass}?'**
-  String passExcludeTitle(String pass);
+  /// **'Exclude {test}?'**
+  String testExcludeTitle(String test);
 
-  /// No description provided for @passExcludeMessage.
+  /// No description provided for @testExcludeMessage.
   ///
   /// In en, this message translates to:
   /// **'It keeps its measurements and its own report — it is only left out of the averages. You can put it back at any time.'**
-  String get passExcludeMessage;
+  String get testExcludeMessage;
 
-  /// No description provided for @passExcludeReasonHint.
+  /// No description provided for @testExcludeReasonHint.
   ///
   /// In en, this message translates to:
   /// **'Why? (e.g. line starved)'**
-  String get passExcludeReasonHint;
+  String get testExcludeReasonHint;
 
-  /// No description provided for @passDelete.
+  /// No description provided for @testDelete.
   ///
   /// In en, this message translates to:
-  /// **'Delete pass'**
-  String get passDelete;
+  /// **'Delete test'**
+  String get testDelete;
 
-  /// No description provided for @passDeleteBlocked.
+  /// No description provided for @testDeleteBlocked.
   ///
   /// In en, this message translates to:
-  /// **'This pass has measurements. Exclude it instead — that keeps the evidence.'**
-  String get passDeleteBlocked;
+  /// **'This test has measurements. Exclude it instead — that keeps the evidence.'**
+  String get testDeleteBlocked;
 
-  /// No description provided for @passDeleteLastBlocked.
+  /// No description provided for @testDeleteLastBlocked.
   ///
   /// In en, this message translates to:
-  /// **'A study keeps at least one pass.'**
-  String get passDeleteLastBlocked;
+  /// **'A study keeps at least one test.'**
+  String get testDeleteLastBlocked;
 
-  /// No description provided for @passDeleteConfirmTitle.
+  /// No description provided for @testDeleteConfirmTitle.
   ///
   /// In en, this message translates to:
-  /// **'Delete {pass}?'**
-  String passDeleteConfirmTitle(String pass);
+  /// **'Delete {test}?'**
+  String testDeleteConfirmTitle(String test);
 
-  /// No description provided for @passDeleteConfirmMessage.
+  /// No description provided for @testDeleteConfirmMessage.
   ///
   /// In en, this message translates to:
   /// **'Nothing was timed in it. The number is not used again.'**
-  String get passDeleteConfirmMessage;
+  String get testDeleteConfirmMessage;
 
-  /// No description provided for @passReport.
+  /// No description provided for @testReport.
   ///
   /// In en, this message translates to:
-  /// **'Report for this pass'**
-  String get passReport;
+  /// **'Report for this test'**
+  String get testReport;
 
   /// No description provided for @samplingReportTitle.
   ///
@@ -1537,7 +1537,7 @@ abstract class AppLocalizations {
   /// No description provided for @samplingReportEmpty.
   ///
   /// In en, this message translates to:
-  /// **'Time an operation in at least one pass to see the report.'**
+  /// **'Time an operation in at least one test to see the report.'**
   String get samplingReportEmpty;
 
   /// No description provided for @samplingCriteria.
@@ -1546,11 +1546,11 @@ abstract class AppLocalizations {
   /// **'{confidence}% confidence · ±{precision}%'**
   String samplingCriteria(String confidence, String precision);
 
-  /// No description provided for @samplingPassesTaken.
+  /// No description provided for @samplingTestsTaken.
   ///
   /// In en, this message translates to:
-  /// **'{taken} passes taken'**
-  String samplingPassesTaken(int taken);
+  /// **'{taken} tests taken'**
+  String samplingTestsTaken(int taken);
 
   /// No description provided for @samplingAdequate.
   ///
@@ -1561,7 +1561,7 @@ abstract class AppLocalizations {
   /// No description provided for @samplingNotAdequate.
   ///
   /// In en, this message translates to:
-  /// **'Not adequate — {shortfall} more passes'**
+  /// **'Not adequate — {shortfall} more tests'**
   String samplingNotAdequate(int shortfall);
 
   /// No description provided for @samplingVerdict.
@@ -1573,7 +1573,7 @@ abstract class AppLocalizations {
   /// No description provided for @samplingNotDeterminable.
   ///
   /// In en, this message translates to:
-  /// **'Not enough passes to judge yet'**
+  /// **'Not enough tests to judge yet'**
   String get samplingNotDeterminable;
 
   /// No description provided for @samplingNothingTimed.
@@ -1597,7 +1597,7 @@ abstract class AppLocalizations {
   /// No description provided for @samplingTarget.
   ///
   /// In en, this message translates to:
-  /// **'Target: {taken} of {target} passes'**
+  /// **'Target: {taken} of {target} tests'**
   String samplingTarget(int taken, int target);
 
   /// No description provided for @samplingTargetReached.
@@ -1609,26 +1609,26 @@ abstract class AppLocalizations {
   /// No description provided for @samplingTargetBelowNeed.
   ///
   /// In en, this message translates to:
-  /// **'The target of {target} is below the {required} passes {operation} calls for'**
+  /// **'The target of {target} is below the {required} tests {operation} calls for'**
   String samplingTargetBelowNeed(int target, int required, String operation);
 
-  /// No description provided for @studyTargetPasses.
+  /// No description provided for @studyTargetTests.
   ///
   /// In en, this message translates to:
-  /// **'Target number of passes'**
-  String get studyTargetPasses;
+  /// **'Target number of tests'**
+  String get studyTargetTests;
 
-  /// No description provided for @studyTargetPassesHelper.
+  /// No description provided for @studyTargetTestsHelper.
   ///
   /// In en, this message translates to:
   /// **'Optional; leave empty for no target. The verdict still says whether that many is enough.'**
-  String get studyTargetPassesHelper;
+  String get studyTargetTestsHelper;
 
-  /// No description provided for @studyTargetPassesInvalid.
+  /// No description provided for @studyTargetTestsInvalid.
   ///
   /// In en, this message translates to:
   /// **'Enter a whole number of 1 or more'**
-  String get studyTargetPassesInvalid;
+  String get studyTargetTestsInvalid;
 
   /// No description provided for @samplingStatisticsTitle.
   ///
@@ -1699,7 +1699,7 @@ abstract class AppLocalizations {
   /// No description provided for @samplingMeanWorkContent.
   ///
   /// In en, this message translates to:
-  /// **'Work content (mean pass)'**
+  /// **'Work content (mean test)'**
   String get samplingMeanWorkContent;
 
   /// No description provided for @readingExclude.
@@ -1717,20 +1717,20 @@ abstract class AppLocalizations {
   /// No description provided for @readingExcludeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Exclude {operation}, pass {pass}?'**
-  String readingExcludeTitle(String operation, int pass);
+  /// **'Exclude {operation}, test {test}?'**
+  String readingExcludeTitle(String operation, int test);
 
   /// No description provided for @readingExcludeMessage.
   ///
   /// In en, this message translates to:
-  /// **'The measurement stays, and still appears in that pass\'s own report. It is only left out of the averages.'**
+  /// **'The measurement stays, and still appears in that test\'s own report. It is only left out of the averages.'**
   String get readingExcludeMessage;
 
-  /// No description provided for @readingExcludedByPass.
+  /// No description provided for @readingExcludedByTest.
   ///
   /// In en, this message translates to:
-  /// **'Excluded with the whole pass.'**
-  String get readingExcludedByPass;
+  /// **'Excluded with the whole test.'**
+  String get readingExcludedByTest;
 
   /// No description provided for @studyCriteriaSection.
   ///
@@ -1765,7 +1765,7 @@ abstract class AppLocalizations {
   /// No description provided for @samplingAppendixTitle.
   ///
   /// In en, this message translates to:
-  /// **'Passes in detail'**
+  /// **'Tests in detail'**
   String get samplingAppendixTitle;
 
   /// No description provided for @compareAction.

@@ -39,8 +39,8 @@ class _StudyEditScreenState extends ConsumerState<StudyEditScreen> {
   final _workOrder = TextEditingController();
   final _notes = TextEditingController();
 
-  /// The target number of passes, as typed; blank is no target (§11.12).
-  final _targetPasses = TextEditingController();
+  /// The target number of tests, as typed; blank is no target (§11.12).
+  final _targetTests = TextEditingController();
 
   StudyType _type = StudyType.timeStudy;
 
@@ -65,7 +65,7 @@ class _StudyEditScreenState extends ConsumerState<StudyEditScreen> {
       _shift,
       _workOrder,
       _notes,
-      _targetPasses,
+      _targetTests,
     ]) {
       c.dispose();
     }
@@ -88,7 +88,7 @@ class _StudyEditScreenState extends ConsumerState<StudyEditScreen> {
     _processType = study.processType;
     _confidenceLevel = study.confidenceLevel;
     _relativePrecision = study.relativePrecision;
-    _targetPasses.text = study.targetPasses?.toString() ?? '';
+    _targetTests.text = study.targetPasses?.toString() ?? '';
     _initialized = true;
   }
 
@@ -137,7 +137,7 @@ class _StudyEditScreenState extends ConsumerState<StudyEditScreen> {
       relativePrecision: Value(_relativePrecision),
       // Kept when the study is switched to a Time Study, like the criteria
       // above: switching back should not lose it.
-      targetPasses: Value(parseTargetPasses(_targetPasses.text)),
+      targetPasses: Value(parseTargetTests(_targetTests.text)),
     );
     await ref.read(studyRepositoryProvider).update(widget.studyId, changes);
     if (mounted) context.pop();
@@ -238,16 +238,16 @@ class _StudyEditScreenState extends ConsumerState<StudyEditScreen> {
                   // Beside the criteria because it is judged against them: the
                   // verdict still says whether this many is enough (§11.12).
                   TextFormField(
-                    controller: _targetPasses,
+                    controller: _targetTests,
                     keyboardType: TextInputType.number,
                     decoration: InputDecoration(
-                      labelText: l10n.studyTargetPasses,
-                      helperText: l10n.studyTargetPassesHelper,
+                      labelText: l10n.studyTargetTests,
+                      helperText: l10n.studyTargetTestsHelper,
                       helperMaxLines: 2,
                     ),
-                    validator: (v) => isValidTargetPasses(v ?? '')
+                    validator: (v) => isValidTargetTests(v ?? '')
                         ? null
-                        : l10n.studyTargetPassesInvalid,
+                        : l10n.studyTargetTestsInvalid,
                   ),
                 ],
                 const SizedBox(height: 8),
@@ -331,15 +331,15 @@ class _StudyEditScreenState extends ConsumerState<StudyEditScreen> {
   }
 }
 
-/// The typed target number of passes (DESIGN.md §11.12): blank is no target,
+/// The typed target number of tests (DESIGN.md §11.12): blank is no target,
 /// otherwise a whole number of 1 or more.
-bool isValidTargetPasses(String text) =>
+bool isValidTargetTests(String text) =>
     text.trim().isEmpty || (int.tryParse(text.trim()) ?? 0) >= 1;
 
 /// The value to store for [text]: null for blank, and for anything
-/// [isValidTargetPasses] refuses — which only reaches here from a Time Study,
+/// [isValidTargetTests] refuses — which only reaches here from a Time Study,
 /// whose hidden field is not validated and whose target is unused.
-int? parseTargetPasses(String text) {
+int? parseTargetTests(String text) {
   final n = int.tryParse(text.trim());
   return n != null && n >= 1 ? n : null;
 }

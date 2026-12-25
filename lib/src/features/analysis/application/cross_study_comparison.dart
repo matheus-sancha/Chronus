@@ -8,7 +8,7 @@ import 'sampling_report.dart';
 /// catalog. Scoped to one project for v1.
 ///
 /// Both study types come in as a [SamplingReport], because a Time Study is a
-/// study with one pass: its representative time is that pass's reading and its
+/// study with one test: its representative time is that test's reading and its
 /// n is 1, which the sampling builder already produces. One code path means the
 /// two types cannot drift, and the n disclosure below falls out for free rather
 /// than being a special case someone has to remember.
@@ -30,7 +30,7 @@ class ComparisonCell {
   ///
   /// **Summed over every occurrence** when a sequence contains the operation
   /// more than once — four inspections in a cycle make one figure, the
-  /// inspection content of a pass. Averaging them instead would report "no
+  /// inspection content of a test. Averaging them instead would report "no
   /// change" when a process went from inspecting four times to twice, which is
   /// precisely the improvement a comparison exists to show.
   final double? meanMs;
@@ -42,7 +42,7 @@ class ComparisonCell {
   final int occurrences;
 
   /// How many readings stand behind [meanMs]. **Always shown** — a mean over
-  /// six passes and one press of a stopwatch are otherwise the same number in
+  /// six tests and one press of a stopwatch are otherwise the same number in
   /// the same column (§11.9).
   ///
   /// The **weakest** occurrence governs: a sum is only as trustworthy as the

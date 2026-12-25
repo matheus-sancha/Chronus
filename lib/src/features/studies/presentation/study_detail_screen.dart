@@ -26,7 +26,7 @@ import '../application/timing_model.dart';
 import '../application/timing_providers.dart';
 import '../data/study_operation_repository.dart';
 import '../data/timing_repository.dart';
-import 'pass_list.dart';
+import 'test_list.dart';
 import 'study_formatting.dart';
 import 'timing_shortcuts.dart';
 
@@ -113,17 +113,17 @@ class StudyDetailScreen extends ConsumerWidget {
       body: studyAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Center(child: Text('$error')),
-        // A Sampling Study opens on its passes; a Time Study has exactly one
+        // A Sampling Study opens on its tests; a Time Study has exactly one
         // and goes straight into it, because routing it through a list of one
         // would be ceremony (DESIGN.md §11.1).
         data: (study) => switch (study.type) {
           StudyType.samplingStudy =>
-            PassList(
+            TestList(
               projectId: projectId,
               studyId: studyId,
-              targetPasses: study.targetPasses,
+              targetTests: study.targetPasses,
             ),
-          StudyType.timeStudy => _SinglePassWorkspace(
+          StudyType.timeStudy => _SingleTestWorkspace(
               study: study,
               projectId: projectId,
               studyId: studyId,
@@ -165,12 +165,12 @@ class StudyDetailScreen extends ConsumerWidget {
   }
 }
 
-/// The Time Study path: find the study's one and only pass, then time it.
+/// The Time Study path: find the study's one and only test, then time it.
 ///
-/// The lookup is a formality — §11.1 guarantees the pass exists — but it is
+/// The lookup is a formality — §11.1 guarantees the test exists — but it is
 /// still a stream, so the first frame can arrive before it has emitted.
-class _SinglePassWorkspace extends ConsumerWidget {
-  const _SinglePassWorkspace({
+class _SingleTestWorkspace extends ConsumerWidget {
+  const _SingleTestWorkspace({
     required this.study,
     required this.projectId,
     required this.studyId,
@@ -195,14 +195,14 @@ class _SinglePassWorkspace extends ConsumerWidget {
   }
 }
 
-/// One pass of a Sampling Study, opened from the pass list.
+/// One test of a Sampling Study, opened from the test list.
 ///
 /// Its own screen rather than a mode of [StudyDetailScreen], so the study-level
 /// actions (report, save as template, delete the study) stay on the study and
 /// the ones here belong to the run: the shortcuts sheet and feedback, which
 /// §10.3 and §10.7 both put where the timing happens.
-class PassWorkspaceScreen extends ConsumerWidget {
-  const PassWorkspaceScreen({
+class TestWorkspaceScreen extends ConsumerWidget {
+  const TestWorkspaceScreen({
     super.key,
     required this.projectId,
     required this.studyId,
@@ -217,15 +217,15 @@ class PassWorkspaceScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final studyAsync = ref.watch(studyByIdProvider(studyId));
-    final passAsync = ref.watch(passProvider(observationId));
-    final pass = passAsync.value;
+    final testAsync = ref.watch(testProvider(observationId));
+    final test = testAsync.value;
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(pass == null
+        title: Text(test == null
             ? studyAsync.value?.name ?? ''
             : '${studyAsync.value?.name ?? ''} · '
-                '${l10n.passLabel(pass.sequenceIndex + 1)}'),
+                '${l10n.testLabel(test.sequenceIndex + 1)}'),
         actions: [
           IconButton(
             icon: const Icon(Icons.keyboard_outlined),
@@ -271,7 +271,7 @@ class _Workspace extends ConsumerStatefulWidget {
   final String projectId;
   final String studyId;
 
-  /// The one pass this workspace times. It never learns of any other.
+  /// The one test this workspace times. It never learns of any other.
   final String observationId;
 
   @override
@@ -314,11 +314,11 @@ class _WorkspaceState extends ConsumerState<_Workspace> {
   StudyOperationRepository get _seq =>
       ref.read(studyOperationRepositoryProvider);
 
-  /// The pass every timing action on this screen is scoped to (DESIGN.md §11.1).
+  /// The test every timing action on this screen is scoped to (DESIGN.md §11.1).
   ///
-  /// Handed in rather than resolved here: a study always has at least one pass,
-  /// so whoever opened this screen already knows which one — the pass list for a
-  /// Sampling Study, the single pass for a Time Study. The workspace itself has
+  /// Handed in rather than resolved here: a study always has at least one test,
+  /// so whoever opened this screen already knows which one — the test list for a
+  /// Sampling Study, the single test for a Time Study. The workspace itself has
   /// no notion that others exist, which is what keeps Phase 7 out of it.
   String get _observationId => widget.observationId;
 
@@ -341,7 +341,7 @@ class _WorkspaceState extends ConsumerState<_Workspace> {
     final l10n = AppLocalizations.of(context);
     final ops = ref.watch(studyOperationsProvider(_studyId)).value ??
         const <StudyOperation>[];
-    // No "is there a pass yet" branch: there always is (DESIGN.md §11.1), and
+    // No "is there a test yet" branch: there always is (DESIGN.md §11.1), and
     // the caller resolved which one before this screen was built.
     final instances = ref.watch(operationInstancesProvider(_observationId)).value ??
         const <OperationInstance>[];

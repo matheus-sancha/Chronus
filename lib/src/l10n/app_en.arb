@@ -333,46 +333,46 @@
   "feedbackSubtitle": "Note what got in the way; it travels with the diagnostics",
   "feedbackHint": "What happened?",
   "feedbackSaved": "Noted. It goes along when you save diagnostics.",
-  "passesTitle": "Passes",
-  "passLabel": "Pass {number}",
-  "@passLabel": {
+  "testsTitle": "Tests",
+  "testLabel": "Test {number}",
+  "@testLabel": {
     "placeholders": {
       "number": { "type": "int" }
     }
   },
-  "passAdd": "New pass",
-  "passTimedCount": "{timed} of {total} timed",
-  "@passTimedCount": {
+  "testAdd": "New test",
+  "testTimedCount": "{timed} of {total} timed",
+  "@testTimedCount": {
     "placeholders": {
       "timed": { "type": "int" },
       "total": { "type": "int" }
     }
   },
-  "passNothingTimed": "Nothing timed yet",
-  "passExcludedBadge": "Excluded",
-  "passExclude": "Exclude from statistics",
-  "passInclude": "Put back in the statistics",
-  "passExcludeTitle": "Exclude {pass}?",
-  "@passExcludeTitle": {
+  "testNothingTimed": "Nothing timed yet",
+  "testExcludedBadge": "Excluded",
+  "testExclude": "Exclude from statistics",
+  "testInclude": "Put back in the statistics",
+  "testExcludeTitle": "Exclude {test}?",
+  "@testExcludeTitle": {
     "placeholders": {
-      "pass": { "type": "String" }
+      "test": { "type": "String" }
     }
   },
-  "passExcludeMessage": "It keeps its measurements and its own report — it is only left out of the averages. You can put it back at any time.",
-  "passExcludeReasonHint": "Why? (e.g. line starved)",
-  "passDelete": "Delete pass",
-  "passDeleteBlocked": "This pass has measurements. Exclude it instead — that keeps the evidence.",
-  "passDeleteLastBlocked": "A study keeps at least one pass.",
-  "passDeleteConfirmTitle": "Delete {pass}?",
-  "@passDeleteConfirmTitle": {
+  "testExcludeMessage": "It keeps its measurements and its own report — it is only left out of the averages. You can put it back at any time.",
+  "testExcludeReasonHint": "Why? (e.g. line starved)",
+  "testDelete": "Delete test",
+  "testDeleteBlocked": "This test has measurements. Exclude it instead — that keeps the evidence.",
+  "testDeleteLastBlocked": "A study keeps at least one test.",
+  "testDeleteConfirmTitle": "Delete {test}?",
+  "@testDeleteConfirmTitle": {
     "placeholders": {
-      "pass": { "type": "String" }
+      "test": { "type": "String" }
     }
   },
-  "passDeleteConfirmMessage": "Nothing was timed in it. The number is not used again.",
-  "passReport": "Report for this pass",
+  "testDeleteConfirmMessage": "Nothing was timed in it. The number is not used again.",
+  "testReport": "Report for this test",
   "samplingReportTitle": "Sampling report",
-  "samplingReportEmpty": "Time an operation in at least one pass to see the report.",
+  "samplingReportEmpty": "Time an operation in at least one test to see the report.",
   "samplingCriteria": "{confidence}% confidence · ±{precision}%",
   "@samplingCriteria": {
     "placeholders": {
@@ -380,8 +380,8 @@
       "precision": { "type": "String" }
     }
   },
-  "samplingPassesTaken": "{taken} passes taken",
-  "@samplingPassesTaken": {
+  "samplingTestsTaken": "{taken} tests taken",
+  "@samplingTestsTaken": {
     "placeholders": {
       "taken": { "type": "int" }
     }
@@ -392,14 +392,14 @@
       "required": { "type": "int" }
     }
   },
-  "samplingNotAdequate": "Not adequate — {shortfall} more passes",
+  "samplingNotAdequate": "Not adequate — {shortfall} more tests",
   "@samplingNotAdequate": {
     "placeholders": {
       "shortfall": { "type": "int" }
     }
   },
   "samplingVerdict": "Verdict",
-  "samplingNotDeterminable": "Not enough passes to judge yet",
+  "samplingNotDeterminable": "Not enough tests to judge yet",
   "samplingNothingTimed": "Nothing timed yet",
   "samplingGovernedBy": "Governed by: {operation}",
   "@samplingGovernedBy": {
@@ -413,7 +413,7 @@
       "operations": { "type": "String" }
     }
   },
-  "samplingTarget": "Target: {taken} of {target} passes",
+  "samplingTarget": "Target: {taken} of {target} tests",
   "@samplingTarget": {
     "placeholders": {
       "taken": { "type": "int" },
@@ -421,7 +421,7 @@
     }
   },
   "samplingTargetReached": "Target reached",
-  "samplingTargetBelowNeed": "The target of {target} is below the {required} passes {operation} calls for",
+  "samplingTargetBelowNeed": "The target of {target} is below the {required} tests {operation} calls for",
   "@samplingTargetBelowNeed": {
     "placeholders": {
       "target": { "type": "int" },
@@ -429,9 +429,9 @@
       "operation": { "type": "String" }
     }
   },
-  "studyTargetPasses": "Target number of passes",
-  "studyTargetPassesHelper": "Optional; leave empty for no target. The verdict still says whether that many is enough.",
-  "studyTargetPassesInvalid": "Enter a whole number of 1 or more",
+  "studyTargetTests": "Target number of tests",
+  "studyTargetTestsHelper": "Optional; leave empty for no target. The verdict still says whether that many is enough.",
+  "studyTargetTestsInvalid": "Enter a whole number of 1 or more",
   "samplingStatisticsTitle": "Per-operation statistics",
   "samplingReadingsTitle": "Readings",
   "samplingMean": "Mean",
@@ -453,24 +453,24 @@
       "count": { "type": "int" }
     }
   },
-  "samplingMeanWorkContent": "Work content (mean pass)",
+  "samplingMeanWorkContent": "Work content (mean test)",
   "readingExclude": "Exclude this reading",
   "readingInclude": "Put this reading back",
-  "readingExcludeTitle": "Exclude {operation}, pass {pass}?",
+  "readingExcludeTitle": "Exclude {operation}, test {test}?",
   "@readingExcludeTitle": {
     "placeholders": {
       "operation": { "type": "String" },
-      "pass": { "type": "int" }
+      "test": { "type": "int" }
     }
   },
-  "readingExcludeMessage": "The measurement stays, and still appears in that pass's own report. It is only left out of the averages.",
-  "readingExcludedByPass": "Excluded with the whole pass.",
+  "readingExcludeMessage": "The measurement stays, and still appears in that test's own report. It is only left out of the averages.",
+  "readingExcludedByTest": "Excluded with the whole test.",
   "studyCriteriaSection": "Sample size",
   "studyConfidenceLevel": "Confidence level",
   "studyRelativePrecision": "Precision (± % of the mean)",
   "colMin": "Min",
   "colMax": "Max",
-  "samplingAppendixTitle": "Passes in detail",
+  "samplingAppendixTitle": "Tests in detail",
   "compareAction": "Compare studies",
   "compareTitle": "Comparison",
   "compareEmpty": "Pick two or more studies to compare.",
