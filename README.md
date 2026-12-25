@@ -56,7 +56,7 @@ Requires the Flutter SDK matching `environment.sdk` in `pubspec.yaml`
 
 ```bash
 flutter analyze
-flutter test                                  # 240 tests
+flutter test                                  # 246 tests
 
 dart run build_runner build --delete-conflicting-outputs   # Drift + Riverpod
 flutter gen-l10n                                           # ARB -> AppLocalizations

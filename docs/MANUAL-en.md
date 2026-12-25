@@ -372,7 +372,7 @@ At the top, in words:
 
 | What you see | What it means |
 |---|---|
-| **Adequate — 6 needed** | You have taken enough passes for the precision you asked for |
+| **Adequate — 6 needed** | Every operation has at least as many readings as its own n asks for, at the precision you set; 6 is the largest n among them |
 | **Not adequate — 4 more passes** | You are short, by that many |
 | **Not enough passes to judge yet** | Some operation has fewer than two readings, so there is no spread to extrapolate from |
 | **Nothing timed yet** | No operation has a reading in any pass |

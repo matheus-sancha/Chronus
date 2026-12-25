@@ -372,7 +372,7 @@ No topo, em palavras:
 
 | O que aparece | O que significa |
 |---|---|
-| **Adequado — 6 necessárias** | Você já fez tomadas suficientes para a precisão que pediu |
+| **Adequado — 6 necessárias** | Cada operação já tem pelo menos as leituras que o próprio n pede, na precisão que você definiu; 6 é o maior n entre elas |
 | **Não adequado — faltam 4 tomadas** | Está faltando essa quantidade |
 | **Ainda não há tomadas suficientes para julgar** | Alguma operação tem menos de duas leituras, então não há dispersão de onde extrapolar |
 | **Nada cronometrado ainda** | Nenhuma operação tem leitura em nenhuma tomada |
