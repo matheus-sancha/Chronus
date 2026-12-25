@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:chronus/src/data/database/database.dart';
 import 'package:chronus/src/data/database/enums.dart';
 import 'package:chronus/src/features/analysis/application/sampling_report.dart';
@@ -86,7 +89,7 @@ void main() {
               ],
       );
 
-  Study study() => Study(
+  Study study({int? targetPasses}) => Study(
         id: 's',
         projectId: 'p',
         type: StudyType.samplingStudy,
@@ -95,6 +98,7 @@ void main() {
         confidenceLevel: 0.95,
         relativePrecision: 0.05,
         nextPassIndex: 4,
+        targetPasses: targetPasses,
         analyst: 'M. Sancha',
         machineWorkstation: 'CNC-2',
         notes: 'Repeat study.',
@@ -104,7 +108,7 @@ void main() {
 
   /// Three passes of one operation: 10 s, 12 s (excluded), 11 s.
   /// Included mean is therefore 10.5 s, not 11.
-  SamplingExportPayload payload() {
+  SamplingExportPayload payload({int? target}) {
     final operations = [op('P', 1, reference: 9000)];
     final passes = <({Observation observation, OperationTiming timing})>[
       (observation: obs(0), timing: reading('P', 0, 10000)),
@@ -128,11 +132,12 @@ void main() {
       subtypeById: const {},
       confidenceLevel: 0.95,
       relativePrecision: 0.05,
+      targetPasses: target,
       nowMs: 0,
     );
 
     return SamplingExportPayload(
-      study: study(),
+      study: study(targetPasses: target),
       report: report,
       passes: [
         for (final p in passes)
@@ -150,8 +155,16 @@ void main() {
     );
   }
 
-  Excel decode() =>
-      Excel.decodeBytes(buildSamplingXlsx(payload(), _l10n, localeName: 'en'));
+  Excel decode({int? target}) => Excel.decodeBytes(
+      buildSamplingXlsx(payload(target: target), _l10n, localeName: 'en'));
+
+  /// Summary as label → value, from its first two columns.
+  Map<String, String?> summaryOf(Excel excel) => {
+        for (final row in excel['Summary'].rows)
+          if (row.isNotEmpty && row.first?.value != null)
+            row.first!.value.toString():
+                row.length > 1 ? row[1]?.value.toString() : null,
+      };
 
   group('XLSX', () {
     test('ships exactly the four flat sheets', () {
@@ -310,6 +323,33 @@ void main() {
     });
   });
 
+  // §11.12. The fixture has three passes taken; its operation has two
+  // included readings (10 s and 11 s, at ±5 %) and needs far more, so a target
+  // of 3 is reached and too low, and a target of 5 is 3 of 5.
+  group('XLSX target', () {
+    test('a study with no target has no target row', () {
+      final summary = summaryOf(decode());
+      expect(summary.containsKey('Target number of passes'), isFalse);
+      expect(summary.containsKey('Target reached'), isFalse);
+    });
+
+    test('Summary carries the target as a number beside the passes', () {
+      final summary = summaryOf(decode(target: 5));
+      expect(summary['Target number of passes'], '5');
+      expect(summary['Passes'], '3');
+      // Not reached, so nothing is said about it being too low.
+      expect(summary.containsKey('Target reached'), isFalse);
+    });
+
+    test('Summary says when the target is reached and too low', () {
+      final summary = summaryOf(decode(target: 3));
+      expect(summary['Target number of passes'], '3');
+      expect(summary['Verdict'], 'Not adequate — 8 more passes');
+      expect(summary['Target reached'],
+          'The target of 3 is below the 10 passes Op P calls for');
+    });
+  });
+
   group('PDF', () {
     test('produces a PDF with the pass appendix included', () async {
       final bytes = await buildSamplingPdf(payload(), _l10n, localeName: 'en');
@@ -340,5 +380,51 @@ void main() {
       final bytes = await buildSamplingPdf(empty, _l10n, localeName: 'en');
       expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
     });
+
+    test('the summary shows the target, and that it is too low', () async {
+      final text =
+          _pdfText(await buildSamplingPdf(payload(target: 3), _l10n,
+              localeName: 'en'));
+      expect(text, contains('Target: 3 of 3 passes · Target reached'));
+      expect(text, contains('Not adequate - 8 more passes'));
+      expect(text, contains('The target of 3 is below the 10 passes Op P'));
+    });
+
+    test('3 of 5, not yet reached', () async {
+      final text = _pdfText(
+          await buildSamplingPdf(payload(target: 5), _l10n, localeName: 'en'));
+      expect(text, contains('Target: 3 of 5 passes'));
+      expect(text, isNot(contains('Target reached')));
+    });
+
+    test('a study with no target says nothing of one', () async {
+      final text = _pdfText(
+          await buildSamplingPdf(payload(), _l10n, localeName: 'en'));
+      expect(text, contains('passes taken')); // the text is readable at all
+      expect(text, isNot(contains('Target')));
+    });
   });
+}
+
+/// The text a PDF draws, from its inflated content streams. `pdf` draws each
+/// word as its own `[(word)]TJ` run, so they are joined back up with spaces.
+String _pdfText(List<int> bytes) {
+  final raw = latin1.decode(bytes);
+  final out = StringBuffer();
+  for (final m in RegExp(r'stream\r?\n').allMatches(raw)) {
+    final end = raw.indexOf('endstream', m.end);
+    if (end < 0) continue;
+    try {
+      final inflated = latin1.decode(
+          zlib.decode(bytes.sublist(m.end, end).toList()));
+      for (final t
+          in RegExp(r'\[\(((?:\\.|[^\\)])*)\)\]TJ').allMatches(inflated)) {
+        out.write(t.group(1));
+        out.write(' ');
+      }
+    } on FormatException {
+      // Not a deflated stream (an image, say); nothing to read.
+    }
+  }
+  return out.toString().replaceAll(RegExp(r'\s+'), ' ');
 }

@@ -99,6 +99,7 @@ class SamplingReportScreen extends ConsumerWidget {
       subtypeById: subtypeById,
       confidenceLevel: study.confidenceLevel,
       relativePrecision: study.relativePrecision,
+      targetPasses: study.targetPasses,
     );
 
     final hasAnything = report.rows.any((r) => r.statistics != null);
@@ -199,6 +200,10 @@ class _Adequacy extends StatelessWidget {
               l10n.samplingPassesTaken(adequacy.passesTaken),
               style: theme.textTheme.titleLarge,
             ),
+            // The analyst's plan, beside the verdict and never instead of it:
+            // reaching it does not make the study adequate (§11.12).
+            if (report.target != null)
+              Text(samplingTargetLabel(l10n, report.target!)),
             Text(
               verdict,
               style: theme.textTheme.titleMedium?.copyWith(color: colour),
@@ -209,6 +214,8 @@ class _Adequacy extends StatelessWidget {
               const SizedBox(height: 8),
               Text(l10n.samplingGovernedBy(adequacy.governing!.operation.name)),
             ],
+            if (samplingTargetBelowNeedLabel(l10n, report) case final below?)
+              Text(below, style: TextStyle(color: theme.colorScheme.error)),
             // Coverage, reported separately: incomplete is not inadequate.
             if (adequacy.neverTimed.isNotEmpty) ...[
               const SizedBox(height: 8),

@@ -179,12 +179,16 @@ pw.Widget _adequacyBlock(SamplingReport r, AppLocalizations l10n) {
         ),
         pw.SizedBox(height: 4),
         _text(l10n.samplingPassesTaken(a.passesTaken), fontSize: 14, bold: true),
+        // Beside the verdict, never instead of it (§11.12).
+        if (r.target != null) _text(samplingTargetLabel(l10n, r.target!)),
         _text(verdict, fontSize: 11),
         // Naming the binding operation turns the verdict into an instruction.
         if (a.governing != null) ...[
           pw.SizedBox(height: 4),
           _text(l10n.samplingGovernedBy(a.governing!.operation.name)),
         ],
+        if (samplingTargetBelowNeedLabel(l10n, r) case final belowNeed?)
+          _text(belowNeed),
         // Coverage, kept distinct from adequacy: different problems (§11.5).
         if (a.neverTimed.isNotEmpty)
           _text(

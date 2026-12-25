@@ -118,7 +118,11 @@ class StudyDetailScreen extends ConsumerWidget {
         // would be ceremony (DESIGN.md §11.1).
         data: (study) => switch (study.type) {
           StudyType.samplingStudy =>
-            PassList(projectId: projectId, studyId: studyId),
+            PassList(
+              projectId: projectId,
+              studyId: studyId,
+              targetPasses: study.targetPasses,
+            ),
           StudyType.timeStudy => _SinglePassWorkspace(
               study: study,
               projectId: projectId,

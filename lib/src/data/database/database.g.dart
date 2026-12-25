@@ -1420,6 +1420,17 @@ class $StudiesTable extends Studies with TableInfo<$StudiesTable, Study> {
         requiredDuringInsert: false,
         defaultValue: const Constant(0.05),
       );
+  static const VerificationMeta _targetPassesMeta = const VerificationMeta(
+    'targetPasses',
+  );
+  @override
+  late final GeneratedColumn<int> targetPasses = GeneratedColumn<int>(
+    'target_passes',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _nextPassIndexMeta = const VerificationMeta(
     'nextPassIndex',
   );
@@ -1473,6 +1484,7 @@ class $StudiesTable extends Studies with TableInfo<$StudiesTable, Study> {
     notes,
     confidenceLevel,
     relativePrecision,
+    targetPasses,
     nextPassIndex,
     createdAt,
     updatedAt,
@@ -1617,6 +1629,15 @@ class $StudiesTable extends Studies with TableInfo<$StudiesTable, Study> {
         ),
       );
     }
+    if (data.containsKey('target_passes')) {
+      context.handle(
+        _targetPassesMeta,
+        targetPasses.isAcceptableOrUnknown(
+          data['target_passes']!,
+          _targetPassesMeta,
+        ),
+      );
+    }
     if (data.containsKey('next_pass_index')) {
       context.handle(
         _nextPassIndexMeta,
@@ -1721,6 +1742,10 @@ class $StudiesTable extends Studies with TableInfo<$StudiesTable, Study> {
         DriftSqlType.double,
         data['${effectivePrefix}relative_precision'],
       )!,
+      targetPasses: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}target_passes'],
+      ),
       nextPassIndex: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}next_pass_index'],
@@ -1780,6 +1805,15 @@ class Study extends DataClass implements Insertable<Study> {
   final double confidenceLevel;
   final double relativePrecision;
 
+  /// How many passes the analyst means to take, when they have said
+  /// (DESIGN.md §11.12). Null is no target, and the study behaves exactly as it
+  /// did before the column existed.
+  ///
+  /// A plan, not a verdict: the §11.5 verdict above is still computed and
+  /// shown beside it, so a study can reach its target and still be told the
+  /// target is not enough. Meaningless for a Time Study, like the criteria.
+  final int? targetPasses;
+
   /// The sequence index the next pass will take — a counter, not a count
   /// (DESIGN.md §11.3).
   ///
@@ -1809,6 +1843,7 @@ class Study extends DataClass implements Insertable<Study> {
     this.notes,
     required this.confidenceLevel,
     required this.relativePrecision,
+    this.targetPasses,
     required this.nextPassIndex,
     required this.createdAt,
     required this.updatedAt,
@@ -1855,6 +1890,9 @@ class Study extends DataClass implements Insertable<Study> {
     }
     map['confidence_level'] = Variable<double>(confidenceLevel);
     map['relative_precision'] = Variable<double>(relativePrecision);
+    if (!nullToAbsent || targetPasses != null) {
+      map['target_passes'] = Variable<int>(targetPasses);
+    }
     map['next_pass_index'] = Variable<int>(nextPassIndex);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
@@ -1900,6 +1938,9 @@ class Study extends DataClass implements Insertable<Study> {
           : Value(notes),
       confidenceLevel: Value(confidenceLevel),
       relativePrecision: Value(relativePrecision),
+      targetPasses: targetPasses == null && nullToAbsent
+          ? const Value.absent()
+          : Value(targetPasses),
       nextPassIndex: Value(nextPassIndex),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
@@ -1933,6 +1974,7 @@ class Study extends DataClass implements Insertable<Study> {
       notes: serializer.fromJson<String?>(json['notes']),
       confidenceLevel: serializer.fromJson<double>(json['confidenceLevel']),
       relativePrecision: serializer.fromJson<double>(json['relativePrecision']),
+      targetPasses: serializer.fromJson<int?>(json['targetPasses']),
       nextPassIndex: serializer.fromJson<int>(json['nextPassIndex']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
@@ -1961,6 +2003,7 @@ class Study extends DataClass implements Insertable<Study> {
       'notes': serializer.toJson<String?>(notes),
       'confidenceLevel': serializer.toJson<double>(confidenceLevel),
       'relativePrecision': serializer.toJson<double>(relativePrecision),
+      'targetPasses': serializer.toJson<int?>(targetPasses),
       'nextPassIndex': serializer.toJson<int>(nextPassIndex),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
@@ -1985,6 +2028,7 @@ class Study extends DataClass implements Insertable<Study> {
     Value<String?> notes = const Value.absent(),
     double? confidenceLevel,
     double? relativePrecision,
+    Value<int?> targetPasses = const Value.absent(),
     int? nextPassIndex,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -2012,6 +2056,7 @@ class Study extends DataClass implements Insertable<Study> {
     notes: notes.present ? notes.value : this.notes,
     confidenceLevel: confidenceLevel ?? this.confidenceLevel,
     relativePrecision: relativePrecision ?? this.relativePrecision,
+    targetPasses: targetPasses.present ? targetPasses.value : this.targetPasses,
     nextPassIndex: nextPassIndex ?? this.nextPassIndex,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -2053,6 +2098,9 @@ class Study extends DataClass implements Insertable<Study> {
       relativePrecision: data.relativePrecision.present
           ? data.relativePrecision.value
           : this.relativePrecision,
+      targetPasses: data.targetPasses.present
+          ? data.targetPasses.value
+          : this.targetPasses,
       nextPassIndex: data.nextPassIndex.present
           ? data.nextPassIndex.value
           : this.nextPassIndex,
@@ -2081,6 +2129,7 @@ class Study extends DataClass implements Insertable<Study> {
           ..write('notes: $notes, ')
           ..write('confidenceLevel: $confidenceLevel, ')
           ..write('relativePrecision: $relativePrecision, ')
+          ..write('targetPasses: $targetPasses, ')
           ..write('nextPassIndex: $nextPassIndex, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
@@ -2089,7 +2138,7 @@ class Study extends DataClass implements Insertable<Study> {
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     projectId,
     type,
@@ -2107,10 +2156,11 @@ class Study extends DataClass implements Insertable<Study> {
     notes,
     confidenceLevel,
     relativePrecision,
+    targetPasses,
     nextPassIndex,
     createdAt,
     updatedAt,
-  );
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2132,6 +2182,7 @@ class Study extends DataClass implements Insertable<Study> {
           other.notes == this.notes &&
           other.confidenceLevel == this.confidenceLevel &&
           other.relativePrecision == this.relativePrecision &&
+          other.targetPasses == this.targetPasses &&
           other.nextPassIndex == this.nextPassIndex &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
@@ -2155,6 +2206,7 @@ class StudiesCompanion extends UpdateCompanion<Study> {
   final Value<String?> notes;
   final Value<double> confidenceLevel;
   final Value<double> relativePrecision;
+  final Value<int?> targetPasses;
   final Value<int> nextPassIndex;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
@@ -2177,6 +2229,7 @@ class StudiesCompanion extends UpdateCompanion<Study> {
     this.notes = const Value.absent(),
     this.confidenceLevel = const Value.absent(),
     this.relativePrecision = const Value.absent(),
+    this.targetPasses = const Value.absent(),
     this.nextPassIndex = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -2200,6 +2253,7 @@ class StudiesCompanion extends UpdateCompanion<Study> {
     this.notes = const Value.absent(),
     this.confidenceLevel = const Value.absent(),
     this.relativePrecision = const Value.absent(),
+    this.targetPasses = const Value.absent(),
     this.nextPassIndex = const Value.absent(),
     required DateTime createdAt,
     required DateTime updatedAt,
@@ -2229,6 +2283,7 @@ class StudiesCompanion extends UpdateCompanion<Study> {
     Expression<String>? notes,
     Expression<double>? confidenceLevel,
     Expression<double>? relativePrecision,
+    Expression<int>? targetPasses,
     Expression<int>? nextPassIndex,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
@@ -2252,6 +2307,7 @@ class StudiesCompanion extends UpdateCompanion<Study> {
       if (notes != null) 'notes': notes,
       if (confidenceLevel != null) 'confidence_level': confidenceLevel,
       if (relativePrecision != null) 'relative_precision': relativePrecision,
+      if (targetPasses != null) 'target_passes': targetPasses,
       if (nextPassIndex != null) 'next_pass_index': nextPassIndex,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
@@ -2277,6 +2333,7 @@ class StudiesCompanion extends UpdateCompanion<Study> {
     Value<String?>? notes,
     Value<double>? confidenceLevel,
     Value<double>? relativePrecision,
+    Value<int?>? targetPasses,
     Value<int>? nextPassIndex,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
@@ -2300,6 +2357,7 @@ class StudiesCompanion extends UpdateCompanion<Study> {
       notes: notes ?? this.notes,
       confidenceLevel: confidenceLevel ?? this.confidenceLevel,
       relativePrecision: relativePrecision ?? this.relativePrecision,
+      targetPasses: targetPasses ?? this.targetPasses,
       nextPassIndex: nextPassIndex ?? this.nextPassIndex,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -2363,6 +2421,9 @@ class StudiesCompanion extends UpdateCompanion<Study> {
     if (relativePrecision.present) {
       map['relative_precision'] = Variable<double>(relativePrecision.value);
     }
+    if (targetPasses.present) {
+      map['target_passes'] = Variable<int>(targetPasses.value);
+    }
     if (nextPassIndex.present) {
       map['next_pass_index'] = Variable<int>(nextPassIndex.value);
     }
@@ -2398,6 +2459,7 @@ class StudiesCompanion extends UpdateCompanion<Study> {
           ..write('notes: $notes, ')
           ..write('confidenceLevel: $confidenceLevel, ')
           ..write('relativePrecision: $relativePrecision, ')
+          ..write('targetPasses: $targetPasses, ')
           ..write('nextPassIndex: $nextPassIndex, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
@@ -8405,6 +8467,7 @@ typedef $$StudiesTableCreateCompanionBuilder =
       Value<String?> notes,
       Value<double> confidenceLevel,
       Value<double> relativePrecision,
+      Value<int?> targetPasses,
       Value<int> nextPassIndex,
       required DateTime createdAt,
       required DateTime updatedAt,
@@ -8429,6 +8492,7 @@ typedef $$StudiesTableUpdateCompanionBuilder =
       Value<String?> notes,
       Value<double> confidenceLevel,
       Value<double> relativePrecision,
+      Value<int?> targetPasses,
       Value<int> nextPassIndex,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
@@ -8582,6 +8646,11 @@ class $$StudiesTableFilterComposer
 
   ColumnFilters<double> get relativePrecision => $composableBuilder(
     column: $table.relativePrecision,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get targetPasses => $composableBuilder(
+    column: $table.targetPasses,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8763,6 +8832,11 @@ class $$StudiesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get targetPasses => $composableBuilder(
+    column: $table.targetPasses,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get nextPassIndex => $composableBuilder(
     column: $table.nextPassIndex,
     builder: (column) => ColumnOrderings(column),
@@ -8874,6 +8948,11 @@ class $$StudiesTableAnnotationComposer
 
   GeneratedColumn<double> get relativePrecision => $composableBuilder(
     column: $table.relativePrecision,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get targetPasses => $composableBuilder(
+    column: $table.targetPasses,
     builder: (column) => column,
   );
 
@@ -9011,6 +9090,7 @@ class $$StudiesTableTableManager
                 Value<String?> notes = const Value.absent(),
                 Value<double> confidenceLevel = const Value.absent(),
                 Value<double> relativePrecision = const Value.absent(),
+                Value<int?> targetPasses = const Value.absent(),
                 Value<int> nextPassIndex = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
@@ -9033,6 +9113,7 @@ class $$StudiesTableTableManager
                 notes: notes,
                 confidenceLevel: confidenceLevel,
                 relativePrecision: relativePrecision,
+                targetPasses: targetPasses,
                 nextPassIndex: nextPassIndex,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -9057,6 +9138,7 @@ class $$StudiesTableTableManager
                 Value<String?> notes = const Value.absent(),
                 Value<double> confidenceLevel = const Value.absent(),
                 Value<double> relativePrecision = const Value.absent(),
+                Value<int?> targetPasses = const Value.absent(),
                 Value<int> nextPassIndex = const Value.absent(),
                 required DateTime createdAt,
                 required DateTime updatedAt,
@@ -9079,6 +9161,7 @@ class $$StudiesTableTableManager
                 notes: notes,
                 confidenceLevel: confidenceLevel,
                 relativePrecision: relativePrecision,
+                targetPasses: targetPasses,
                 nextPassIndex: nextPassIndex,
                 createdAt: createdAt,
                 updatedAt: updatedAt,

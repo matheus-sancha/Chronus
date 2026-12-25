@@ -385,6 +385,8 @@ Beside it: your criteria (*95 % confidence · ±5 %*), how many passes you have 
 
 Set the criteria per study on the edit screen: **Confidence level** and **Precision (± % of the mean)**. They default to the usual 95 % and ±5 %.
 
+You can also set a **Target number of passes** there: how many you mean to take. Leave it empty for no target. The pass list and the report then show *Target: 3 of 5 passes*, counting the passes that are not excluded, and *Target reached* once you get there. The target does not replace the verdict: reaching it does not make a study adequate. When you reach it and the study is still short, and your target is lower than what the variability calls for, the report says so — *The target of 5 is below the 9 passes Inspect calls for*.
+
 ### Per-operation statistics
 
 One row per operation:

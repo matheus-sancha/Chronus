@@ -39,17 +39,25 @@ void main() {
         totalOperations: total,
       );
 
-  Future<void> pump(WidgetTester tester, List<PassSummary> passes) async {
+  Future<void> pump(
+    WidgetTester tester,
+    List<PassSummary> passes, {
+    int? targetPasses,
+  }) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           passesProvider('study-1').overrideWith((ref) => Stream.value(passes)),
         ],
-        child: const MaterialApp(
+        child: MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
-            body: PassList(projectId: 'p1', studyId: 'study-1'),
+            body: PassList(
+              projectId: 'p1',
+              studyId: 'study-1',
+              targetPasses: targetPasses,
+            ),
           ),
         ),
       ),
@@ -145,5 +153,36 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Put back in the statistics'), findsOneWidget);
     expect(find.text('Exclude from statistics'), findsNothing);
+  });
+
+  // §11.12: the target counts included passes, the same as "passes taken" in
+  // the report, so the two screens can never disagree.
+  testWidgets('shows 3 of 5 against a target, leaving excluded passes out',
+      (tester) async {
+    await pump(
+      tester,
+      [
+        summary(pass(0), timed: 3),
+        summary(pass(1), timed: 3),
+        summary(pass(2, excludedAt: DateTime(2026, 7, 27)), timed: 3),
+        summary(pass(3), timed: 1),
+      ],
+      targetPasses: 5,
+    );
+    expect(find.text('Target: 3 of 5 passes'), findsOneWidget);
+  });
+
+  testWidgets('says when the target is reached', (tester) async {
+    await pump(
+      tester,
+      [summary(pass(0), timed: 3), summary(pass(1), timed: 3)],
+      targetPasses: 2,
+    );
+    expect(find.text('Target: 2 of 2 passes · Target reached'), findsOneWidget);
+  });
+
+  testWidgets('a study with no target shows none', (tester) async {
+    await pump(tester, [summary(pass(0), timed: 3)]);
+    expect(find.textContaining('Target'), findsNothing);
   });
 }

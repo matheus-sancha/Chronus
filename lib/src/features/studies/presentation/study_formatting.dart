@@ -31,3 +31,21 @@ String samplingVerdictLabel(AppLocalizations l10n, SamplingAdequacy a) =>
       AdequacyState.notDeterminable => l10n.samplingNotDeterminable,
       AdequacyState.nothingTimed => l10n.samplingNothingTimed,
     };
+
+/// "Target: 3 of 5 passes", and "Target reached" once it is (DESIGN.md §11.12).
+/// One wording for the pass list, the report screen and the PDF.
+String samplingTargetLabel(AppLocalizations l10n, PassTarget t) => [
+      l10n.samplingTarget(t.taken, t.passes),
+      if (t.isReached) l10n.samplingTargetReached,
+    ].join(' · ');
+
+/// That the target was reached and is below what the governing operation
+/// calls for, naming it as §11.5 does — or null when that is not the case.
+String? samplingTargetBelowNeedLabel(AppLocalizations l10n, SamplingReport r) =>
+    r.targetIsBelowNeed
+        ? l10n.samplingTargetBelowNeed(
+            r.target!.passes,
+            r.adequacy.passesRequired!,
+            r.adequacy.governing!.operation.name,
+          )
+        : null;

@@ -205,6 +205,11 @@ void _writeSamplingSummary(
   w.labelled(
       l10n.studyRelativePrecision, DoubleCellValue(r.relativePrecision));
   w.labelled(l10n.passesTitle, IntCellValue(r.adequacy.passesTaken));
+  // Only when set, so a study with no target exports exactly as before
+  // (DESIGN.md §11.12).
+  if (r.target != null) {
+    w.labelled(l10n.studyTargetPasses, IntCellValue(r.target!.passes));
+  }
   w.labelled(
     l10n.samplingRequired,
     r.adequacy.passesRequired == null
@@ -222,6 +227,10 @@ void _writeSamplingSummary(
     l10n.samplingGovernedBy(''),
     TextCellValue(r.adequacy.governing?.operation.name ?? ''),
   );
+  final belowNeed = samplingTargetBelowNeedLabel(l10n, r);
+  if (belowNeed != null) {
+    w.labelled(l10n.samplingTargetReached, TextCellValue(belowNeed));
+  }
   if (r.adequacy.neverTimed.isNotEmpty) {
     w.labelled(
       l10n.samplingNeverTimed(''),

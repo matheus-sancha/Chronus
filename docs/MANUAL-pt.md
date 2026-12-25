@@ -385,6 +385,8 @@ Ao lado: os seus critérios (*95% de confiança · ±5%*), quantas tomadas você
 
 Os critérios são definidos por estudo, na tela de edição: **Nível de confiança** e **Precisão (± % da média)**. O padrão são os usuais 95% e ±5%.
 
+Ali você também pode definir a **Meta de tomadas**: quantas pretende fazer. Deixe vazio para não ter meta. A lista de tomadas e o relatório passam a mostrar *Meta: 3 de 5 tomadas*, contando as tomadas que não foram excluídas, e *Meta atingida* quando você chega lá. A meta não substitui o veredito: atingi-la não torna o estudo adequado. Quando você atinge a meta e o estudo ainda está faltando, e a meta é menor do que a variabilidade exige, o relatório avisa — *A meta de 5 está abaixo das 9 tomadas que Inspeção exige*.
+
 ### Estatísticas por operação
 
 Uma linha por operação:
