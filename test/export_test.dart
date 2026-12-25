@@ -74,8 +74,15 @@ Study _study() => Study(
       updatedAt: DateTime(2026),
     );
 
+/// When the study's clock starts: 01:30:30 UTC on 1 Jan 1970. Not epoch 0,
+/// because epoch 0 is exactly midnight in UTC and `excel` decodes a midnight
+/// timestamp as a date-only cell. Its seconds are non-zero, so it is not
+/// midnight in any time zone either.
+final _clockStart = DateTime.utc(1970, 1, 1, 1, 30, 30);
+final _t0 = _clockStart.millisecondsSinceEpoch;
+
 /// P (productive) 0..10 s with an 8 s reference → 80 % efficiency;
-/// W (waiting waste) 5..9 s, overlapping P.
+/// W (waiting waste) 5..9 s, overlapping P. Both measured from [_clockStart].
 StudyExportPayload _payload({
   Map<String, List<ExportPhoto>> photos = const {},
 }) {
@@ -86,8 +93,8 @@ StudyExportPayload _payload({
     isBuiltIn: true,
     createdAt: DateTime(2026),
   );
-  final segP = _seg('P', 0, 10000);
-  final segW = _seg('W', 5000, 9000);
+  final segP = _seg('P', _t0, _t0 + 10000);
+  final segW = _seg('W', _t0 + 5000, _t0 + 9000);
 
   final report = buildTimeStudyReport(
     operations: [
@@ -119,6 +126,21 @@ num? _number(Data cell) => switch (cell.value) {
       IntCellValue(:final value) => value,
       _ => null,
     };
+
+/// Asserts a decoded timestamp cell shows [expected] to the second.
+void _expectClock(DateTimeCellValue cell, DateTime expected) {
+  expect(
+    [cell.year, cell.month, cell.day, cell.hour, cell.minute, cell.second],
+    [
+      expected.year,
+      expected.month,
+      expected.day,
+      expected.hour,
+      expected.minute,
+      expected.second,
+    ],
+  );
+}
 
 void main() {
   // Matches what `main()` does at startup, so date formatting behaves here as
@@ -239,7 +261,7 @@ void main() {
 
     test('operations sheet carries measured start/end as real timestamps', () {
       final sheet = decode()['Operations'];
-      // Columns 4/5 are Start/End; row 1 is operation P (segment 0..10 s).
+      // Columns 4/5 are Start/End; row 1 is operation P (10 s from the start).
       final start = sheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: 1))
           .value;
@@ -249,11 +271,11 @@ void main() {
 
       expect(start, isA<DateTimeCellValue>());
       expect(end, isA<DateTimeCellValue>());
-      // Epoch 0..10000 in local time — compare against the same conversion
-      // rather than a hardcoded hour, so the test is timezone-independent.
-      final expected = DateTime.fromMillisecondsSinceEpoch(0);
-      expect((start! as DateTimeCellValue).hour, expected.hour);
-      expect((end! as DateTimeCellValue).second, expected.second + 10);
+      // The sheet holds local wall-clock time. Converting the UTC literals to
+      // local here keeps the test valid in any time zone.
+      _expectClock(start! as DateTimeCellValue, _clockStart.toLocal());
+      _expectClock(end! as DateTimeCellValue,
+          _clockStart.add(const Duration(seconds: 10)).toLocal());
     });
 
     test('segments sheet has one row per measured segment', () {

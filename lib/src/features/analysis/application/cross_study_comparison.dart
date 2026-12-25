@@ -49,9 +49,10 @@ class ComparisonCell {
   /// least-measured thing in it.
   final int readingCount;
 
-  /// Σ reference ÷ Σ representative time over the occurrences, per §3.6 — not
-  /// one occurrence's standard against the summed time, which would report a
-  /// process that inspects four times as four times over its standard.
+  /// Σ reference ÷ Σ representative time over the occurrences that carry a
+  /// standard, per §3.6 — not one occurrence's standard against the summed
+  /// time, which would report a process that inspects four times as four times
+  /// over its standard. Null when no measured occurrence carries one.
   final double? efficiency;
 
   bool get hasValue => meanMs != null;
@@ -263,14 +264,17 @@ ComparisonCell _cellFor(ComparisonInput input, List<SamplingReportRow> rows) {
 
   var total = 0.0;
   var referenceTotal = 0;
-  var hasReference = false;
+  // Observed time over only the occurrences that carry a standard — the
+  // denominator of efficiency. [total] still sums every measured occurrence.
+  var observedWithReference = 0.0;
   var weakest = measured.first.includedCount;
   for (final row in measured) {
-    total += row.statistics!.mean;
+    final mean = row.statistics!.mean;
+    total += mean;
     final reference = row.referenceStandardMs;
     if (reference != null) {
       referenceTotal += reference;
-      hasReference = true;
+      observedWithReference += mean;
     }
     // The weakest occurrence governs: a sum is only as trustworthy as the
     // least-measured thing in it.
@@ -282,9 +286,12 @@ ComparisonCell _cellFor(ComparisonInput input, List<SamplingReportRow> rows) {
     meanMs: total,
     occurrences: measured.length,
     readingCount: weakest,
-    // Σ reference ÷ Σ observed (§3.6). One occurrence's standard against the
-    // summed time would call a process that inspects four times four times
-    // over its standard.
-    efficiency: hasReference && total > 0 ? referenceTotal / total : null,
+    // Σ reference ÷ Σ observed over the occurrences that have both (§3.6).
+    // One occurrence's standard against the summed time would call a process
+    // that inspects four times four times over its standard; an occurrence
+    // with no standard in the denominator would understate it the same way.
+    efficiency: observedWithReference > 0
+        ? referenceTotal / observedWithReference
+        : null,
   );
 }

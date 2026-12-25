@@ -348,6 +348,40 @@ void main() {
       expect(row.cells.single.efficiency, closeTo(1.0, 0.001)); // met, not 25%
     });
 
+    test('efficiency leaves out an occurrence with no standard', () {
+      // §3.6: Σ reference ÷ Σ observed over operations that have both. An
+      // occurrence without a standard put its time in the denominator with
+      // nothing in the numerator, reporting 50 % for work that met its
+      // standard.
+      final comparison = buildCrossStudyComparison([
+        input('mar', DateTime(2026, 3, 1), [
+          op('a', 1, catalogId: 'c1', name: 'Inspection', reference: 10000),
+          op('b', 2, catalogId: 'c1', name: 'Inspection'),
+        ], [
+          {'a': 10000, 'b': 10000},
+        ]),
+      ]);
+
+      final cell = comparison.rows.single.cells.single;
+      expect(cell.efficiency, closeTo(1.0, 0.001)); // not 0.5
+      expect(cell.meanMs, 20000); // the time still sums every occurrence
+    });
+
+    test('no occurrence with a standard means no efficiency', () {
+      final comparison = buildCrossStudyComparison([
+        input('mar', DateTime(2026, 3, 1), [
+          op('a', 1, catalogId: 'c1', name: 'Inspection'),
+          op('b', 2, catalogId: 'c1', name: 'Inspection'),
+        ], [
+          {'a': 10000, 'b': 10000},
+        ]),
+      ]);
+
+      final cell = comparison.rows.single.cells.single;
+      expect(cell.efficiency, isNull);
+      expect(cell.meanMs, 20000);
+    });
+
     test('the weakest occurrence governs n', () {
       // A sum is only as trustworthy as the least-measured thing in it.
       final operations = [
