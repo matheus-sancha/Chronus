@@ -504,7 +504,7 @@ Two details worth knowing:
 - A pass that never timed an operation contributes **no row at all**. A zero would be a measurement and a blank would be a reading; absence is the only honest encoding of "not timed here".
 - An **excluded pass still contributes its Segments rows**. Exclusion is a statement about the average, not about whether the clock ran.
 
-The **Statistics** sheet also carries the `t` value and degrees of freedom, so you can put them back into the sample-size formula by hand and land on the same answer.
+The **Statistics** sheet also carries the `t` value and degrees of freedom, so you can check the answer by hand: put them into the sample-size formula, n ≥ (t·s / (E·x̄))², and the n shown meets it. It is the smallest n that does — one fewer pass, with its own `t`, would not.
 
 The **PDF** leads with the aggregate sections and follows with **Passes in detail** — an appendix carrying each pass's summary and timeline. One file to hand over, rather than eleven for a ten-pass study.
 

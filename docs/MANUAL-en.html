@@ -710,7 +710,7 @@ Template — a reusable ordered sequence of operations
 <li>A pass that never timed an operation contributes <strong>no row at all</strong>. A zero would be a measurement and a blank would be a reading; absence is the only honest encoding of &quot;not timed here&quot;.</li>
 <li>An <strong>excluded pass still contributes its Segments rows</strong>. Exclusion is a statement about the average, not about whether the clock ran.</li>
 </ul>
-<p>The <strong>Statistics</strong> sheet also carries the <code>t</code> value and degrees of freedom, so you can put them back into the sample-size formula by hand and land on the same answer.</p>
+<p>The <strong>Statistics</strong> sheet also carries the <code>t</code> value and degrees of freedom, so you can check the answer by hand: put them into the sample-size formula, n ≥ (t·s / (E·x̄))², and the n shown meets it. It is the smallest n that does — one fewer pass, with its own <code>t</code>, would not.</p>
 <p>The <strong>PDF</strong> leads with the aggregate sections and follows with <strong>Passes in detail</strong> — an appendix carrying each pass's summary and timeline. One file to hand over, rather than eleven for a ten-pass study.</p>
 <h3 id="a-comparison">A comparison</h3>
 <p>From the comparison screen (§13). The formats split by job here too:</p>

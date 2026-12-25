@@ -248,8 +248,8 @@ void main() {
     });
 
     test('Summary states the verdict, judged by each operation\'s own n', () {
-      // 8 passes; B timed in the first 4 only, at ±10 %. B needs 7 and has 4,
-      // so the study is 3 short though 8 passes were taken (§11.5, §11.2).
+      // 8 passes; B timed in the first 4 only, at ±10 %. B needs 6 and has 4,
+      // so the study is 2 short though 8 passes were taken (§11.5, §11.2).
       const bMs = [10000, 11000, 9000, 10000];
       final operations = [op('A', 1), op('B', 2)];
       final passes = [
@@ -301,9 +301,9 @@ void main() {
             row.first!.value.toString():
                 row.length > 1 ? row[1]?.value.toString() : null,
       };
-      expect(summary['Verdict'], 'Not adequate — 3 more passes');
+      expect(summary['Verdict'], 'Not adequate — 2 more passes');
       expect(summary['Passes'], '8');
-      expect(summary['Needed'], '7');
+      expect(summary['Needed'], '6');
       final governedBy =
           summary.entries.firstWhere((e) => e.key.startsWith('Governed by'));
       expect(governedBy.value, 'Op B');
