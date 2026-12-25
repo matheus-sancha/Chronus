@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -230,6 +232,14 @@ class _UnmatchedNote extends StatelessWidget {
   }
 }
 
+/// The widest the operation column grows before a name wraps onto another
+/// line. Names wrap rather than being cut: the table is read by someone who ran
+/// neither study, and half a name is a guess at which operation it was.
+const double _operationColumnMaxWidth = 240;
+
+/// The same limit for a study's column, whose header carries its name.
+const double _studyColumnMaxWidth = 180;
+
 class _Table extends StatelessWidget {
   const _Table({required this.comparison});
 
@@ -246,6 +256,10 @@ class _Table extends StatelessWidget {
       scrollDirection: Axis.horizontal,
       child: DataTable(
         columnSpacing: 24,
+        // Rows grow with a wrapped name; dataRowMinHeight stays the default,
+        // so a row of short names is exactly as tall as before.
+        dataRowMaxHeight: double.infinity,
+        headingRowHeight: _headingRowHeight(context, dateFormat),
         columns: [
           DataColumn(label: Text(l10n.studyOperationsSection)),
           for (final study in comparison.studies)
@@ -255,7 +269,14 @@ class _Table extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(study.name, overflow: TextOverflow.ellipsis),
+                  ConstrainedBox(
+                    constraints:
+                        const BoxConstraints(maxWidth: _studyColumnMaxWidth),
+                    // DataTable turns wrapping off in its header; a long study
+                    // name needs it back.
+                    child: Text(study.name,
+                        softWrap: true, textAlign: TextAlign.end),
+                  ),
                   Text(dateFormat.format(study.performedAt),
                       style: theme.textTheme.bodySmall),
                 ],
@@ -266,13 +287,57 @@ class _Table extends StatelessWidget {
         rows: [
           for (final row in comparison.rows)
             DataRow(cells: [
-              DataCell(Text(row.name)),
+              DataCell(ConstrainedBox(
+                constraints:
+                    const BoxConstraints(maxWidth: _operationColumnMaxWidth),
+                child: Padding(
+                  // Keeps a wrapped name off the row dividers.
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Text(row.name),
+                ),
+              )),
               for (final cell in row.cells) DataCell(_Cell(cell: cell)),
               DataCell(_Change(trend: row.trend)),
             ]),
         ],
       ),
     );
+  }
+
+  /// Tall enough for the tallest study header once its name has wrapped.
+  ///
+  /// DataTable gives its header row one fixed height rather than letting it
+  /// grow the way data rows can, so the height is measured here: each name laid
+  /// out at its column's width, in the style DataTable draws it in, plus the
+  /// date under it. Never below DataTable's own default, so short names leave
+  /// the header as it was.
+  double _headingRowHeight(BuildContext context, DateFormat dateFormat) {
+    final theme = Theme.of(context);
+    final nameStyle = DefaultTextStyle.of(context).style.merge(
+        theme.dataTableTheme.headingTextStyle ?? theme.textTheme.titleSmall);
+    final dateStyle = theme.textTheme.bodySmall;
+
+    double heightOf(String text, TextStyle? style) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: style),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        locale: Localizations.localeOf(context),
+      )..layout(maxWidth: _studyColumnMaxWidth);
+      final height = painter.height;
+      painter.dispose();
+      return height;
+    }
+
+    var tallest = 0.0;
+    for (final study in comparison.studies) {
+      final height = heightOf(study.name, nameStyle) +
+          heightOf(dateFormat.format(study.performedAt), dateStyle);
+      if (height > tallest) tallest = height;
+    }
+    const defaultHeight = 56.0; // DataTable's own heading height.
+    const breathingRoom = 16.0;
+    return math.max(defaultHeight, tallest + breathingRoom);
   }
 }
 
@@ -368,12 +433,12 @@ class _TrendRow extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 2),
                 child: Row(
                   children: [
+                    // Wraps rather than cuts, like the table above it.
                     SizedBox(
-                      width: 90,
+                      width: 160,
                       child: Text(
                         comparison.studies[i].name,
                         style: theme.textTheme.bodySmall,
-                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     Expanded(
