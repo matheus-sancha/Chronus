@@ -58,6 +58,9 @@ dependencies:
   audioplayers: ^6.5.1
   window_manager: ^0.5.2
   screen_retriever: ^0.2.2
+  # Settings -> Manual opens the HTML manual shipped beside chronus.exe in the
+  # default browser. share_plus already pulled in its Windows implementation.
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:

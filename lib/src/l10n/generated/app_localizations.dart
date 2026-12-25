@@ -772,6 +772,30 @@ abstract class AppLocalizations {
   /// **'Sound when an operation nears or passes its expected time'**
   String get settingsAlertSoundsSubtitle;
 
+  /// No description provided for @settingsManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual'**
+  String get settingsManual;
+
+  /// No description provided for @settingsManualSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens the user manual in your browser'**
+  String get settingsManualSubtitle;
+
+  /// No description provided for @manualNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual not found: {path}'**
+  String manualNotFound(String path);
+
+  /// No description provided for @manualOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the manual: {error}'**
+  String manualOpenFailed(String error);
+
   /// No description provided for @timedProgress.
   ///
   /// In en, this message translates to:

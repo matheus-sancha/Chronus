@@ -106,7 +106,7 @@ our own bugs and never leave the machine. Both restore from Settings → Data.
 |---|---|
 | [`docs/DESIGN.md`](docs/DESIGN.md) | Design spec — every decision with its rationale and the alternatives rejected |
 | [`docs/MANUAL-pt.md`](docs/MANUAL-pt.md) · [`-en`](docs/MANUAL-en.md) | User manual, illustrated |
-| `docs/MANUAL-*.html` | Self-contained manuals that ship in the zip |
+| `docs/MANUAL-*.html` | Self-contained manuals that ship in the zip; Settings → Manual opens them |
 
 Read [`docs/DESIGN.md`](docs/DESIGN.md) before changing behaviour. It records why
 things are the way they are, so changes get made with eyes open.
