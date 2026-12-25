@@ -256,15 +256,33 @@ void main() {
 
     test('a wildly variable operation is answered past the table', () {
       // Huge spread drives n past df 120, where t is the normal limit: the
-      // search has to end there with the formula's own value.
+      // search has to end there with the formula's own value. By hand, 99 %,
+      // ±2 %, readings 1, 90, 5, 120 s: x̄ 54 s, s² = 10 862 000 000 / 3 ms²
+      // (s ≈ 60.17 s), E·x̄ 1.08 s. With z 2.576:
+      // (2.576·s/1080)² = 6.635776 · 3104.138 = 20 598.37, so 20 599.
       final verdict = requiredPasses(
         statistics: statisticsFor([1000, 90000, 5000, 120000])!,
         confidenceLevel: 0.99,
         relativePrecision: 0.02,
       );
-      expect(verdict.required_, isNotNull);
-      expect(verdict.required_, greaterThan(100));
+      expect((verdict.required_, verdict.tValue, verdict.degreesOfFreedom),
+          (20599, 2.576, 20598));
       expect(verdict.isAdequate, isFalse);
+    });
+
+    test('just past the table the answer is 122, never 121', () {
+      // 95 %, ±5 %, readings 10, 12.8, 7.2 s: x̄ 10 s, s 2.8 s, E·x̄ 0.5 s, so
+      // s/(E·x̄) is 5.6. By hand:
+      // n 121: t(120) 1.980 → (1.980·5.6)² = 122.94, so 123 needed and 121 < 123.
+      // z 1.960 → (1.960·5.6)² = 120.47, so 121 would do — but 121 passes is
+      // df 120, whose t is 1.980, not z. The first n that z applies to is 122.
+      final verdict = requiredPasses(
+        statistics: statisticsFor([10000, 12800, 7200])!,
+        confidenceLevel: 0.95,
+        relativePrecision: 0.05,
+      );
+      expect((verdict.required_, verdict.tValue, verdict.degreesOfFreedom),
+          (122, 1.960, 121));
     });
   });
 }
