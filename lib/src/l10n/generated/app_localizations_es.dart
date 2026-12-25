@@ -362,6 +362,23 @@ class AppLocalizationsEs extends AppLocalizations {
       'Reproducir un sonido cuando una operación se acerca o supera el tiempo previsto';
 
   @override
+  String get settingsManual => 'Manual';
+
+  @override
+  String get settingsManualSubtitle =>
+      'Abre el manual de usuario en el navegador';
+
+  @override
+  String manualNotFound(String path) {
+    return 'No se encontró el manual: $path';
+  }
+
+  @override
+  String manualOpenFailed(String error) {
+    return 'No se pudo abrir el manual: $error';
+  }
+
+  @override
   String timedProgress(int done, int total) {
     return '$done / $total cronometradas';
   }
