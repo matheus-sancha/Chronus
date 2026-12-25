@@ -815,6 +815,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get samplingVerdict => 'Verdict';
+
+  @override
   String get samplingNotDeterminable => 'Not enough passes to judge yet';
 
   @override

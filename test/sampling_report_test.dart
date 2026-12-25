@@ -299,6 +299,159 @@ void main() {
           greaterThan(loose.adequacy.passesRequired!));
     });
 
+    group('each operation is judged by its own n', () {
+      // §11.2: a hole is a smaller n. Comparing an operation's requirement
+      // with the number of passes instead of with its own readings would call
+      // a study adequate while that operation's own row says it is not.
+
+      /// Builds a two-operation study at ±10 %: A timed in every pass with a
+      /// perfectly steady 10 s, and B timed in the passes [bReadings] covers.
+      SamplingReport holeStudy(int passCount, Map<int, int> bReadings) {
+        return buildSamplingReport(
+          operations: [op('A', 1), op('B', 2)],
+          passes: [
+            for (var i = 0; i < passCount; i++)
+              PassTiming(
+                observation: observation(i),
+                timingByOperation: {
+                  'A': timed(10000),
+                  if (bReadings[i] != null) 'B': timed(bReadings[i]!),
+                },
+              ),
+          ],
+          subtypeById: const {},
+          confidenceLevel: 0.95,
+          relativePrecision: 0.10,
+          nowMs: 0,
+        );
+      }
+
+      test('an operation timed in half the passes makes the study short', () {
+        // 8 passes; B timed in passes 1 to 4 only. B needs 7 and has 4, so it
+        // is 3 short — even though 8 passes were taken. By hand, E = 1 s:
+        // s 0.816 s; from n 4, t(3) 3.182 → 7, then t(6) 2.447 → 4, a
+        // two-cycle whose larger value, 7, is taken.
+        final report = holeStudy(8, {0: 10000, 1: 11000, 2: 9000, 3: 10000});
+        final b = report.rows.firstWhere((r) => r.operation.id == 'B');
+        expect(b.includedCount, 4);
+        expect(b.sampleSize!.required_, 7);
+
+        expect(report.adequacy.state, AdequacyState.notAdequate);
+        expect(report.adequacy.governing!.operation.id, 'B');
+        expect(report.adequacy.passesTaken, 8);
+        expect(report.adequacy.passesRequired, 7);
+        expect(report.adequacy.shortfall, 3);
+      });
+
+      test('an excluded reading shortens that operation alone', () {
+        // B timed in all 8, but 4 of its readings are struck out: the same
+        // n = 4 as a hole, by the other road §11.3 gives.
+        final report = buildSamplingReport(
+          operations: [op('A', 1), op('B', 2)],
+          passes: [
+            for (var i = 0; i < 8; i++)
+              PassTiming(
+                observation: observation(i),
+                timingByOperation: {
+                  'A': timed(10000),
+                  'B': i < 4
+                      ? timed(const [10000, 11000, 9000, 10000][i])
+                      : timed(30000, excludedAt: DateTime(2026, 7, 27)),
+                },
+              ),
+          ],
+          subtypeById: const {},
+          confidenceLevel: 0.95,
+          relativePrecision: 0.10,
+          nowMs: 0,
+        );
+        expect(report.adequacy.state, AdequacyState.notAdequate);
+        expect(report.adequacy.governing!.operation.id, 'B');
+        expect(report.adequacy.shortfall, 3);
+      });
+
+      test('every operation at or above its own n is adequate', () {
+        // B timed in 7 of 8 passes with the same spread: it needs 7 and has
+        // 7 — the boundary, which counts as enough. A is steady and needs 1.
+        final report = holeStudy(8, {
+          0: 10000,
+          1: 11000,
+          2: 9000,
+          3: 10000,
+          4: 11000,
+          5: 9000,
+          6: 10000,
+        });
+        expect(report.adequacy.state, AdequacyState.adequate);
+        expect(report.adequacy.shortfall, 0);
+      });
+
+      test('on a tied shortfall the earlier operation in sequence governs', () {
+        // Same readings, so the same n and the same shortfall: listed late
+        // first, to show the sequence decides and not the input order.
+        const b = [10000, 11000, 9000, 10000];
+        final report = buildSamplingReport(
+          operations: [op('late', 3), op('early', 2)],
+          passes: [
+            for (var i = 0; i < 8; i++)
+              PassTiming(
+                observation: observation(i),
+                timingByOperation: {
+                  if (i < 4) 'early': timed(b[i]),
+                  if (i < 4) 'late': timed(b[i]),
+                },
+              ),
+          ],
+          subtypeById: const {},
+          confidenceLevel: 0.95,
+          relativePrecision: 0.10,
+          nowMs: 0,
+        );
+        expect(report.adequacy.state, AdequacyState.notAdequate);
+        expect(report.adequacy.governing!.operation.id, 'early');
+        expect(report.adequacy.shortfall, 3);
+      });
+
+      test('the largest shortfall governs, not the largest requirement', () {
+        // X needs 6 and has 6 (short by 0); Y needs 5 and has 3 (short by 2).
+        // The old rule named X, the bigger number, and called it adequate.
+        //
+        // By hand, E = 10 % of a 10 s mean = 1 s:
+        // X: 10, 11, 9, 10, 11, 9 s → s 0.894 s; from n 6, t(5) 2.571
+        //    → ⌈(2.571·0.894)²⌉ = 6, a fixed point.
+        // Y: 9.485, 10, 10.515 s → s 0.515 s; from n 3, t(2) 4.303 → 5, then
+        //    t(4) 2.776 → 3, a two-cycle whose larger value, 5, is taken.
+        const x = [10000, 11000, 9000, 10000, 11000, 9000];
+        const y = [9485, 10000, 10515];
+        final report = buildSamplingReport(
+          operations: [op('X', 1), op('Y', 2)],
+          passes: [
+            for (var i = 0; i < 6; i++)
+              PassTiming(
+                observation: observation(i),
+                timingByOperation: {
+                  'X': timed(x[i]),
+                  if (i < 3) 'Y': timed(y[i]),
+                },
+              ),
+          ],
+          subtypeById: const {},
+          confidenceLevel: 0.95,
+          relativePrecision: 0.10,
+          nowMs: 0,
+        );
+        final xRow = report.rows.firstWhere((r) => r.operation.id == 'X');
+        final yRow = report.rows.firstWhere((r) => r.operation.id == 'Y');
+        expect((xRow.sampleSize!.required_, xRow.includedCount), (6, 6));
+        expect((yRow.sampleSize!.required_, yRow.includedCount), (5, 3));
+
+        expect(report.adequacy.state, AdequacyState.notAdequate);
+        expect(report.adequacy.governing!.operation.id, 'Y');
+        expect(report.adequacy.passesRequired, 5);
+        expect(report.adequacy.shortfall, 2);
+      });
+    });
+
     test('a study with nothing timed says so rather than dividing by zero', () {
       final report = reportOf([null, null]);
       expect(report.adequacy.state, AdequacyState.nothingTimed);

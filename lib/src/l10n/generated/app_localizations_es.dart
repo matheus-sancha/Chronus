@@ -821,6 +821,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get samplingVerdict => 'Veredicto';
+
+  @override
   String get samplingNotDeterminable =>
       'Aún no hay tomas suficientes para juzgar';
 

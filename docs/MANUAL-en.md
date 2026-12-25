@@ -372,14 +372,14 @@ At the top, in words:
 
 | What you see | What it means |
 |---|---|
-| **Adequate — 6 needed** | You have taken enough passes for the precision you asked for |
+| **Adequate — 6 needed** | Every operation has at least as many readings as its own n asks for, at the precision you set; 6 is the largest n among them |
 | **Not adequate — 4 more passes** | You are short, by that many |
 | **Not enough passes to judge yet** | Some operation has fewer than two readings, so there is no spread to extrapolate from |
 | **Nothing timed yet** | No operation has a reading in any pass |
 
 Beside it: your criteria (*95 % confidence · ±5 %*), how many passes you have taken, and — when you are short — **Governed by: _operation_**.
 
-**That last line is the point.** Passes are taken through the whole sequence; you cannot add passes for one operation alone. So the operation needing the most passes decides the answer for the study, and naming it turns the verdict into an instruction — *four more passes, and Inspect is what needs them* — instead of a grade.
+**That last line is the point.** Passes are taken through the whole sequence; you cannot add passes for one operation alone. Each operation is judged by its own readings, not by the number of passes: one added at pass 5 of 8 has four readings, and those are what count. So the operation furthest short of its own n decides the answer for the study, and naming it turns the verdict into an instruction — *four more passes, and Inspect is what needs them* — instead of a grade.
 
 **Never timed: _operations_** is listed separately, because incomplete is not the same as inadequate. An operation nobody has timed yet is missing coverage, not failing a precision test.
 

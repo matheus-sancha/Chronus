@@ -1564,6 +1564,12 @@ abstract class AppLocalizations {
   /// **'Not adequate — {shortfall} more passes'**
   String samplingNotAdequate(int shortfall);
 
+  /// No description provided for @samplingVerdict.
+  ///
+  /// In en, this message translates to:
+  /// **'Verdict'**
+  String get samplingVerdict;
+
   /// No description provided for @samplingNotDeterminable.
   ///
   /// In en, this message translates to:

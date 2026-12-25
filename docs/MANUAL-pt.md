@@ -372,14 +372,14 @@ No topo, em palavras:
 
 | O que aparece | O que significa |
 |---|---|
-| **Adequado — 6 necessárias** | Você já fez tomadas suficientes para a precisão que pediu |
+| **Adequado — 6 necessárias** | Cada operação já tem pelo menos as leituras que o próprio n pede, na precisão que você definiu; 6 é o maior n entre elas |
 | **Não adequado — faltam 4 tomadas** | Está faltando essa quantidade |
 | **Ainda não há tomadas suficientes para julgar** | Alguma operação tem menos de duas leituras, então não há dispersão de onde extrapolar |
 | **Nada cronometrado ainda** | Nenhuma operação tem leitura em nenhuma tomada |
 
 Ao lado: os seus critérios (*95% de confiança · ±5%*), quantas tomadas você já fez e — quando está faltando — **Determinado por: _operação_**.
 
-**Essa última linha é o ponto.** As tomadas são feitas pela sequência inteira; não dá para acrescentar tomadas para uma operação só. Então a operação que precisa de mais tomadas decide a resposta do estudo, e nomeá-la transforma o veredito em instrução — *mais quatro tomadas, e a Inspeção é quem precisa delas* — em vez de uma nota.
+**Essa última linha é o ponto.** As tomadas são feitas pela sequência inteira; não dá para acrescentar tomadas para uma operação só. Cada operação é julgada pelas suas próprias leituras, não pelo número de tomadas: uma incluída na tomada 5 de 8 tem quatro leituras, e são elas que contam. Então a operação mais longe do seu próprio n decide a resposta do estudo, e nomeá-la transforma o veredito em instrução — *mais quatro tomadas, e a Inspeção é quem precisa delas* — em vez de uma nota.
 
 **Nunca cronometradas: _operações_** aparece separado, porque incompleto não é a mesma coisa que inadequado. Uma operação que ninguém cronometrou ainda é falta de cobertura, não reprovação num teste de precisão.
 

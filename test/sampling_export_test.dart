@@ -246,6 +246,68 @@ void main() {
       // The operation the verdict hangs on travels into the artifact.
       expect(flat, contains('Op P'));
     });
+
+    test('Summary states the verdict, judged by each operation\'s own n', () {
+      // 8 passes; B timed in the first 4 only, at ±10 %. B needs 7 and has 4,
+      // so the study is 3 short though 8 passes were taken (§11.5, §11.2).
+      const bMs = [10000, 11000, 9000, 10000];
+      final operations = [op('A', 1), op('B', 2)];
+      final passes = [
+        for (var i = 0; i < 8; i++)
+          PassTiming(
+            observation: obs(i),
+            timingByOperation: {
+              'A': reading('A', i * 100000, 10000),
+              if (i < 4) 'B': reading('B', i * 100000 + 20000, bMs[i]),
+            },
+          ),
+      ];
+      final report = buildSamplingReport(
+        operations: operations,
+        passes: passes,
+        subtypeById: const {},
+        confidenceLevel: 0.95,
+        relativePrecision: 0.10,
+        nowMs: 0,
+      );
+      final bytes = buildSamplingXlsx(
+        SamplingExportPayload(
+          study: study(),
+          report: report,
+          passes: [
+            for (final p in passes)
+              PassExport(
+                observation: p.observation,
+                report: buildTimeStudyReport(
+                  operations: operations,
+                  timing: p.timingByOperation,
+                  subtypeById: const {},
+                  segments: [
+                    for (final t in p.timingByOperation.values) ...t.segments,
+                  ],
+                ),
+              ),
+          ],
+          photosByStudyOperationId: const {},
+        ),
+        _l10n,
+        localeName: 'en',
+      );
+
+      // Label → value, from the first two columns.
+      final summary = {
+        for (final row in Excel.decodeBytes(bytes)['Summary'].rows)
+          if (row.isNotEmpty && row.first?.value != null)
+            row.first!.value.toString():
+                row.length > 1 ? row[1]?.value.toString() : null,
+      };
+      expect(summary['Verdict'], 'Not adequate — 3 more passes');
+      expect(summary['Passes'], '8');
+      expect(summary['Needed'], '7');
+      final governedBy =
+          summary.entries.firstWhere((e) => e.key.startsWith('Governed by'));
+      expect(governedBy.value, 'Op B');
+    });
   });
 
   group('PDF', () {
