@@ -39,6 +39,9 @@ class _StudyEditScreenState extends ConsumerState<StudyEditScreen> {
   final _workOrder = TextEditingController();
   final _notes = TextEditingController();
 
+  /// The target number of passes, as typed; blank is no target (§11.12).
+  final _targetPasses = TextEditingController();
+
   StudyType _type = StudyType.timeStudy;
 
   /// Sample-size criteria, per study rather than a global preference (§11.5):
@@ -62,6 +65,7 @@ class _StudyEditScreenState extends ConsumerState<StudyEditScreen> {
       _shift,
       _workOrder,
       _notes,
+      _targetPasses,
     ]) {
       c.dispose();
     }
@@ -84,6 +88,7 @@ class _StudyEditScreenState extends ConsumerState<StudyEditScreen> {
     _processType = study.processType;
     _confidenceLevel = study.confidenceLevel;
     _relativePrecision = study.relativePrecision;
+    _targetPasses.text = study.targetPasses?.toString() ?? '';
     _initialized = true;
   }
 
@@ -130,6 +135,9 @@ class _StudyEditScreenState extends ConsumerState<StudyEditScreen> {
       notes: Value(_nullIfBlank(_notes.text)),
       confidenceLevel: Value(_confidenceLevel),
       relativePrecision: Value(_relativePrecision),
+      // Kept when the study is switched to a Time Study, like the criteria
+      // above: switching back should not lose it.
+      targetPasses: Value(parseTargetPasses(_targetPasses.text)),
     );
     await ref.read(studyRepositoryProvider).update(widget.studyId, changes);
     if (mounted) context.pop();
@@ -139,6 +147,11 @@ class _StudyEditScreenState extends ConsumerState<StudyEditScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final studyAsync = ref.watch(studyByIdProvider(widget.studyId));
+    // Before the app bar is built, so Save is enabled by the build that fills
+    // the form. Hydrating inside `data:` below left it disabled until some
+    // later rebuild happened to come along.
+    final loaded = studyAsync.value;
+    if (!_initialized && loaded != null) _hydrate(loaded);
     final optionsAsync = ref.watch(processTypeOptionsProvider);
 
     return Scaffold(
@@ -155,7 +168,6 @@ class _StudyEditScreenState extends ConsumerState<StudyEditScreen> {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Center(child: Text('$error')),
         data: (study) {
-          if (!_initialized) _hydrate(study);
           final dateFmt = MaterialLocalizations.of(context);
           return Form(
             key: _formKey,
@@ -221,6 +233,21 @@ class _StudyEditScreenState extends ConsumerState<StudyEditScreen> {
                     ],
                     onChanged: (v) =>
                         setState(() => _relativePrecision = v ?? 0.05),
+                  ),
+                  const SizedBox(height: 8),
+                  // Beside the criteria because it is judged against them: the
+                  // verdict still says whether this many is enough (§11.12).
+                  TextFormField(
+                    controller: _targetPasses,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(
+                      labelText: l10n.studyTargetPasses,
+                      helperText: l10n.studyTargetPassesHelper,
+                      helperMaxLines: 2,
+                    ),
+                    validator: (v) => isValidTargetPasses(v ?? '')
+                        ? null
+                        : l10n.studyTargetPassesInvalid,
                   ),
                 ],
                 const SizedBox(height: 8),
@@ -302,4 +329,17 @@ class _StudyEditScreenState extends ConsumerState<StudyEditScreen> {
       ),
     );
   }
+}
+
+/// The typed target number of passes (DESIGN.md §11.12): blank is no target,
+/// otherwise a whole number of 1 or more.
+bool isValidTargetPasses(String text) =>
+    text.trim().isEmpty || (int.tryParse(text.trim()) ?? 0) >= 1;
+
+/// The value to store for [text]: null for blank, and for anything
+/// [isValidTargetPasses] refuses — which only reaches here from a Time Study,
+/// whose hidden field is not validated and whose target is unused.
+int? parseTargetPasses(String text) {
+  final n = int.tryParse(text.trim());
+  return n != null && n >= 1 ? n : null;
 }

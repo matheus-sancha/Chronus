@@ -1594,6 +1594,42 @@ abstract class AppLocalizations {
   /// **'Never timed: {operations}'**
   String samplingNeverTimed(String operations);
 
+  /// No description provided for @samplingTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Target: {taken} of {target} passes'**
+  String samplingTarget(int taken, int target);
+
+  /// No description provided for @samplingTargetReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Target reached'**
+  String get samplingTargetReached;
+
+  /// No description provided for @samplingTargetBelowNeed.
+  ///
+  /// In en, this message translates to:
+  /// **'The target of {target} is below the {required} passes {operation} calls for'**
+  String samplingTargetBelowNeed(int target, int required, String operation);
+
+  /// No description provided for @studyTargetPasses.
+  ///
+  /// In en, this message translates to:
+  /// **'Target number of passes'**
+  String get studyTargetPasses;
+
+  /// No description provided for @studyTargetPassesHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional; leave empty for no target. The verdict still says whether that many is enough.'**
+  String get studyTargetPassesHelper;
+
+  /// No description provided for @studyTargetPassesInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number of 1 or more'**
+  String get studyTargetPassesInvalid;
+
   /// No description provided for @samplingStatisticsTitle.
   ///
   /// In en, this message translates to:

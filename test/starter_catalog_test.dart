@@ -113,6 +113,20 @@ void main() {
           subtype_id TEXT, reference_standard_ms INTEGER,
           created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
       ''');
+      // The 7 -> 8 step adds a column to `studies`, so it has to exist here
+      // for that step to have something to alter.
+      v6.execute('''
+        CREATE TABLE studies (
+          id TEXT NOT NULL PRIMARY KEY, project_id TEXT NOT NULL,
+          type TEXT NOT NULL, name TEXT NOT NULL, performed_at INTEGER NOT NULL,
+          analyst TEXT, part_product TEXT, process_operation TEXT,
+          machine_workstation TEXT, line_cell TEXT, operator_name TEXT,
+          shift TEXT, work_order_number TEXT, process_type TEXT, notes TEXT,
+          confidence_level REAL NOT NULL DEFAULT 0.95,
+          relative_precision REAL NOT NULL DEFAULT 0.05,
+          next_pass_index INTEGER NOT NULL DEFAULT 1,
+          created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
+      ''');
       v6.execute("INSERT INTO app_settings VALUES (0,NULL,NULL,'seconds',1,0)");
       // The 7 wastes, as a real database has them.
       for (final name in ['Waiting', 'Transportation', 'Defects']) {

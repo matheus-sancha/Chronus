@@ -4,6 +4,7 @@ import 'package:chronus/src/data/database/database.dart';
 import 'package:chronus/src/data/database/enums.dart';
 import 'package:chronus/src/features/settings/data/settings_repository.dart';
 import 'package:chronus/src/features/templates/data/template_repository.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
@@ -434,4 +435,93 @@ void main() {
       expect(op.catalogOperationId, 'c1');
     });
   });
+
+  // v7 -> v8 adds the analyst's target number of passes (DESIGN.md §11.12). The
+  // fixture is the v7 schema exactly as `createAll` built it, rather than a
+  // hand-trimmed shape: this is the database every user has today.
+  group('v7 -> v8', () {
+    late Directory dir;
+    late File file;
+
+    Future<AppDatabase> openV7(void Function(Database v7) seed) async {
+      dir = await Directory.systemTemp.createTemp('chronus_migration_v8');
+      file = File('${dir.path}/chronus.sqlite');
+      final v7 = sqlite3.open(file.path);
+      for (final statement in _v7Schema) {
+        v7.execute(statement);
+      }
+      // Seeded already, so the upgrade leaves the catalog alone and only the
+      // step under test writes anything.
+      v7.execute('INSERT INTO app_settings (id, time_unit, '
+          "starter_catalog_seeded_at, updated_at) VALUES (0, 'seconds', 1, 0)");
+      v7.execute("INSERT INTO projects VALUES ('p1','Cell 4',NULL,0,0)");
+      seed(v7);
+      v7.execute('PRAGMA user_version = 7');
+      v7.close();
+
+      final db = AppDatabase(NativeDatabase(file));
+      addTearDown(() async {
+        await db.close();
+        await dir.delete(recursive: true);
+      });
+      return db;
+    }
+
+    test('existing studies arrive with no target, and nothing else moves',
+        () async {
+      final db = await openV7((v7) {
+        v7.execute("INSERT INTO studies VALUES "
+            "('s1','p1','samplingStudy','Bracket weld',1000,'M. Sancha',"
+            "NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,0.90,0.10,4,0,0)");
+        v7.execute("INSERT INTO observations VALUES "
+            "('o1','s1',0,1000,NULL,NULL,NULL,0)");
+        v7.execute("INSERT INTO study_operations VALUES "
+            "('so1','s1','c1',1.0,'Weld seam','productive',NULL,75000,0,0)");
+        v7.execute("INSERT INTO operation_instances VALUES "
+            "('i1','o1','so1',NULL,NULL,NULL,NULL,NULL,0)");
+      });
+
+      final study = await db.select(db.studies).getSingle();
+      // Null, not a default: no target is the study behaving exactly as before.
+      expect(study.targetPasses, isNull);
+      expect(study.name, 'Bracket weld');
+      expect(study.analyst, 'M. Sancha');
+      expect(study.confidenceLevel, 0.90);
+      expect(study.relativePrecision, 0.10);
+      expect(study.nextPassIndex, 4);
+
+      final violations =
+          await db.customSelect('PRAGMA foreign_key_check').get();
+      expect(violations, isEmpty);
+    });
+
+    test('the target column takes a value once upgraded', () async {
+      final db = await openV7((v7) {
+        v7.execute("INSERT INTO studies VALUES "
+            "('s1','p1','samplingStudy','Bracket weld',1000,NULL,"
+            "NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,0.95,0.05,1,0,0)");
+      });
+
+      await (db.update(db.studies)..where((t) => t.id.equals('s1')))
+          .write(const StudiesCompanion(targetPasses: Value(5)));
+      expect((await db.select(db.studies).getSingle()).targetPasses, 5);
+    });
+  });
 }
+
+/// The v7 schema, as `createAll` produced it at schemaVersion 7.
+const _v7Schema = <String>[
+  'CREATE TABLE "projects" ("id" TEXT NOT NULL, "name" TEXT NOT NULL, "notes" TEXT NULL, "created_at" INTEGER NOT NULL, "updated_at" INTEGER NOT NULL, PRIMARY KEY ("id"))',
+  'CREATE TABLE "operation_subtypes" ("id" TEXT NOT NULL, "category" TEXT NOT NULL, "name" TEXT NOT NULL, "is_built_in" INTEGER NOT NULL DEFAULT 0 CHECK ("is_built_in" IN (0, 1)), "created_at" INTEGER NOT NULL, PRIMARY KEY ("id"))',
+  'CREATE TABLE "catalog_operations" ("id" TEXT NOT NULL, "name" TEXT NOT NULL, "category" TEXT NOT NULL, "subtype_id" TEXT NULL REFERENCES operation_subtypes (id) ON DELETE SET NULL, "reference_standard_ms" INTEGER NULL, "created_at" INTEGER NOT NULL, "updated_at" INTEGER NOT NULL, PRIMARY KEY ("id"))',
+  'CREATE TABLE "studies" ("id" TEXT NOT NULL, "project_id" TEXT NOT NULL REFERENCES projects (id) ON DELETE CASCADE, "type" TEXT NOT NULL, "name" TEXT NOT NULL, "performed_at" INTEGER NOT NULL, "analyst" TEXT NULL, "part_product" TEXT NULL, "process_operation" TEXT NULL, "machine_workstation" TEXT NULL, "line_cell" TEXT NULL, "operator_name" TEXT NULL, "shift" TEXT NULL, "work_order_number" TEXT NULL, "process_type" TEXT NULL, "notes" TEXT NULL, "confidence_level" REAL NOT NULL DEFAULT 0.95, "relative_precision" REAL NOT NULL DEFAULT 0.05, "next_pass_index" INTEGER NOT NULL DEFAULT 1, "created_at" INTEGER NOT NULL, "updated_at" INTEGER NOT NULL, PRIMARY KEY ("id"))',
+  'CREATE TABLE "study_operations" ("id" TEXT NOT NULL, "study_id" TEXT NOT NULL REFERENCES studies (id) ON DELETE CASCADE, "catalog_operation_id" TEXT NULL, "order_index" REAL NOT NULL, "name" TEXT NOT NULL, "category" TEXT NOT NULL, "subtype_id" TEXT NULL REFERENCES operation_subtypes (id) ON DELETE SET NULL, "reference_standard_ms" INTEGER NULL, "is_unplanned" INTEGER NOT NULL DEFAULT 0 CHECK ("is_unplanned" IN (0, 1)), "created_at" INTEGER NOT NULL, PRIMARY KEY ("id"))',
+  'CREATE TABLE "observations" ("id" TEXT NOT NULL, "study_id" TEXT NOT NULL REFERENCES studies (id) ON DELETE CASCADE, "sequence_index" INTEGER NOT NULL, "performed_at" INTEGER NOT NULL, "notes" TEXT NULL, "excluded_at" INTEGER NULL, "exclusion_reason" TEXT NULL, "created_at" INTEGER NOT NULL, PRIMARY KEY ("id"), UNIQUE ("study_id", "sequence_index"))',
+  'CREATE TABLE "operation_instances" ("id" TEXT NOT NULL, "observation_id" TEXT NOT NULL REFERENCES observations (id) ON DELETE CASCADE, "study_operation_id" TEXT NOT NULL REFERENCES study_operations (id) ON DELETE CASCADE, "manual_actual_ms" INTEGER NULL, "completed_at" INTEGER NULL, "notes" TEXT NULL, "excluded_at" INTEGER NULL, "exclusion_reason" TEXT NULL, "created_at" INTEGER NOT NULL, PRIMARY KEY ("id"), UNIQUE ("observation_id", "study_operation_id"))',
+  'CREATE TABLE "operation_time_segments" ("id" TEXT NOT NULL, "operation_instance_id" TEXT NOT NULL REFERENCES operation_instances (id) ON DELETE CASCADE, "start_at_ms" INTEGER NOT NULL, "end_at_ms" INTEGER NULL, "created_at" INTEGER NOT NULL, PRIMARY KEY ("id"))',
+  'CREATE TABLE "templates" ("id" TEXT NOT NULL, "name" TEXT NOT NULL, "default_study_type" TEXT NOT NULL, "created_at" INTEGER NOT NULL, "updated_at" INTEGER NOT NULL, PRIMARY KEY ("id"))',
+  'CREATE TABLE "template_operations" ("id" TEXT NOT NULL, "template_id" TEXT NOT NULL REFERENCES templates (id) ON DELETE CASCADE, "catalog_operation_id" TEXT NULL REFERENCES catalog_operations (id) ON DELETE SET NULL, "order_index" REAL NOT NULL, "name" TEXT NOT NULL, "category" TEXT NOT NULL, "subtype_id" TEXT NULL REFERENCES operation_subtypes (id) ON DELETE SET NULL, "reference_standard_ms" INTEGER NULL, "created_at" INTEGER NOT NULL, PRIMARY KEY ("id"))',
+  'CREATE TABLE "process_type_options" ("id" TEXT NOT NULL, "name" TEXT NOT NULL, "is_built_in" INTEGER NOT NULL DEFAULT 0 CHECK ("is_built_in" IN (0, 1)), "sort_order" INTEGER NOT NULL DEFAULT 0, "created_at" INTEGER NOT NULL, PRIMARY KEY ("id"))',
+  'CREATE TABLE "media_attachments" ("id" TEXT NOT NULL, "owner_type" TEXT NOT NULL, "owner_id" TEXT NOT NULL, "kind" TEXT NOT NULL, "relative_path" TEXT NOT NULL, "caption" TEXT NULL, "created_at" INTEGER NOT NULL, PRIMARY KEY ("id"))',
+  'CREATE TABLE "app_settings" ("id" INTEGER NOT NULL DEFAULT 0, "locale_code" TEXT NULL, "default_analyst" TEXT NULL, "time_unit" TEXT NOT NULL, "alert_sounds_enabled" INTEGER NOT NULL DEFAULT 1 CHECK ("alert_sounds_enabled" IN (0, 1)), "starter_catalog_seeded_at" INTEGER NULL, "updated_at" INTEGER NOT NULL, PRIMARY KEY ("id"))',
+];

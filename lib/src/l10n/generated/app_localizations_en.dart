@@ -834,6 +834,29 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String samplingTarget(int taken, int target) {
+    return 'Target: $taken of $target passes';
+  }
+
+  @override
+  String get samplingTargetReached => 'Target reached';
+
+  @override
+  String samplingTargetBelowNeed(int target, int required, String operation) {
+    return 'The target of $target is below the $required passes $operation calls for';
+  }
+
+  @override
+  String get studyTargetPasses => 'Target number of passes';
+
+  @override
+  String get studyTargetPassesHelper =>
+      'Optional; leave empty for no target. The verdict still says whether that many is enough.';
+
+  @override
+  String get studyTargetPassesInvalid => 'Enter a whole number of 1 or more';
+
+  @override
   String get samplingStatisticsTitle => 'Per-operation statistics';
 
   @override

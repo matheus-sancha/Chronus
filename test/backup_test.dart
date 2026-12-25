@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 import 'package:chronus/src/data/database/database.dart';
@@ -107,6 +106,29 @@ void main() {
       await backup.import(bytes);
 
       expect(await projectNames(), ['Cell 4 baseline']);
+    });
+
+    test('restores a study\'s target number of passes', () async {
+      // §11.12. The copy lists columns from the live schema, so a new column
+      // travels without being named — this pins that it does.
+      await addProject('p1', 'Cell 4 baseline');
+      await db.into(db.studies).insert(StudiesCompanion.insert(
+            id: 's1',
+            projectId: 'p1',
+            type: StudyType.samplingStudy,
+            name: 'Bracket weld',
+            performedAt: DateTime(2026, 7, 21),
+            targetPasses: const Value(7),
+            createdAt: DateTime(2026, 7, 21),
+            updatedAt: DateTime(2026, 7, 21),
+          ));
+      final bytes = await backup.export();
+
+      await (db.update(db.studies)..where((t) => t.id.equals('s1')))
+          .write(const StudiesCompanion(targetPasses: Value(null)));
+      await backup.import(bytes);
+
+      expect((await db.select(db.studies).getSingle()).targetPasses, 7);
     });
 
     test('leaves foreign keys intact after the copy', () async {

@@ -59,7 +59,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openOnDevice());
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -212,6 +212,12 @@ class AppDatabase extends _$AppDatabase {
           }
           if (from < 7) {
             await m.addColumn(appSettings, appSettings.starterCatalogSeededAt);
+          }
+          if (from < 8) {
+            // The analyst's target number of passes (DESIGN.md §11.12).
+            // Nullable with no default: every existing study has no target,
+            // and a study with none reports exactly as it did before.
+            await m.addColumn(studies, studies.targetPasses);
           }
           // Outside the version guards on purpose (§9): a colleague already
           // running Chronus with an empty catalog is exactly who this is for,

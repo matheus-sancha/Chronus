@@ -102,6 +102,15 @@ class Studies extends Table {
   RealColumn get relativePrecision =>
       real().withDefault(const Constant(0.05))();
 
+  /// How many passes the analyst means to take, when they have said
+  /// (DESIGN.md §11.12). Null is no target, and the study behaves exactly as it
+  /// did before the column existed.
+  ///
+  /// A plan, not a verdict: the §11.5 verdict above is still computed and
+  /// shown beside it, so a study can reach its target and still be told the
+  /// target is not enough. Meaningless for a Time Study, like the criteria.
+  IntColumn get targetPasses => integer().nullable()();
+
   /// The sequence index the next pass will take — a counter, not a count
   /// (DESIGN.md §11.3).
   ///

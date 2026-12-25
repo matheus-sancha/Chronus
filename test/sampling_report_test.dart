@@ -76,6 +76,7 @@ void main() {
     int? reference,
     double precision = 0.05,
     List<Observation>? observations,
+    int? target,
   }) {
     final passes = [
       for (var i = 0; i < perPass.length; i++)
@@ -90,6 +91,7 @@ void main() {
       subtypeById: const {},
       confidenceLevel: 0.95,
       relativePrecision: precision,
+      targetPasses: target,
       nowMs: 0,
     );
   }
@@ -522,6 +524,89 @@ void main() {
 
       expect(report.wastePareto.map((b) => b.subtype?.name), ['Motion', 'Waiting']);
       expect(report.wastePareto.first.ms, closeTo(900, 0.001));
+    });
+  });
+
+  // §11.12: a target the analyst sets, shown beside the verdict rather than
+  // replacing it — so reaching it never by itself makes a study adequate.
+  group('target number of passes', () {
+    test('no target is no target: nothing about the report changes', () {
+      final report = reportOf([timed(10000), timed(10000)]);
+      expect(report.target, isNull);
+      expect(report.targetIsBelowNeed, isFalse);
+    });
+
+    test('counts included passes only: 3 of 5', () {
+      // Four passes, one excluded: three count toward the target, as they do
+      // toward "passes taken".
+      final report = reportOf(
+        [timed(10000), timed(10100), timed(9900), timed(30000)],
+        observations: [
+          observation(0),
+          observation(1),
+          observation(2),
+          observation(3, excludedAt: DateTime(2026, 7, 27)),
+        ],
+        target: 5,
+      );
+      expect(report.target!.passes, 5);
+      expect(report.target!.taken, 3);
+      expect(report.target!.isReached, isFalse);
+      expect(report.targetIsBelowNeed, isFalse);
+    });
+
+    test('reached and not adequate: both stand, and the target is too low', () {
+      // Mean 10 s, s 3.16 s at ±5 %: far more than five passes are needed.
+      final report = reportOf(
+        [timed(10000), timed(14000), timed(6000), timed(12000), timed(8000)],
+        target: 5,
+      );
+      expect(report.target!.taken, 5);
+      expect(report.target!.isReached, isTrue);
+      // Reaching the target does not touch the verdict.
+      expect(report.adequacy.state, AdequacyState.notAdequate);
+      expect(report.adequacy.governing!.operation.id, 'a');
+      expect(report.adequacy.passesRequired, greaterThan(5));
+      expect(report.targetIsBelowNeed, isTrue);
+    });
+
+    test('reached and adequate: the target is not below anything', () {
+      final report = reportOf(
+        [timed(10000), timed(10000), timed(10000)],
+        target: 3,
+      );
+      expect(report.target!.isReached, isTrue);
+      expect(report.adequacy.state, AdequacyState.adequate);
+      expect(report.targetIsBelowNeed, isFalse);
+    });
+
+    test('short through a hole, not through the target, says nothing of it', () {
+      // 8 passes against a target of 6. B was timed in four of them and needs
+      // 6 (the hole study in "adequacy" works the 6 out by hand), so the study
+      // is short — but 6 passes would be enough had B been timed in each. The
+      // target is not what is too low, and the report must not say it is.
+      final report = buildSamplingReport(
+        operations: [op('A', 1), op('B', 2)],
+        passes: [
+          for (var i = 0; i < 8; i++)
+            PassTiming(
+              observation: observation(i),
+              timingByOperation: {
+                'A': timed(10000),
+                if (i < 4) 'B': timed(const [10000, 11000, 9000, 10000][i]),
+              },
+            ),
+        ],
+        subtypeById: const {},
+        confidenceLevel: 0.95,
+        relativePrecision: 0.10,
+        targetPasses: 6,
+        nowMs: 0,
+      );
+      expect(report.target!.isReached, isTrue);
+      expect(report.adequacy.state, AdequacyState.notAdequate);
+      expect(report.adequacy.passesRequired, 6);
+      expect(report.targetIsBelowNeed, isFalse);
     });
   });
 

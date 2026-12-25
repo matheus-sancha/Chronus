@@ -841,6 +841,30 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String samplingTarget(int taken, int target) {
+    return 'Meta: $taken de $target tomas';
+  }
+
+  @override
+  String get samplingTargetReached => 'Meta alcanzada';
+
+  @override
+  String samplingTargetBelowNeed(int target, int required, String operation) {
+    return 'La meta de $target está por debajo de las $required tomas que $operation requiere';
+  }
+
+  @override
+  String get studyTargetPasses => 'Meta de tomas';
+
+  @override
+  String get studyTargetPassesHelper =>
+      'Opcional; déjelo vacío para no tener meta. El veredicto sigue indicando si esa cantidad basta.';
+
+  @override
+  String get studyTargetPassesInvalid =>
+      'Introduzca un número entero de 1 o más';
+
+  @override
   String get samplingStatisticsTitle => 'Estadísticas por operación';
 
   @override

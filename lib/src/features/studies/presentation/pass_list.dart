@@ -5,8 +5,10 @@ import 'package:intl/intl.dart';
 
 import '../../../common/confirm_dialog.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../analysis/application/sampling_report.dart';
 import '../application/timing_providers.dart';
 import '../data/observation_repository.dart';
+import 'study_formatting.dart';
 
 /// The passes of a Sampling Study — the screen a sampling study opens on
 /// (DESIGN.md §11.1).
@@ -23,10 +25,14 @@ class PassList extends ConsumerWidget {
     super.key,
     required this.projectId,
     required this.studyId,
+    this.targetPasses,
   });
 
   final String projectId;
   final String studyId;
+
+  /// The study's target number of passes, or null for none (DESIGN.md §11.12).
+  final int? targetPasses;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -65,12 +71,30 @@ class PassList extends ConsumerWidget {
             child: Row(
               children: [
                 Expanded(
-                  child: Text(
-                    l10n.passTimedCount(
-                      passes.where((p) => p.isComplete).length,
-                      passes.length,
-                    ),
-                    style: Theme.of(context).textTheme.bodySmall,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.passTimedCount(
+                          passes.where((p) => p.isComplete).length,
+                          passes.length,
+                        ),
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                      // Included passes, as the report's "passes taken" counts
+                      // them, so the two never disagree (§11.12).
+                      if (targetPasses != null)
+                        Text(
+                          samplingTargetLabel(
+                            l10n,
+                            PassTarget(
+                              passes: targetPasses!,
+                              taken: passes.where((p) => !p.isExcluded).length,
+                            ),
+                          ),
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                    ],
                   ),
                 ),
                 FilledButton.icon(

@@ -365,6 +365,25 @@
       "operations": { "type": "String" }
     }
   },
+  "samplingTarget": "Meta: {taken} de {target} tomas",
+  "@samplingTarget": {
+    "placeholders": {
+      "taken": { "type": "int" },
+      "target": { "type": "int" }
+    }
+  },
+  "samplingTargetReached": "Meta alcanzada",
+  "samplingTargetBelowNeed": "La meta de {target} está por debajo de las {required} tomas que {operation} requiere",
+  "@samplingTargetBelowNeed": {
+    "placeholders": {
+      "target": { "type": "int" },
+      "required": { "type": "int" },
+      "operation": { "type": "String" }
+    }
+  },
+  "studyTargetPasses": "Meta de tomas",
+  "studyTargetPassesHelper": "Opcional; déjelo vacío para no tener meta. El veredicto sigue indicando si esa cantidad basta.",
+  "studyTargetPassesInvalid": "Introduzca un número entero de 1 o más",
   "samplingStatisticsTitle": "Estadísticas por operación",
   "samplingReadingsTitle": "Lecturas",
   "samplingMean": "Media",

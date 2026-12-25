@@ -545,3 +545,18 @@ The ordering is deliberate: additive steps first, so a failure in the rebuild le
 7a is mechanical and touches everything; it stays its own step, with no behaviour change to justify, which §11.1's decision is what makes possible.
 
 **One drop, after both phases.** Comparison is arguably what makes sampling worth doing — the point of a settled mean is having something to compare it against — so the two ship as one coherent release rather than handing colleagues an intermediate build. _The cost is named:_ the v6 migration then arrives alongside whatever Phase 8 adds, so a fault in either is harder to attribute, which is why the migration test above is not optional. _Rejected: dropping 7a+7b early_ to expose the migration on its own — it would hand colleagues a build where a sampling study can be run in passes and still not be reported on, which is the dead end that exists today.
+
+### 11.12 Target number of passes
+
+_Added 2026-12-25, from Matheus's request (issue #11)._
+
+A Sampling Study can carry a **target number of passes** the analyst sets: how many they mean to take. It is optional (`Studies.targetPasses`, null for none), edited beside the confidence and precision, and a study without one reports and exports exactly as before.
+
+**The target is a plan, not a verdict.** §11.5's verdict is still computed and shown beside it, so a study can reach its target and still be told it is not adequate. _Rejected: letting the target replace the confidence criteria_ as the definition of done. Five passes are not made enough by having planned five; a study that called itself complete on the count alone would hand a mean that is not trustworthy to ±5 % to someone with no way to tell.
+
+- **Progress counts included passes**, the same count as "passes taken" in the verdict (§11.3), so the pass list's "3 of 5" and the report's "3 passes taken" can never disagree. Excluded passes do not count toward the target, as they do not count toward the statistics.
+- **When the target is reached and the study is not adequate, both are stated**, and when the target is also below what the governing operation calls for, the report says so and names it: "The target of 5 is below the 9 passes Inspect calls for". That sentence appears only when it is true. A study can also be short through a hole or an excluded reading (§11.5) with a target that would have been enough had every pass timed that operation; there the shortfall and the governing operation already say what to re-time, and blaming the target would send the analyst the wrong way.
+- **It stops nothing.** More passes than the target can still be taken; the count simply reads "6 of 5".
+- **Where it shows:** the pass list's footer, the report's headline, the PDF summary block, and a `Target number of passes` row in the XLSX `Summary`, written as a number. The below-the-need sentence travels into the PDF and the `Summary` in the same words as on screen, as §11.5's verdict does.
+
+**Schema v8** adds the one nullable column; existing studies arrive with no target. It is on `studies`, which no migration step creates, so it needs no `from >=` guard (§11.10). The `.chronus` bundle copies columns by name from the live schema (§2), so the target travels in a backup without being listed anywhere; a test pins that it does.

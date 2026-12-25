@@ -180,6 +180,24 @@ class SamplingAdequacy {
   bool get isAdequate => state == AdequacyState.adequate;
 }
 
+/// The analyst's target number of passes, beside the passes taken
+/// (DESIGN.md §11.12).
+///
+/// A plan, never a verdict: reaching it says nothing about whether the study
+/// is adequate. That stays [SamplingAdequacy]'s answer, shown beside it.
+class PassTarget {
+  const PassTarget({required this.passes, required this.taken});
+
+  /// How many passes the analyst set out to take.
+  final int passes;
+
+  /// Included passes — the same count as [SamplingAdequacy.passesTaken], so
+  /// "3 of 5" and "3 passes taken" can never disagree.
+  final int taken;
+
+  bool get isReached => taken >= passes;
+}
+
 /// The assembled Sampling Study report.
 class SamplingReport {
   SamplingReport({
@@ -188,6 +206,7 @@ class SamplingReport {
     required this.adequacy,
     required this.confidenceLevel,
     required this.relativePrecision,
+    required this.target,
     required this.meanWorkContentMs,
     required this.workContentByCategory,
     required this.wastePareto,
@@ -204,6 +223,23 @@ class SamplingReport {
   final SamplingAdequacy adequacy;
   final double confidenceLevel;
   final double relativePrecision;
+
+  /// Null when the study has no target, and then nothing else here changes.
+  final PassTarget? target;
+
+  /// The target has been reached, the study is still not adequate, and the
+  /// target itself is below what the governing operation calls for (§11.12).
+  ///
+  /// Only then: a study can also be short through a hole or an excluded
+  /// reading (§11.5) with a target that would have been enough, and saying the
+  /// target is too low there would send the analyst the wrong way.
+  bool get targetIsBelowNeed {
+    final t = target;
+    return t != null &&
+        t.isReached &&
+        adequacy.state == AdequacyState.notAdequate &&
+        adequacy.passesRequired! > t.passes;
+  }
 
   /// Σ of the per-operation means — the work content of a representative pass.
   /// Not an elapsed time, and deliberately not called one.
@@ -240,6 +276,7 @@ SamplingReport buildSamplingReport({
   required Map<String, OperationSubtype> subtypeById,
   required double confidenceLevel,
   required double relativePrecision,
+  int? targetPasses,
   int? nowMs,
 }) {
   final ordered = [...operations]
@@ -330,12 +367,16 @@ SamplingReport buildSamplingReport({
       .toList()
     ..sort((a, b) => b.ms.compareTo(a.ms));
 
+  final adequacy = _adequacy(rows, orderedPasses);
   return SamplingReport(
     rows: rows,
     passes: orderedPasses,
-    adequacy: _adequacy(rows, orderedPasses),
+    adequacy: adequacy,
     confidenceLevel: confidenceLevel,
     relativePrecision: relativePrecision,
+    target: targetPasses == null
+        ? null
+        : PassTarget(passes: targetPasses, taken: adequacy.passesTaken),
     meanWorkContentMs: meanWorkContent,
     workContentByCategory: workByCategory,
     wastePareto: pareto,

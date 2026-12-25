@@ -413,6 +413,25 @@
       "operations": { "type": "String" }
     }
   },
+  "samplingTarget": "Target: {taken} of {target} passes",
+  "@samplingTarget": {
+    "placeholders": {
+      "taken": { "type": "int" },
+      "target": { "type": "int" }
+    }
+  },
+  "samplingTargetReached": "Target reached",
+  "samplingTargetBelowNeed": "The target of {target} is below the {required} passes {operation} calls for",
+  "@samplingTargetBelowNeed": {
+    "placeholders": {
+      "target": { "type": "int" },
+      "required": { "type": "int" },
+      "operation": { "type": "String" }
+    }
+  },
+  "studyTargetPasses": "Target number of passes",
+  "studyTargetPassesHelper": "Optional; leave empty for no target. The verdict still says whether that many is enough.",
+  "studyTargetPassesInvalid": "Enter a whole number of 1 or more",
   "samplingStatisticsTitle": "Per-operation statistics",
   "samplingReadingsTitle": "Readings",
   "samplingMean": "Mean",
