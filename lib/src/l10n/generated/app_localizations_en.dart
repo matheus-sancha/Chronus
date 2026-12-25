@@ -358,7 +358,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAlertSoundsSubtitle =>
-      'Sound when an operation nears or exceeds its expected time';
+      'Sound when an operation nears or passes its expected time';
 
   @override
   String get settingsManual => 'Manual';

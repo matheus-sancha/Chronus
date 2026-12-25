@@ -769,7 +769,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAlertSoundsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Sound when an operation nears or exceeds its expected time'**
+  /// **'Sound when an operation nears or passes its expected time'**
   String get settingsAlertSoundsSubtitle;
 
   /// No description provided for @settingsManual.

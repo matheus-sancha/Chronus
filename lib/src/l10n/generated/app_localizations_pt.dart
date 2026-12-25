@@ -359,7 +359,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsAlertSoundsSubtitle =>
-      'Tocar um som quando uma operação se aproxima ou excede o tempo previsto';
+      'Tocar um som quando uma operação se aproxima ou ultrapassa o tempo previsto';
 
   @override
   String get settingsManual => 'Manual';
