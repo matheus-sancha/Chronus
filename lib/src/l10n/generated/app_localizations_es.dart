@@ -536,6 +536,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get wasteUnlabeled => 'Sin subtipo';
 
   @override
+  String get reportHeadlineCaption => 'del ciclo agrega valor';
+
+  @override
+  String reportTopWaste(String subtype, String time) {
+    return 'Mayor desperdicio: $subtype · $time';
+  }
+
+  @override
+  String reportCategoryLegend(String category, String time, String percent) {
+    return '$category $time · $percent';
+  }
+
+  @override
   String get settingsDataSection => 'Datos';
 
   @override

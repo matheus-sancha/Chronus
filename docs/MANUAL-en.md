@@ -261,23 +261,24 @@ Every screenshot in this manual comes from the same study, so you can follow it 
 
 ## 8. The report
 
-Read-only. Timing happens in the workspace; this screen only presents it.
+Read-only. Timing happens in the workspace; this screen only presents it. It leads with the finding: how much of the work adds value, and where the largest waste is. The figures it rests on follow, then the evidence.
 
 ![Report screen](manual/images/report-en.png)
 
 | | |
 |---|---|
 | **1** | **Export** — PDF or XLSX (see §15) |
-| **2** | **Total elapsed** — wall-clock span, first start to last stop. Here **6:30.0** |
-| **3** | **Work content** — the sum of every operation's time. Here **8:31.0** |
-| **4** | **Simultaneous** — time with two or more operations running at once. Here **30.0 s** |
-| **5** | **Unattributed** — time inside the span that no operation covers. Here **36.0 s** |
-| **6** | **Value-added ratio** — productive share of work content. Here **82.0 %** |
-| **7** | **Efficiency** — Σ reference ÷ Σ observed, over operations that have both. Here **153 %** |
-| **8** | **Category breakdown** — setup / productive / unproductive, by work content |
-| **9** | **Timeline** — the wall-clock Gantt (see §9) |
-| **10** | **Waste Pareto** — waste time by subtype, ranked worst first |
-| **11** | **Operations** — observed, reference, efficiency, notes and photo count per row |
+| **2** | **Value-added ratio** — the productive share of work content, as the page's headline. Here **82.0 %** of the cycle adds value |
+| **3** | **Largest waste** — the waste subtype with the most time, the top of the Waste Pareto (**11**). Here **Waiting, 50.0 s**. A study with no waste has no such line |
+| **4** | **Category breakdown** — setup / productive / unproductive, by work content, each with its time and share |
+| **5** | **Total elapsed** — wall-clock span, first start to last stop. Here **6:30.0** |
+| **6** | **Work content** — the sum of every operation's time. Here **8:31.0** |
+| **7** | **Simultaneous** — time with two or more operations running at once. Here **30.0 s** |
+| **8** | **Unattributed** — time inside the span that no operation covers. Here **36.0 s** |
+| **9** | **Efficiency** — Σ reference ÷ Σ observed, over operations that have both. Here **153 %** |
+| **10** | **Timeline** — the wall-clock Gantt (see §9) |
+| **11** | **Waste Pareto** — waste time by subtype, ranked worst first |
+| **12** | **Operations** — observed, reference, efficiency, notes and photo count per row |
 
 In the operations table, efficiency is coloured: green at or above 100 %, red below. *Load billet* shows **95 %** in red — 42.0 s observed against a 40.0 s standard.
 
@@ -369,7 +370,7 @@ The report always states how many readings were excluded, so a mean can never qu
 
 **Deleting a test** is refused while it holds measurements — the app tells you to exclude it instead, which keeps the evidence. An empty test deletes without argument, and a study always keeps at least one.
 
-**Report for this test**, from the row menu, opens the full §8 report for that test alone: summary tiles, timeline, the lot. A single test *is* a time study. This is how you explain an outlier — what ran alongside it, where it paused — **before** deciding to exclude it, rather than after.
+**Report for this test**, from the row menu, opens the full §8 report for that test alone: headline, figures, timeline, the lot. A single test *is* a time study. This is how you explain an outlier — what ran alongside it, where it paused — **before** deciding to exclude it, rather than after.
 
 ---
 
