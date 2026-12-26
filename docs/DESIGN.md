@@ -128,7 +128,11 @@ _Alternative rejected:_ three study modes (direct / standard-vs-actual / samplin
 **In-app first** (interactive views); export is a separate artifact (§5).
 
 **Time Study**
-- Summary tiles: **elapsed** (wall-clock span), **work content** (Σ operation times — counts overlap twice), **simultaneous** (time with ≥2 operations running), **unattributed** (span covered by no operation), value-added ratio, **efficiency %**. They reconcile: `elapsed = covered + unattributed`.
+- **The screen leads with the finding** _(2026-12-26, issue #33)_: the value-added ratio as the page's largest figure, "of the cycle adds value" under it, and under that, in danger, **the largest waste**: the Waste Pareto's top entry, its subtype and its time. Beside it, the category roll-up bar with its legend inline (category, time, share). Then one row of figures (elapsed, work content, simultaneous, unattributed, efficiency) divided by hairlines (§7.1), then the timeline, the Pareto and the operations table.
+  - _Why:_ the old screen opened on six equal tiles, so the one number a colleague takes to a meeting sat fifth in a row of figures that explain it. The figures are all still there, with the same numbers; only their order and weight changed.
+  - **A study with no waste shows no waste line**, rather than one saying there is none: the headline then says all there is to say. The Pareto is left out the same way.
+  - The largest waste is named by **subtype** (Waiting, Motion…), not by operation, because that is what the Pareto ranks; the operation is one row down in the table.
+- Summary figures: **elapsed** (wall-clock span), **work content** (Σ operation times — counts overlap twice), **simultaneous** (time with ≥2 operations running), **unattributed** (span covered by no operation), value-added ratio, **efficiency %**. They reconcile: `elapsed = covered + unattributed`.
   - _Simultaneous is swept from the segment intervals, **not** `work − elapsed`_ — that identity holds only when the run has no gaps, and goes negative once gaps exceed overlap.
 - Operation breakdown table: observed / reference standard / **efficiency %** (+ note & photo indicators).
 - Category roll-up: % Setup vs. Value-Added vs. Waste (by work content).

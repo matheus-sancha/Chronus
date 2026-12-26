@@ -21,8 +21,9 @@ class TimelineGantt extends StatelessWidget {
 
   final TimeStudyReport report;
 
-  /// Row labels need a fixed gutter so every bar shares one origin.
-  static const _labelWidth = 132.0;
+  /// Row labels need a fixed gutter so every bar shares one origin. The
+  /// report's waste Pareto uses it too, so the two charts share an edge.
+  static const labelWidth = 132.0;
 
   /// Below this the chart scrolls horizontally rather than compressing into
   /// slivers. A real narrow layout lands with the rest of Phase 9.
@@ -41,7 +42,7 @@ class TimelineGantt extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final chartWidth = math.max(constraints.maxWidth, _minChartWidth);
-        final barsWidth = chartWidth - _labelWidth;
+        final barsWidth = chartWidth - labelWidth;
 
         double x(int ms) =>
             (ms - report.timelineStartMs) / span * barsWidth;
@@ -53,7 +54,7 @@ class TimelineGantt extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _Axis(report: report, labelWidth: _labelWidth),
+                _Axis(report: report, labelWidth: labelWidth),
                 const SizedBox(height: 4),
                 for (final row in report.timeline)
                   SizedBox(
@@ -61,7 +62,7 @@ class TimelineGantt extends StatelessWidget {
                     child: Row(
                       children: [
                         SizedBox(
-                          width: _labelWidth,
+                          width: labelWidth,
                           child: Padding(
                             padding: const EdgeInsets.only(right: 8),
                             child: Text(
