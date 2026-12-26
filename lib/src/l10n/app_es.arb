@@ -441,5 +441,19 @@
   "compareRowSingleStudy": "Solo un estudio cronometró esta operación",
   "compareOccurrences": "x{count} en la secuencia",
   "@compareOccurrences": {"placeholders": {"count": {"type": "int"}}},
-  "compareOccurrencesHeader": "Ocurrencias"
+  "compareOccurrencesHeader": "Ocurrencias",
+  "navAllProjects": "Todos los proyectos",
+  "navOperationCatalog": "Catálogo de operaciones",
+  "navStudyTemplates": "Plantillas de estudio",
+  "sidebarStudies": "Estudios",
+  "sidebarChooseProject": "Elige un proyecto",
+  "sidebarStudyTypeTime": "Tiempo",
+  "sidebarStudyTypeSampling": "Muestreo",
+  "sidebarResize": "Arrastra para cambiar el ancho de la barra lateral. Haz doble clic para restablecerlo.",
+  "sidebarBackedUp": "Copia de seguridad {when}",
+  "sidebarBackedUpTooltip": "La copia automática más reciente de la base de datos. Restáurala en Ajustes → Datos.",
+  "studyTabTiming": "Cronometraje",
+  "studyTabReport": "Informe",
+  "studyTabSampling": "Muestreo",
+  "studyTabReportNeedsTest": "Cada prueba tiene su propio informe: abre una prueba primero."
 }

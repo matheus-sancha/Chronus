@@ -1,13 +1,10 @@
-import 'dart:convert';
-import 'dart:io';
 import 'dart:ui';
 
-import 'package:path/path.dart' as p;
 import 'package:screen_retriever/screen_retriever.dart';
 import 'package:window_manager/window_manager.dart';
 
-import '../data/app_directory.dart';
 import '../features/diagnostics/application/diagnostics.dart';
+import 'window_file.dart';
 
 /// Remembers where the window was, and puts it back (DESIGN.md §10).
 ///
@@ -28,7 +25,7 @@ class WindowGeometry {
   final Rect bounds;
   final bool maximized;
 
-  static const fileName = 'window.json';
+  static const fileName = WindowFile.fileName;
 
   /// Below this the timing table cannot lay out its columns, so the window
   /// refuses to go smaller rather than presenting an unusable workspace.
@@ -72,31 +69,17 @@ class WindowGeometry {
     );
   }
 
-  static Future<File> _file() async =>
-      File(p.join((await appDataDirectory()).path, fileName));
-
-  static Future<WindowGeometry?> load() async {
-    try {
-      final file = await _file();
-      if (!file.existsSync()) return null;
-      final decoded = jsonDecode(await file.readAsString());
-      if (decoded is! Map) return null;
-      return fromJson(decoded.cast<String, Object?>());
-    } catch (error, stack) {
-      // A corrupt or unreadable geometry file must never stop the app from
-      // opening — it just opens where it would have before.
-      Diag.error('window.load', error, stack);
-      return null;
-    }
+  /// Null on a first run, and for a file whose frame is missing or hand-edited
+  /// into something unusable; [WindowFile] has already logged why.
+  static Future<WindowGeometry?> load([WindowFile? file]) async {
+    final json = await (file ?? WindowFile()).read();
+    return json.isEmpty ? null : fromJson(json);
   }
 
-  Future<void> save() async {
-    try {
-      await (await _file()).writeAsString(jsonEncode(toJson()), flush: true);
-    } catch (error, stack) {
-      Diag.error('window.save', error, stack);
-    }
-  }
+  /// Merged rather than written whole, so the sidebar's width in the same file
+  /// survives every move of the window (DESIGN.md §12.2).
+  Future<void> save([WindowFile? file]) =>
+      (file ?? WindowFile()).merge(toJson());
 
   /// Whether [bounds] still lands on a display that exists.
   ///

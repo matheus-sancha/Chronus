@@ -15,6 +15,7 @@ import '../../media/presentation/media_gallery.dart';
 import '../../studies/application/studies_providers.dart';
 import '../../studies/application/timing_model.dart';
 import '../../studies/application/timing_providers.dart';
+import '../../studies/presentation/study_header.dart';
 import '../application/time_study_report.dart';
 import 'timeline_gantt.dart';
 
@@ -69,16 +70,12 @@ class TimeStudyReportScreen extends ConsumerWidget {
       segments: segments,
     );
 
-    final test = observationId == null
-        ? null
-        : ref.watch(testProvider(observationId!)).value;
-
     return Scaffold(
-      appBar: AppBar(
-        title: Text(test == null
-            ? l10n.reportTitle
-            : '${l10n.reportTitle} · '
-                '${l10n.testLabel(test.sequenceIndex + 1)}'),
+      appBar: StudyHeader(
+        projectId: projectId,
+        studyId: studyId,
+        observationId: observationId,
+        tab: StudyTab.report,
         actions: [
           // Same gate as the body: nothing timed, nothing worth exporting.
           if (study != null && report.totalWorkContentMs > 0)

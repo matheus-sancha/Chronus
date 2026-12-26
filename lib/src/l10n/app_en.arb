@@ -489,5 +489,20 @@
   "compareRowSingleStudy": "Only one study timed this",
   "compareOccurrences": "x{count} in the sequence",
   "@compareOccurrences": {"placeholders": {"count": {"type": "int"}}},
-  "compareOccurrencesHeader": "Occurrences"
+  "compareOccurrencesHeader": "Occurrences",
+  "navAllProjects": "All projects",
+  "navOperationCatalog": "Operation catalog",
+  "navStudyTemplates": "Study templates",
+  "sidebarStudies": "Studies",
+  "sidebarChooseProject": "Choose a project",
+  "sidebarStudyTypeTime": "Time",
+  "sidebarStudyTypeSampling": "Sampling",
+  "sidebarResize": "Drag to resize the sidebar. Double-click to reset it.",
+  "sidebarBackedUp": "Backed up {when}",
+  "@sidebarBackedUp": {"placeholders": {"when": {"type": "String"}}},
+  "sidebarBackedUpTooltip": "The newest automatic copy of the database. Restore it from Settings → Data.",
+  "studyTabTiming": "Timing",
+  "studyTabReport": "Report",
+  "studyTabSampling": "Sampling",
+  "studyTabReportNeedsTest": "Each test has its own report: open a test first."
 }

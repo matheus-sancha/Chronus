@@ -85,10 +85,28 @@ class _ExportButtonState extends ConsumerState<ExportButton> {
         ),
       );
     }
+    final scheme = Theme.of(context).colorScheme;
     return PopupMenuButton<ReportFormat>(
-      icon: const Icon(Icons.ios_share),
       tooltip: l10n.exportAction,
       onSelected: _export,
+      // A labelled button, the last one in the study header (DESIGN.md §12.3).
+      child: Container(
+        height: 36,
+        margin: const EdgeInsets.symmetric(horizontal: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          border: Border.all(color: scheme.outline),
+          borderRadius: const BorderRadius.all(Radius.circular(2)),
+        ),
+        child: Text(
+          l10n.exportAction,
+          style: Theme.of(context)
+              .textTheme
+              .labelLarge
+              ?.copyWith(color: scheme.onSurface),
+        ),
+      ),
       itemBuilder: (context) => [
         PopupMenuItem(
           value: ReportFormat.pdf,

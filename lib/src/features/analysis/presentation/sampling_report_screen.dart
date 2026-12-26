@@ -15,6 +15,7 @@ import '../../studies/application/studies_providers.dart';
 import '../../studies/application/timing_model.dart';
 import '../../studies/application/timing_providers.dart';
 import '../../studies/presentation/study_formatting.dart';
+import '../../studies/presentation/study_header.dart';
 import '../application/sampling_report.dart';
 import '../application/time_study_report.dart';
 
@@ -48,7 +49,11 @@ class SamplingReportScreen extends ConsumerWidget {
 
     if (study == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.samplingReportTitle)),
+        appBar: StudyHeader(
+          projectId: projectId,
+          studyId: studyId,
+          tab: StudyTab.sampling,
+        ),
         body: const Center(child: CircularProgressIndicator()),
       );
     }
@@ -106,8 +111,10 @@ class SamplingReportScreen extends ConsumerWidget {
     final hasAnything = report.rows.any((r) => r.statistics != null);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.samplingReportTitle),
+      appBar: StudyHeader(
+        projectId: projectId,
+        studyId: studyId,
+        tab: StudyTab.sampling,
         actions: [
           // Same gate as the body: nothing timed, nothing worth exporting.
           if (hasAnything)
