@@ -342,7 +342,7 @@ A text field in **Settings** and in the **study workspace's overflow menu**, app
 
 Windows does not remember a window's size, position or maximised state for an application — the app must. Without this, every launch opened at the hardcoded 1280×720 at (10, 10) from `windows/runner/main.cpp` and began with a manual maximise, several times a day.
 
-- Stored as a small **json file beside the database**, not in `AppSettings`: window chrome is not domain state, and it would otherwise mean a schema migration whenever a field is added. Values are **type-tested, not cast** — the file is plain text in a folder the readme tells users to open, so a hand-edited value has to be rejected rather than thrown on.
+- Stored as a small **json file beside the database**, not in `AppSettings`: window chrome is not domain state, and it would otherwise mean a schema migration whenever a field is added. The sidebar's width lives in the same file (§12.2), so every write merges its keys rather than replacing the file. Values are **type-tested, not cast** — the file is plain text in a folder the readme tells users to open, so a hand-edited value has to be rejected rather than thrown on.
 - **The maximised flag and the frame are independent.** A maximised window's bounds *are* the screen, so storing those would mean unmaximising later restores to the whole screen and the layout is quietly lost. The last unmaximised frame is kept in memory and **seeded at startup**, because a user whose very first action is to maximise has no stored frame yet — and an earlier version, lacking that seed, saved nothing at all in exactly that case.
 - **Restored bounds are checked against the current displays.** A laptop undocked from a second monitor would otherwise open a window nobody can reach, which is indistinguishable from the app failing to launch. Only a title bar's worth of overlap is required, so a window straddling two screens or hanging off an edge is still honoured — users park windows like that deliberately.
 - **Minimum size 900×600**, below which the timing table cannot lay out its columns.
@@ -585,3 +585,51 @@ A Sampling Study can carry a **target number of tests** the analyst sets: how ma
 - **Where it shows:** the test list's footer, the report's headline, the PDF summary block, and a `Target number of tests` row in the XLSX `Summary`, written as a number. The below-the-need sentence travels into the PDF and the `Summary` in the same words as on screen, as §11.5's verdict does.
 
 **Schema v8** adds the one nullable column; existing studies arrive with no target. It is on `studies`, which no migration step creates, so it needs no `from >=` guard (§11.10). The `.chronus` bundle copies columns by name from the live schema (§2), so the target travels in a backup without being listed anywhere; a test pins that it does.
+
+---
+
+## 12. The shell
+
+_Added 2026-12-26, from Matheus's request (issue #31): the redesign "like FlowMap", whose shipped shell is the reference for the same look in Flutter. The look itself (colours, Inter, the mark) is #30's._
+
+### 12.1 The sidebar
+
+The navigation rail and the bottom bar are replaced by **one sidebar beside every screen**. Top to bottom:
+
+- **The mark and "Chronus".**
+- **A project switcher**, listing every project. The sidebar is about the project the location is in, or, while the user is in the catalog, the templates or Settings, the one they were last in: a glance at the catalog mid-study must not lose the study list. On a first launch nothing is chosen and the switcher says so.
+- **That project's studies**, each with its type (Time or Sampling) at the right, and a **+** that starts a new study through the same dialog as the project's page. The open study is highlighted. The studies scroll; what is below them does not.
+- **Compare studies**, off until the project has two studies (§4).
+- **At the foot, what belongs to no project:** All projects, Operation catalog, Study templates, Settings, and **the last backup time**.
+
+The catalog, templates and Settings **keep their own place**, as the rail's destinations did (go_router's `StatefulNavigationShell`): going back to the catalog returns to the operation being edited, and choosing it again from there goes to its top.
+
+**The last backup time is the newest automatic snapshot (§10.5)**, its time if it was taken today and its date otherwise; nothing shows on a fresh install, which has none yet. The snapshot is the one copy the app keeps a record of. A `.chronus` bundle goes wherever the user saves it, and nothing here can know whether it is still there, so it is not counted. The tooltip says it is the automatic copy and where to restore it from.
+
+### 12.2 The sidebar's width
+
+**Dragging the sidebar's right edge resizes it**, within **200 to 400 px**: 200 keeps "Operation catalog" and a study's type beside its name, and past 400 the sidebar takes room the timing table needs at the 900 px minimum window (§10.6). The edge takes a grab 8 px wide centred on the hairline, shows the column-resize cursor, and a **double-click resets** it to 240.
+
+- **Remembered across restarts in `window.json`, beside the window's frame (§10.6), not in `AppSettings`**: it is window chrome, not domain state, and a column for it would be a schema migration for a drag handle. Like the frame it is type-tested, not cast, and a hand-edited value outside the clamp opens clamped.
+- **Every write to `window.json` merges its keys** into the file and goes through one queue. The frame and the width are written by different callers at different moments, and a whole-file write from one would quietly drop the other's.
+- **Written when the drag ends**, not on every pointer move. **Optimistic:** the edge moves at once; a write that fails leaves the width where the user put it for this session, with the error in the diagnostics log.
+- The first frame opens at 240 and the stored width follows when the file has been read. _Rejected: waiting for the file before laying out the shell_, a window with no sidebar on every launch to avoid a sidebar that settles once.
+
+### 12.3 A study's header
+
+A study gets **one header row**: the path (project / study, and the test when one of a Sampling Study's is open, each step a link back), the **tabs**, then **Edit study** and the page's own actions on the right. The tabs replace the report icon in the old study app bar; the sampling report is a tab too.
+
+| study | Timing | Report | Sampling |
+|---|---|---|---|
+| Time Study | the workspace | its report | — |
+| Sampling Study, at study level | the test list | off: each test has its own | the aggregate report |
+| Sampling Study, in a test | that test | that test's report (§11.6) | the aggregate report |
+
+- **The tabs are routes, not screen state.** Each goes to the location its page already had, so every page still deep-links and the diagnostics log still records which one was open (§10.2).
+- **A Sampling Study's Report tab stays in place, switched off, at study level**, with a tooltip saying each test has its own. §11.6 gives the study no single-run report, and a tab row that changes length as you move through it reads as the page losing something.
+- **Export is on the report tabs, not on Timing.** It builds the artifact from the report data the page already holds, so the export always matches what the user is looking at (§5). Save as template and Delete study move to the workspace's ⋯ menu, beside Feedback (§10.3); the shortcuts icon stays, because it is what makes F1 discoverable (§10.7).
+- Below 640 px of header the path is left out, since the sidebar already highlights where this is, and the rest scrolls rather than overflowing.
+
+### 12.4 Narrow windows
+
+Below **720 px** the sidebar folds into a **drawer** behind a menu button, in a slim bar with the mark above the screen; choosing a place closes it. Windows never gets there, since its window refuses to go under 900 px (§10.6); it is for iOS (§2) and a narrow iPad window. _Rejected: keeping the bottom bar on phones._ With projects, studies and four other places, the sidebar holds more than a bottom bar's five slots, and two navigations to keep in step is how one of them falls behind.

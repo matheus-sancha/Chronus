@@ -2,6 +2,7 @@ import 'package:chronus/src/data/database/database.dart';
 import 'package:chronus/src/data/database/enums.dart';
 import 'package:chronus/src/features/catalog/application/catalog_providers.dart';
 import 'package:chronus/src/features/media/application/media_providers.dart';
+import 'package:chronus/src/features/projects/application/projects_providers.dart';
 import 'package:chronus/src/features/settings/application/settings_providers.dart';
 import 'package:chronus/src/features/studies/application/studies_providers.dart';
 import 'package:chronus/src/features/studies/application/timing_providers.dart';
@@ -93,6 +94,13 @@ void main() {
         overrides: [
           timingRepositoryProvider.overrideWithValue(timing),
           studyByIdProvider('study-1').overrideWith((ref) => Stream.value(study())),
+          // The study header names the project (DESIGN.md §12.3).
+          projectByIdProvider('p1').overrideWith((ref) => Stream.value(Project(
+                id: 'p1',
+                name: 'Line 2',
+                createdAt: DateTime(2026, 7, 27),
+                updatedAt: DateTime(2026, 7, 27),
+              ))),
           studyOperationsProvider('study-1').overrideWith((ref) => Stream.value(ops)),
           subtypesProvider.overrideWith((ref) => Stream.value(const [])),
           operationMediaCountsProvider

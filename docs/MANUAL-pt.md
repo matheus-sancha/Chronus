@@ -111,6 +111,8 @@ A tela inicial. Crie um projeto com o botão **+** e abra-o para adicionar estud
 
 Use o menu da linha para renomear ou excluir. Excluir um projeto exclui junto os estudos dele.
 
+**A barra lateral**, à esquerda, é por onde você navega. No alto, escolha o projeto; abaixo ficam os estudos dele, com **+** para começar um novo, e **Comparar estudos**. Embaixo ficam Todos os projetos, o catálogo de operações, os modelos de estudo, as Configurações e quando o banco de dados foi copiado automaticamente pela última vez. Arraste a borda direita da barra para deixá-la mais larga ou mais estreita; clique duas vezes na borda para voltar ao tamanho original. Numa tela estreita ela se recolhe atrás do botão de menu, no alto à esquerda.
+
 ---
 
 ## 5. O catálogo de operações
@@ -139,7 +141,7 @@ Esta é a tela que você opera durante o estudo. É uma lista única — você m
 
 | | |
 |---|---|
-| **1** | **Relatório** — abre a análise deste estudo |
+| **1** | **Relatório** — abre a análise deste estudo. Agora é uma aba no cabeçalho do estudo, ao lado de **Cronometragem**; **Editar estudo** fica à direita, e Salvar como modelo e Excluir ficam no menu **⋯** |
 | **2** | **Total** — tempo de relógio, do primeiro start ao último stop |
 | **3** | **Conteúdo de trabalho** — a soma das operações; fica maior que o Total sempre que houve sobreposição |
 | **4** | **Previsto** — o tempo planejado, somando os tempos de referência. A legenda aparece quando alguma operação não tem referência, porque aí o previsto está subestimado |
@@ -242,7 +244,7 @@ Todas as imagens deste manual vêm do mesmo estudo, para você poder acompanhar 
 
 **Lendo o resultado**
 
-13. Aperte o botão **Relatório** (**1**). Tudo o que está na seção 8 vem desses doze passos.
+13. Abra a aba **Relatório** (**1**). Tudo o que está na seção 8 vem desses doze passos.
 
 ---
 
@@ -362,7 +364,7 @@ O relatório sempre informa quantas leituras foram excluídas, para que uma méd
 
 ## 12. O relatório de amostragem
 
-O botão de relatório na barra superior de um Estudo por Amostragem abre este, em vez do da seção 8. Ele responde a duas perguntas: *qual é o tempo* e *já medi o suficiente*.
+A aba **Amostragem** de um Estudo por Amostragem abre este, em vez do da seção 8. Ele responde a duas perguntas: *qual é o tempo* e *já medi o suficiente*.
 
 Ele é só agregado. Aqui **não há linha do tempo, nem tempo total, nem simultâneo, nem não atribuído** — de propósito. Essas grandezas descrevem uma passagem do cronômetro, e somá-las ou tirar média entre testes produz números que não descrevem nada. Elas ficam no relatório de cada teste (seção 11).
 

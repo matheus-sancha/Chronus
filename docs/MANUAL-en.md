@@ -111,6 +111,8 @@ The opening screen. Create a project with the **+** button, then open it to add 
 
 Use the row menu to rename or delete. Deleting a project deletes its studies with it.
 
+**The sidebar** on the left is how you get around. At the top, pick the project; below it are that project's studies, with **+** to start a new one, and **Compare studies**. At the bottom are All projects, the operation catalog, the study templates, Settings, and when the database was last copied automatically. Drag the sidebar's right edge to make it wider or narrower; double-click the edge to put it back. On a narrow screen it folds away behind the menu button at the top left.
+
 ---
 
 ## 5. The operation catalog
@@ -139,7 +141,7 @@ This is the screen you drive during a study. It is a single list — you build t
 
 | | |
 |---|---|
-| **1** | **Report** — opens the analysis for this study |
+| **1** | **Report** — opens the analysis for this study. It is now a tab in the study's header, beside **Timing**; **Edit study** is on the right, and Save as template and Delete are in the **⋯** menu |
 | **2** | **Total** — wall-clock span, from the first start to the last stop |
 | **3** | **Work content** — the operations added up; larger than Total whenever work overlapped |
 | **4** | **Expected** — the planned time, adding up the reference times. The caption appears when some operations have no reference, because the plan is then understated |
@@ -242,7 +244,7 @@ Every screenshot in this manual comes from the same study, so you can follow it 
 
 **Reading it**
 
-13. Press the **Report** button (**1**). Everything in §8 follows from these twelve steps.
+13. Open the **Report** tab (**1**). Everything in §8 follows from these twelve steps.
 
 ---
 
@@ -362,7 +364,7 @@ The report always states how many readings were excluded, so a mean can never qu
 
 ## 12. The sampling report
 
-The toolbar report button on a Sampling Study opens this instead of §8. It answers two questions: *what is the time*, and *have I measured enough*.
+The **Sampling** tab of a Sampling Study opens this instead of §8. It answers two questions: *what is the time*, and *have I measured enough*.
 
 It is aggregate only. There is deliberately **no timeline, no total elapsed, no simultaneous and no unattributed** here — those describe one run of the clock, and averaging them across tests produces figures that do not describe anything. They live in each test's own report (§11).
 

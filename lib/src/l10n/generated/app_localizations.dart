@@ -1857,6 +1857,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Occurrences'**
   String get compareOccurrencesHeader;
+
+  /// No description provided for @navAllProjects.
+  ///
+  /// In en, this message translates to:
+  /// **'All projects'**
+  String get navAllProjects;
+
+  /// No description provided for @navOperationCatalog.
+  ///
+  /// In en, this message translates to:
+  /// **'Operation catalog'**
+  String get navOperationCatalog;
+
+  /// No description provided for @navStudyTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'Study templates'**
+  String get navStudyTemplates;
+
+  /// No description provided for @sidebarStudies.
+  ///
+  /// In en, this message translates to:
+  /// **'Studies'**
+  String get sidebarStudies;
+
+  /// No description provided for @sidebarChooseProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a project'**
+  String get sidebarChooseProject;
+
+  /// No description provided for @sidebarStudyTypeTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get sidebarStudyTypeTime;
+
+  /// No description provided for @sidebarStudyTypeSampling.
+  ///
+  /// In en, this message translates to:
+  /// **'Sampling'**
+  String get sidebarStudyTypeSampling;
+
+  /// No description provided for @sidebarResize.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to resize the sidebar. Double-click to reset it.'**
+  String get sidebarResize;
+
+  /// No description provided for @sidebarBackedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Backed up {when}'**
+  String sidebarBackedUp(String when);
+
+  /// No description provided for @sidebarBackedUpTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'The newest automatic copy of the database. Restore it from Settings → Data.'**
+  String get sidebarBackedUpTooltip;
+
+  /// No description provided for @studyTabTiming.
+  ///
+  /// In en, this message translates to:
+  /// **'Timing'**
+  String get studyTabTiming;
+
+  /// No description provided for @studyTabReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get studyTabReport;
+
+  /// No description provided for @studyTabSampling.
+  ///
+  /// In en, this message translates to:
+  /// **'Sampling'**
+  String get studyTabSampling;
+
+  /// No description provided for @studyTabReportNeedsTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Each test has its own report: open a test first.'**
+  String get studyTabReportNeedsTest;
 }
 
 class _AppLocalizationsDelegate

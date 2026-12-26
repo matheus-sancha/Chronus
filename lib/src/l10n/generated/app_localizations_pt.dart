@@ -995,4 +995,51 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get compareOccurrencesHeader => 'Ocorrências';
+
+  @override
+  String get navAllProjects => 'Todos os projetos';
+
+  @override
+  String get navOperationCatalog => 'Catálogo de operações';
+
+  @override
+  String get navStudyTemplates => 'Modelos de estudo';
+
+  @override
+  String get sidebarStudies => 'Estudos';
+
+  @override
+  String get sidebarChooseProject => 'Escolha um projeto';
+
+  @override
+  String get sidebarStudyTypeTime => 'Tempo';
+
+  @override
+  String get sidebarStudyTypeSampling => 'Amostragem';
+
+  @override
+  String get sidebarResize =>
+      'Arraste para redimensionar a barra lateral. Clique duas vezes para restaurá-la.';
+
+  @override
+  String sidebarBackedUp(String when) {
+    return 'Cópia de segurança $when';
+  }
+
+  @override
+  String get sidebarBackedUpTooltip =>
+      'A cópia automática mais recente do banco de dados. Restaure-a em Configurações → Dados.';
+
+  @override
+  String get studyTabTiming => 'Cronometragem';
+
+  @override
+  String get studyTabReport => 'Relatório';
+
+  @override
+  String get studyTabSampling => 'Amostragem';
+
+  @override
+  String get studyTabReportNeedsTest =>
+      'Cada teste tem seu próprio relatório: abra um teste primeiro.';
 }
