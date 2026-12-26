@@ -187,6 +187,8 @@ Two formats, two jobs:
 
 **Windows licensing is dropped, not deferred (2026-07-26).** The Windows audience is internal — colleagues at one company, handed a zip — and is expected to stay that way. So there is no free/paid split on Windows, no gating code, no license key and no Microsoft Store IAP: everything in this section applies to iOS only. _This is a stronger statement than "deferred" on purpose_ — a deferred decision invites someone to pick it up, and building gating for an audience that will never be charged is pure cost. §9's open item stays open indefinitely rather than being resolved.
 
+**Still dropped, for a different reason (2026-12-26).** Windows v1.0.0 is a public download, so the audience is no longer internal. The decision stands because the Windows version is an open download with no accounts or activation: there is nothing to gate.
+
 The knock-on effect is that **Phase 6 of §8.2 largely evaporates on Windows**: its backup bundle was built early and its StoreKit half does not apply, so the phase is skipped rather than reordered.
 
 ---
@@ -262,12 +264,14 @@ Two milestones, decided 2026-12-26:
 
 ## 9. Open items (deferred, not blocking)
 
-- ~~Windows licensing mechanism~~ — **closed by dropping it** (§6). Windows is internal-only.
+- ~~Windows licensing mechanism~~ — **closed by dropping it** (§6). Windows was internal-only then; it is a public download since 2026-12-26, and stays unlicensed for the reason §6 gives.
 - ~~Whether to ship starter/built-in templates~~ — **closed 2026-07-28 by seeding the catalog instead.**
 
   The item blamed templates for a problem the **catalog** caused: you cannot time anything without operations, and templates are a convenience on top. Conflating the two is why it stayed open.
 
   §3.7's "ship nothing" was right for the App Store, where generic starter content is noise to an unknown audience. §6 made Windows internal-only — one known company — so the content can be *exactly* right rather than merely plausible, which is the same reasoning that already put _Cladding_ and _Bending_ in the Process Type picklist rather than a generic list of industries.
+
+  _2026-12-26:_ Windows v1.0.0 is a public download, so the catalog is no longer aimed at one known audience. It stays: it is short and deletable.
 
   - **The list lives in one file** (`starter_catalog.dart`) and is the only part of Chronus specific to the people using it. Kept short on purpose: the job is getting someone from a cold install to a running stopwatch, not modelling the whole shop.
   - **No reference standards are seeded.** A benchmark nobody measured would flow into efficiency figures and pace alerts (§3.6) as though it meant something, and a wrong standard is worse than none.

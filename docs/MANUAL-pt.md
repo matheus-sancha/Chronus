@@ -2,7 +2,7 @@
 
 **Aplicativo de cronoanálise para engenheiros e técnicos de manufatura.**
 
-Uso interno · Referente à versão Windows · [English version](MANUAL-en.md)
+Referente à versão Windows · [English version](MANUAL-en.md)
 
 ---
 

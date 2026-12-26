@@ -11,7 +11,7 @@
 // visible.
 //
 // Self-contained on purpose: every screenshot is inlined as a base64 data URI,
-// so a manual is one file an employee can copy or email with nothing to keep
+// so a manual is one file a user can copy or email with nothing to keep
 // alongside it. That is also why the zip no longer carries manual/images/.
 //
 // Verifies its own output before writing: every in-page anchor must resolve to

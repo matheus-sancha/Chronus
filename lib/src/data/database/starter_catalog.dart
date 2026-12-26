@@ -4,11 +4,12 @@ import 'enums.dart';
 ///
 /// **This is the one part of Chronus specific to the people using it.** §3.7
 /// originally shipped nothing, on the reasoning that generic starter content is
-/// noise — which was right when the audience was the App Store. §6 made Windows
-/// internal-only, and for one known company the content can be exactly right
+/// noise — which was right when the audience was the App Store. This was added
+/// while Windows had one known audience, so the content could be exactly right
 /// rather than merely plausible. The Process Type picklist in `database.dart`
 /// already works this way; this is the same decision applied to the thing that
-/// actually blocks a first study.
+/// actually blocks a first study. Windows is a public download since 2026-12-26;
+/// the list stays because it is short and deletable.
 ///
 /// The list came from a real boring cycle. It is deliberately **deduplicated**:
 /// a catalog holds one definition per operation, and a sequence that inspects
