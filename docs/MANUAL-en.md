@@ -577,7 +577,7 @@ Chronus copies its database **once a day, on its own**, and keeps the last three
 
 Also under **Settings → Data**:
 
-- **Version** — the build label, e.g. `2026-07-29`. Quote this when you report anything; it is what identifies your copy.
+- **Version** — the build label, e.g. `1.0.0`. Quote this when you report anything; it is what identifies your copy.
 - **Save diagnostics** — writes a text file with the app's recent history: launches, whether the database was upgraded, whether the daily copy was made, and any errors. Send it along with a problem report and most questions can be answered without a guessing game.
 - **Send feedback** — note what got in the way, in your own words. It is stored locally and travels with the diagnostics file; nothing is transmitted anywhere on its own.
 - **Open data folder** — opens `%APPDATA%\com.matheussancha\chronus`, where the database, the photos and the automatic copies live.

@@ -577,7 +577,7 @@ O Chronus copia o banco de dados **uma vez por dia, sozinho**, e guarda as três
 
 Também em **Configurações → Dados**:
 
-- **Versão** — o rótulo da compilação, por exemplo `2026-07-29`. Cite isso ao relatar qualquer coisa; é o que identifica a sua cópia.
+- **Versão** — o rótulo da compilação, por exemplo `1.0.0`. Cite isso ao relatar qualquer coisa; é o que identifica a sua cópia.
 - **Salvar diagnóstico** — grava um arquivo de texto com o histórico recente do aplicativo: aberturas, se o banco de dados foi atualizado, se a cópia diária foi feita e os erros que houve. Envie junto com o relato de um problema e a maioria das dúvidas se responde sem adivinhação.
 - **Enviar feedback** — anote com as suas palavras o que atrapalhou. Fica salvo localmente e vai junto com o arquivo de diagnóstico; nada é transmitido para lugar nenhum por conta própria.
 - **Abrir pasta de dados** — abre `%APPDATA%\com.matheussancha\chronus`, onde ficam o banco de dados, as fotos e as cópias automáticas.
