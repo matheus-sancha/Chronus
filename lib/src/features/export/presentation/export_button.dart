@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/tokens.dart';
 import '../../../data/database/database.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../analysis/application/sampling_report.dart';
@@ -71,64 +72,8 @@ class _ExportButtonState extends ConsumerState<ExportButton> {
   bool _busy = false;
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    if (_busy) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16),
-        child: Center(
-          child: SizedBox(
-            width: 18,
-            height: 18,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          ),
-        ),
-      );
-    }
-    final scheme = Theme.of(context).colorScheme;
-    return PopupMenuButton<ReportFormat>(
-      tooltip: l10n.exportAction,
-      onSelected: _export,
-      // A labelled button, the last one in the study header (DESIGN.md §12.3).
-      child: Container(
-        height: 36,
-        margin: const EdgeInsets.symmetric(horizontal: 8),
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          border: Border.all(color: scheme.outline),
-          borderRadius: const BorderRadius.all(Radius.circular(2)),
-        ),
-        child: Text(
-          l10n.exportAction,
-          style: Theme.of(context)
-              .textTheme
-              .labelLarge
-              ?.copyWith(color: scheme.onSurface),
-        ),
-      ),
-      itemBuilder: (context) => [
-        PopupMenuItem(
-          value: ReportFormat.pdf,
-          child: ListTile(
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.picture_as_pdf_outlined),
-            title: Text(l10n.exportPdf),
-          ),
-        ),
-        PopupMenuItem(
-          value: ReportFormat.xlsx,
-          child: ListTile(
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.table_chart_outlined),
-            title: Text(l10n.exportXlsx),
-          ),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) =>
+      ExportMenu(busy: _busy, onSelected: _export);
 
   Future<void> _export(ReportFormat format) async {
     final l10n = AppLocalizations.of(context);
@@ -194,5 +139,73 @@ class _ExportButtonState extends ConsumerState<ExportButton> {
     final box = context.findRenderObject() as RenderBox?;
     if (box == null || !box.hasSize) return null;
     return box.localToGlobal(Offset.zero) & box.size;
+  }
+}
+
+/// Export as the headers show it: a labelled button, the last one in the study
+/// header (DESIGN.md §12.3) and in Compare's (§12.6), opening the two formats;
+/// a spinner in its place while [busy]. Shared by [ExportButton] and the
+/// comparison's export, so the two read alike and cannot drift apart.
+class ExportMenu extends StatelessWidget {
+  const ExportMenu({super.key, required this.busy, required this.onSelected});
+
+  final bool busy;
+  final ValueChanged<ReportFormat> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    if (busy) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 16),
+        child: Center(
+          child: SizedBox(
+            width: 18,
+            height: 18,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        ),
+      );
+    }
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return PopupMenuButton<ReportFormat>(
+      tooltip: l10n.exportAction,
+      onSelected: onSelected,
+      child: Container(
+        height: 36,
+        margin: const EdgeInsets.symmetric(horizontal: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          border: Border.all(color: scheme.outline),
+          borderRadius: Radii.all,
+        ),
+        child: Text(
+          l10n.exportAction,
+          style: theme.textTheme.labelLarge?.copyWith(color: scheme.onSurface),
+        ),
+      ),
+      itemBuilder: (context) => [
+        PopupMenuItem(
+          value: ReportFormat.pdf,
+          child: ListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.picture_as_pdf_outlined),
+            title: Text(l10n.exportPdf),
+          ),
+        ),
+        PopupMenuItem(
+          value: ReportFormat.xlsx,
+          child: ListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.table_chart_outlined),
+            title: Text(l10n.exportXlsx),
+          ),
+        ),
+      ],
+    );
   }
 }

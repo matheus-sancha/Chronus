@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../app/tokens.dart';
 import '../../../common/confirm_dialog.dart';
+import '../../../common/page_layout.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../analysis/application/sampling_report.dart';
 import '../application/timing_providers.dart';
@@ -39,15 +41,61 @@ class TestList extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final testsAsync = ref.watch(testsProvider(studyId));
 
+    final muted = Theme.of(context).textTheme.bodySmall?.copyWith(
+      color: Palette.inkMuted,
+      fontSize: 13,
+    );
+
     return testsAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, _) => Center(child: Text('$error')),
       data: (tests) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // The Timing tab's facts line: how far the study has come, and the
+          // analyst's target beside it (DESIGN.md §12.5).
+          Container(
+            height: 44,
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            alignment: Alignment.centerLeft,
+            decoration: const BoxDecoration(
+              border: Border(bottom: BorderSide(color: Palette.line)),
+            ),
+            child: Row(
+              children: [
+                Text(
+                  l10n.testTimedCount(
+                    tests.where((p) => p.isComplete).length,
+                    tests.length,
+                  ),
+                  style: muted,
+                ),
+                // Included tests, as the report's "tests taken" counts them,
+                // so the two never disagree (§11.12).
+                if (targetTests != null) ...[
+                  Text('  ·  ', style: muted),
+                  Flexible(
+                    child: Text(
+                      samplingTargetLabel(
+                        l10n,
+                        TestTarget(
+                          tests: targetTests!,
+                          taken: tests.where((p) => !p.isExcluded).length,
+                        ),
+                      ),
+                      style: muted,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
           Expanded(
-            child: ListView.separated(
+            child: ListView.builder(
+              padding: PageHeader.bodyPadding,
               itemCount: tests.length,
-              separatorBuilder: (_, _) => const Divider(height: 1),
               itemBuilder: (context, i) => _TestRow(
                 test: tests[i],
                 onReport: () => context.push(
@@ -65,50 +113,30 @@ class TestList extends ConsumerWidget {
               ),
             ),
           ),
-          const Divider(height: 1),
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.testTimedCount(
-                          tests.where((p) => p.isComplete).length,
-                          tests.length,
-                        ),
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                      // Included tests, as the report's "tests taken" counts
-                      // them, so the two never disagree (§11.12).
-                      if (targetTests != null)
-                        Text(
-                          samplingTargetLabel(
-                            l10n,
-                            TestTarget(
-                              tests: targetTests!,
-                              taken: tests.where((p) => !p.isExcluded).length,
-                            ),
-                          ),
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                    ],
-                  ),
-                ),
-                FilledButton.icon(
-                  icon: const Icon(Icons.add),
-                  label: Text(l10n.testAdd),
-                  onPressed: () => _addTest(context, ref),
-                ),
-              ],
-            ),
-          ),
         ],
       ),
     );
   }
+}
+
+/// New test: the study's main action at study level, so it is the filled
+/// button in the study's header rather than a bar at the foot of the list
+/// (issue #34, DESIGN.md §12.6).
+class NewTestButton extends ConsumerWidget {
+  const NewTestButton({
+    super.key,
+    required this.projectId,
+    required this.studyId,
+  });
+
+  final String projectId;
+  final String studyId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => FilledButton(
+        onPressed: () => _addTest(context, ref),
+        child: Text(AppLocalizations.of(context).testAdd),
+      );
 
   Future<void> _addTest(BuildContext context, WidgetRef ref) async {
     final test =
@@ -142,7 +170,7 @@ class _TestRow extends ConsumerWidget {
         .add_Hm()
         .format(test.observation.performedAt);
 
-    return ListTile(
+    return PageRow(
       onTap: onOpen,
       title: Row(
         children: [
@@ -152,58 +180,65 @@ class _TestRow extends ConsumerWidget {
             // A badge rather than strikethrough or a grey row: excluded is a
             // deliberate, reversible state, not a disabled one — the test is
             // still openable and still has its own report (§11.3).
-            Chip(
-              label: Text(l10n.testExcludedBadge),
-              visualDensity: VisualDensity.compact,
-              padding: EdgeInsets.zero,
-              labelStyle: theme.textTheme.labelSmall,
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+              decoration: BoxDecoration(
+                border: Border.all(color: Palette.line),
+                borderRadius: Radii.all,
+              ),
+              child: Text(
+                l10n.testExcludedBadge,
+                style: theme.textTheme.labelSmall
+                    ?.copyWith(color: Palette.inkMuted),
+              ),
             ),
           ],
         ],
       ),
-      subtitle: Text(
-        [
-          when,
-          if (test.isEmpty)
-            l10n.testNothingTimed
-          else
-            l10n.testTimedCount(test.timedOperations, test.totalOperations),
-          // The reason travels with the row, not just into the database: the
-          // analyst reading this in a month is usually the one who needs telling.
-          if (test.observation.exclusionReason != null)
-            test.observation.exclusionReason!,
-        ].join(' · '),
-      ),
-      trailing: PopupMenuButton<String>(
-        onSelected: (value) => switch (value) {
-          'report' => onReport(),
-          'exclude' => _toggleExcluded(context, ref),
-          'delete' => _delete(context, ref),
-          _ => null,
-        },
-        itemBuilder: (context) => [
-          PopupMenuItem(
-            value: 'report',
-            // A test is a time study, so it gets the full Time Study report —
-            // Gantt included. That is how an analyst explains an outlier
-            // (what ran alongside it, where it paused) BEFORE excluding it.
-            enabled: !test.isEmpty,
-            child: Text(l10n.testReport),
-          ),
-          PopupMenuItem(
-            value: 'exclude',
-            child: Text(test.isExcluded ? l10n.testInclude : l10n.testExclude),
-          ),
-          PopupMenuItem(
-            value: 'delete',
-            // Shown but disabled rather than hidden, so the reason can be given.
-            // "Where did delete go?" is a worse experience than being told that
-            // a test with measurements is excluded instead (§11.3).
-            enabled: canDelete && test.isEmpty,
-            child: Text(l10n.testDelete),
-          ),
-        ],
-      ),
+      subtitle: [
+        when,
+        if (test.isEmpty)
+          l10n.testNothingTimed
+        else
+          l10n.testTimedCount(test.timedOperations, test.totalOperations),
+        // The reason travels with the row, not just into the database: the
+        // analyst reading this in a month is usually the one who needs telling.
+        if (test.observation.exclusionReason != null)
+          test.observation.exclusionReason!,
+      ].join(' · '),
+      trailing: [
+        RowMenu<String>(
+          onSelected: (value) => switch (value) {
+            'report' => onReport(),
+            'exclude' => _toggleExcluded(context, ref),
+            'delete' => _delete(context, ref),
+            _ => null,
+          },
+          itemBuilder: (context) => [
+            PopupMenuItem(
+              value: 'report',
+              // A test is a time study, so it gets the full Time Study report —
+              // Gantt included. That is how an analyst explains an outlier
+              // (what ran alongside it, where it paused) BEFORE excluding it.
+              enabled: !test.isEmpty,
+              child: Text(l10n.testReport),
+            ),
+            PopupMenuItem(
+              value: 'exclude',
+              child:
+                  Text(test.isExcluded ? l10n.testInclude : l10n.testExclude),
+            ),
+            PopupMenuItem(
+              value: 'delete',
+              // Shown but disabled rather than hidden, so the reason can be
+              // given. "Where did delete go?" is a worse experience than being
+              // told that a test with measurements is excluded instead (§11.3).
+              enabled: canDelete && test.isEmpty,
+              child: Text(l10n.testDelete),
+            ),
+          ],
+        ),
+      ],
     );
   }
 
@@ -279,10 +314,7 @@ class _ExcludeDialogState extends State<_ExcludeDialog> {
           TextField(
             controller: _controller,
             autofocus: true,
-            decoration: InputDecoration(
-              labelText: l10n.testExcludeReasonHint,
-              border: const OutlineInputBorder(),
-            ),
+            decoration: InputDecoration(labelText: l10n.testExcludeReasonHint),
             onSubmitted: (value) => Navigator.of(context).pop(value),
           ),
         ],

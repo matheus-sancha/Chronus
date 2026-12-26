@@ -139,7 +139,7 @@ class _Fx {
   AppSetting get settings => AppSetting(
         id: 0,
         timeUnit: TimeUnit.seconds,
-        defaultAnalyst: 'M. Sancha',
+        defaultAnalyst: 'Analyst A',
         alertSoundsEnabled: true,
         updatedAt: DateTime(2026),
       );
@@ -226,12 +226,12 @@ class _Fx {
         confidenceLevel: 0.95,
         relativePrecision: 0.05,
         nextPassIndex: 1,
-        analyst: 'M. Sancha',
+        analyst: 'Analyst A',
         partProduct: pt ? 'Suporte A / 55-2201' : 'Bracket A / 55-2201',
         processOperation: pt ? 'Usinar e inspecionar' : 'Mill & inspect',
         machineWorkstation: 'Haas VF-2 (CNC-2)',
         lineCell: pt ? 'Célula 4' : 'Cell 4',
-        operatorName: 'J. Ribeiro',
+        operatorName: 'Operator B',
         shift: pt ? '1º turno' : '1st shift',
         workOrderNumber: 'WO-88134',
         processType: pt ? 'Usinagem' : 'Machining',
@@ -670,7 +670,7 @@ void main() {
           fx: fx,
           locale: locale,
           // Cropped to the content: the settings list is short.
-          size: const Size(1000, 470));
+          size: const Size(1000, 484));
 
       // Cropped tight to the chart: the manual leans on this one to explain
       // concurrency, pauses, dead time and hatching, so it gets its own figure.

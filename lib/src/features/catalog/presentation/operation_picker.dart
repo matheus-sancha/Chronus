@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/tokens.dart';
+import '../../../common/page_layout.dart';
 import '../../../data/database/database.dart';
 import '../../../data/database/enums.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../application/catalog_providers.dart';
+import 'category_filter.dart';
 import 'classification_labels.dart';
 
 /// What the add-operation sheet returned.
@@ -62,79 +65,68 @@ class _OperationPickerSheetState extends ConsumerState<_OperationPickerSheet> {
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-              child: Text(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
                 l10n.addOperationTitle,
-                style: Theme.of(context).textTheme.titleMedium,
+                style: Theme.of(context).textTheme.titleLarge,
               ),
-            ),
-            ListTile(
-              leading: const Icon(Icons.edit_note_outlined),
-              title: Text(l10n.customOperationTitle),
-              onTap: () => Navigator.of(context).pop(PickCustom()),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-              child: TextField(
+              const SizedBox(height: 16),
+              TextField(
                 controller: _search,
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
                   prefixIcon: const Icon(Icons.search),
                   hintText: l10n.searchHint,
-                  border: const OutlineInputBorder(),
                   isDense: true,
                 ),
               ),
-            ),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Row(
-                children: [
-                  ChoiceChip(
-                    label: Text(l10n.filterAll),
-                    selected: _filter == null,
-                    onSelected: (_) => setState(() => _filter = null),
-                  ),
-                  for (final c in OperationCategory.values) ...[
-                    const SizedBox(width: 8),
-                    ChoiceChip(
-                      label: Text(categoryLabel(l10n, c)),
-                      selected: _filter == c,
-                      onSelected: (_) => setState(() => _filter = c),
-                    ),
-                  ],
-                ],
+              const SizedBox(height: 12),
+              CategoryFilter(
+                selected: _filter,
+                onSelected: (c) => setState(() => _filter = c),
               ),
-            ),
-            const Divider(),
-            if (filtered.isEmpty)
-              Padding(
-                padding: const EdgeInsets.all(24),
-                child: Center(child: Text(l10n.catalogPickerEmpty)),
-              )
-            else
-              ConstrainedBox(
-                constraints: BoxConstraints(maxHeight: maxListHeight),
-                child: ListView.builder(
-                  shrinkWrap: true,
-                  itemCount: filtered.length,
-                  itemBuilder: (context, index) {
-                    final op = filtered[index];
-                    return ListTile(
-                      title: Text(op.name),
-                      subtitle: Text(categoryLabel(l10n, op.category)),
-                      onTap: () => Navigator.of(context).pop(PickCatalog(op)),
-                    );
-                  },
+              const SizedBox(height: 8),
+              // Outside the catalog, so first and set apart from it.
+              PageRow(
+                leading: const Padding(
+                  padding: EdgeInsets.only(right: 10),
+                  child: Icon(Icons.add, size: 18, color: Palette.inkMuted),
                 ),
+                title: Text(l10n.customOperationTitle),
+                onTap: () => Navigator.of(context).pop(PickCustom()),
               ),
-          ],
+              if (filtered.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Center(child: Text(l10n.catalogPickerEmpty)),
+                )
+              else
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: maxListHeight),
+                  child: ListView.builder(
+                    shrinkWrap: true,
+                    itemCount: filtered.length,
+                    itemBuilder: (context, index) {
+                      final op = filtered[index];
+                      return PageRow(
+                        leading: Padding(
+                          padding: const EdgeInsets.only(left: 5, right: 15),
+                          child: CategorySwatch(op.category),
+                        ),
+                        title: Text(op.name),
+                        subtitle: categoryLabel(l10n, op.category),
+                        onTap: () => Navigator.of(context).pop(PickCatalog(op)),
+                      );
+                    },
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );

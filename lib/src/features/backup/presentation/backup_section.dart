@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../common/confirm_dialog.dart';
+import '../../../common/page_layout.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../export/application/export_delivery.dart';
 import '../../export/application/export_providers.dart';
@@ -27,39 +28,25 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Divider(height: 1),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-          child: Text(
-            l10n.settingsDataSection,
-            style: theme.textTheme.labelLarge
-                ?.copyWith(color: theme.colorScheme.primary),
-          ),
-        ),
-        ListTile(
-          leading: const Icon(Icons.save_alt),
+        const SizedBox(height: 32),
+        SectionTitle(l10n.settingsDataSection),
+        PageRow(
           title: Text(l10n.backupAction),
-          subtitle: Text(l10n.backupSubtitle),
+          subtitle: l10n.backupSubtitle,
           enabled: !_busy,
-          onTap: _busy ? null : _backUp,
+          onTap: _backUp,
         ),
-        ListTile(
-          leading: const Icon(Icons.settings_backup_restore),
+        PageRow(
           title: Text(l10n.restoreAction),
-          subtitle: Text(l10n.restoreSubtitle),
+          subtitle: l10n.restoreSubtitle,
           enabled: !_busy,
-          onTap: _busy ? null : _restore,
+          onTap: _restore,
         ),
-        if (_busy)
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
-            child: LinearProgressIndicator(),
-          ),
+        if (_busy) const LinearProgressIndicator(),
       ],
     );
   }

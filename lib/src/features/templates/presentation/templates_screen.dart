@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../common/confirm_dialog.dart';
+import '../../../common/page_layout.dart';
 import '../../../data/database/database.dart';
 import '../../../data/database/enums.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -19,7 +20,15 @@ class TemplatesScreen extends ConsumerWidget {
     final templates = ref.watch(templatesListProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.navTemplates)),
+      appBar: PageHeader(
+        path: [HeaderStep(l10n.navStudyTemplates)],
+        actions: [
+          FilledButton(
+            onPressed: () => _create(context, ref),
+            child: Text(l10n.templateNewTitle),
+          ),
+        ],
+      ),
       body: templates.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Center(child: Text('$error')),
@@ -28,45 +37,42 @@ class TemplatesScreen extends ConsumerWidget {
             return Center(child: Text(l10n.templatesEmpty));
           }
           return ListView.builder(
+            padding: PageHeader.bodyPadding,
             itemCount: items.length,
             itemBuilder: (context, index) {
               final template = items[index];
-              return ListTile(
-                leading: const Icon(Icons.description_outlined),
+              return PageRow(
                 title: Text(template.name),
-                subtitle: Text(studyTypeLabel(l10n, template.defaultStudyType)),
+                subtitle: studyTypeLabel(l10n, template.defaultStudyType),
                 onTap: () => context.push('/templates/${template.id}/sequence'),
-                trailing: PopupMenuButton<_Action>(
-                  onSelected: (action) => switch (action) {
-                    _Action.createStudy =>
-                      instantiateTemplateFlow(context, ref, template),
-                    _Action.edit => _edit(context, ref, template),
-                    _Action.delete => _delete(context, ref, template),
-                  },
-                  itemBuilder: (context) => [
-                    PopupMenuItem(
-                      value: _Action.createStudy,
-                      child: Text(l10n.createStudyAction),
-                    ),
-                    PopupMenuItem(
-                      value: _Action.edit,
-                      child: Text(l10n.actionEdit),
-                    ),
-                    PopupMenuItem(
-                      value: _Action.delete,
-                      child: Text(l10n.actionDelete),
-                    ),
-                  ],
-                ),
+                trailing: [
+                  RowMenu<_Action>(
+                    onSelected: (action) => switch (action) {
+                      _Action.createStudy =>
+                        instantiateTemplateFlow(context, ref, template),
+                      _Action.edit => _edit(context, ref, template),
+                      _Action.delete => _delete(context, ref, template),
+                    },
+                    itemBuilder: (context) => [
+                      PopupMenuItem(
+                        value: _Action.createStudy,
+                        child: Text(l10n.createStudyAction),
+                      ),
+                      PopupMenuItem(
+                        value: _Action.edit,
+                        child: Text(l10n.actionEdit),
+                      ),
+                      PopupMenuItem(
+                        value: _Action.delete,
+                        child: Text(l10n.actionDelete),
+                      ),
+                    ],
+                  ),
+                ],
               );
             },
           );
         },
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => _create(context, ref),
-        tooltip: l10n.templateNewTitle,
-        child: const Icon(Icons.add),
       ),
     );
   }
@@ -175,6 +181,7 @@ class _TemplateDialogState extends State<TemplateDialog> {
           ),
           const SizedBox(height: 16),
           SegmentedButton<StudyType>(
+            showSelectedIcon: false,
             segments: [
               ButtonSegment(
                 value: StudyType.timeStudy,

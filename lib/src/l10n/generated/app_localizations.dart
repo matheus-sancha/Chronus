@@ -106,12 +106,6 @@ abstract class AppLocalizations {
   /// **'Chronus'**
   String get appTitle;
 
-  /// Label for the Projects destination.
-  ///
-  /// In en, this message translates to:
-  /// **'Projects'**
-  String get navProjects;
-
   /// Label for the Settings destination.
   ///
   /// In en, this message translates to:
@@ -388,12 +382,6 @@ abstract class AppLocalizations {
   /// **'None'**
   String get processTypeNone;
 
-  /// No description provided for @navCatalog.
-  ///
-  /// In en, this message translates to:
-  /// **'Catalog'**
-  String get navCatalog;
-
   /// No description provided for @catalogEmpty.
   ///
   /// In en, this message translates to:
@@ -549,12 +537,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All'**
   String get filterAll;
-
-  /// No description provided for @navTemplates.
-  ///
-  /// In en, this message translates to:
-  /// **'Templates'**
-  String get navTemplates;
 
   /// No description provided for @templatesEmpty.
   ///
@@ -1113,6 +1095,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{category} {time} · {percent}'**
   String reportCategoryLegend(String category, String time, String percent);
+
+  /// Heading of the first group in Settings: language, analyst, unit, sounds.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get settingsGeneralSection;
 
   /// No description provided for @settingsDataSection.
   ///

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../common/duration_input.dart';
+import '../../../common/page_layout.dart';
 import '../../../data/database/enums.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../application/catalog_providers.dart';
@@ -66,8 +67,7 @@ class _OperationFieldsFormState extends ConsumerState<OperationFieldsForm> {
             ? _draft.subtypeId
             : null;
 
-    return ListView(
-      padding: const EdgeInsets.all(16),
+    return FormPage(
       children: [
         TextField(
           controller: _draft.nameController,
@@ -79,7 +79,7 @@ class _OperationFieldsFormState extends ConsumerState<OperationFieldsForm> {
           decoration: InputDecoration(labelText: l10n.operationCategoryLabel),
           items: [
             for (final c in OperationCategory.values)
-              DropdownMenuItem(value: c, child: Text(categoryLabel(l10n, c))),
+              DropdownMenuItem(value: c, child: CategoryLabel(c)),
           ],
           onChanged: (c) => setState(() {
             _draft.category = c ?? _draft.category;

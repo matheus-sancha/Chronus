@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../common/page_layout.dart';
 import '../../../data/database/enums.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../backup/presentation/backup_section.dart';
@@ -21,19 +22,22 @@ class SettingsScreen extends ConsumerWidget {
     final settingsAsync = ref.watch(appSettingsProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.navSettings)),
+      appBar: PageHeader(path: [HeaderStep(l10n.navSettings)]),
       body: settingsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Center(child: Text('$error')),
         data: (settings) {
           final repo = ref.read(settingsRepositoryProvider);
           final analyst = settings.defaultAnalyst;
-          return ListView(
+          // Titled groups of plain rows, divided by hairlines rather than set
+          // on cards (DESIGN.md §12.6).
+          return FormPage(
+            maxWidth: 720,
             children: [
-              ListTile(
-                leading: const Icon(Icons.language),
+              SectionTitle(l10n.settingsGeneralSection),
+              PageRow(
                 title: Text(l10n.settingsLanguage),
-                subtitle: Text(_localeLabel(l10n, settings.localeCode)),
+                subtitle: _localeLabel(l10n, settings.localeCode),
                 onTap: () => _pickLanguage(
                   context,
                   l10n,
@@ -41,14 +45,11 @@ class SettingsScreen extends ConsumerWidget {
                   repo.setLocaleCode,
                 ),
               ),
-              ListTile(
-                leading: const Icon(Icons.person_outline),
+              PageRow(
                 title: Text(l10n.settingsAnalyst),
-                subtitle: Text(
-                  (analyst != null && analyst.isNotEmpty)
-                      ? analyst
-                      : l10n.settingsAnalystEmpty,
-                ),
+                subtitle: (analyst != null && analyst.isNotEmpty)
+                    ? analyst
+                    : l10n.settingsAnalystEmpty,
                 onTap: () => _editAnalyst(
                   context,
                   l10n,
@@ -56,10 +57,9 @@ class SettingsScreen extends ConsumerWidget {
                   repo.setDefaultAnalyst,
                 ),
               ),
-              ListTile(
-                leading: const Icon(Icons.timer_outlined),
+              PageRow(
                 title: Text(l10n.settingsUnit),
-                subtitle: Text(_unitLabel(l10n, settings.timeUnit)),
+                subtitle: _unitLabel(l10n, settings.timeUnit),
                 onTap: () => _pickUnit(
                   context,
                   l10n,
@@ -67,19 +67,24 @@ class SettingsScreen extends ConsumerWidget {
                   repo.setTimeUnit,
                 ),
               ),
-              SwitchListTile(
-                secondary: const Icon(Icons.notifications_active_outlined),
+              // The whole row toggles, as the switch tile it replaces did.
+              PageRow(
                 title: Text(l10n.settingsAlertSounds),
-                subtitle: Text(l10n.settingsAlertSoundsSubtitle),
-                value: settings.alertSoundsEnabled,
-                onChanged: repo.setAlertSoundsEnabled,
+                subtitle: l10n.settingsAlertSoundsSubtitle,
+                onTap: () =>
+                    repo.setAlertSoundsEnabled(!settings.alertSoundsEnabled),
+                trailing: [
+                  Switch(
+                    value: settings.alertSoundsEnabled,
+                    onChanged: repo.setAlertSoundsEnabled,
+                  ),
+                ],
               ),
               // Only the Windows zip carries the manuals; iOS has none yet.
               if (defaultTargetPlatform == TargetPlatform.windows)
-                ListTile(
-                  leading: const Icon(Icons.menu_book_outlined),
+                PageRow(
                   title: Text(l10n.settingsManual),
-                  subtitle: Text(l10n.settingsManualSubtitle),
+                  subtitle: l10n.settingsManualSubtitle,
                   onTap: () => _openManual(context, ref),
                 ),
               const BackupSection(),

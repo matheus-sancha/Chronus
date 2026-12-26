@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../common/duration_input.dart';
+import '../../../common/page_layout.dart';
 import '../../../data/database/database.dart';
 import '../../../data/database/enums.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -92,10 +93,18 @@ class _CatalogEditScreenState extends ConsumerState<CatalogEditScreen> {
     Widget form() => _form(l10n, subtypesAsync.value ?? const []);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(_isEditing ? l10n.catalogEditTitle : l10n.catalogNewTitle),
+      appBar: PageHeader(
+        path: [
+          HeaderStep(
+            l10n.navOperationCatalog,
+            onTap: () => context.go('/catalog'),
+          ),
+          HeaderStep(
+            _isEditing ? l10n.catalogEditTitle : l10n.catalogNewTitle,
+          ),
+        ],
         actions: [
-          TextButton(
+          FilledButton(
             onPressed: _initialized ? _save : null,
             child: Text(l10n.actionSave),
           ),
@@ -122,8 +131,7 @@ class _CatalogEditScreenState extends ConsumerState<CatalogEditScreen> {
 
     return Form(
       key: _formKey,
-      child: ListView(
-        padding: const EdgeInsets.all(16),
+      child: FormPage(
         children: [
           TextFormField(
             controller: _name,
@@ -137,7 +145,7 @@ class _CatalogEditScreenState extends ConsumerState<CatalogEditScreen> {
                 InputDecoration(labelText: l10n.operationCategoryLabel),
             items: [
               for (final c in OperationCategory.values)
-                DropdownMenuItem(value: c, child: Text(categoryLabel(l10n, c))),
+                DropdownMenuItem(value: c, child: CategoryLabel(c)),
             ],
             onChanged: (c) => setState(() {
               _category = c ?? _category;

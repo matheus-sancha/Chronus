@@ -29,7 +29,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Projects'), findsWidgets);
+    expect(find.text('All projects'), findsWidgets);
     expect(
       find.text('No projects yet. Create your first one.'),
       findsOneWidget,

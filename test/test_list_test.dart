@@ -108,7 +108,7 @@ void main() {
     ]);
 
     // Test 1 holds measurements: exclusion is the tool, so delete is disabled.
-    await tester.tap(find.byIcon(Icons.more_vert).first);
+    await tester.tap(find.byIcon(Icons.more_horiz).first);
     await tester.pumpAndSettle();
     var item = tester.widget<PopupMenuItem<String>>(
       find.widgetWithText(PopupMenuItem<String>, 'Delete test'),
@@ -124,7 +124,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Test 2 measured nothing, and test 1 remains: it can go.
-    await tester.tap(find.byIcon(Icons.more_vert).last);
+    await tester.tap(find.byIcon(Icons.more_horiz).last);
     await tester.pumpAndSettle();
     item = tester.widget<PopupMenuItem<String>>(
       find.widgetWithText(PopupMenuItem<String>, 'Delete test'),
@@ -136,7 +136,7 @@ void main() {
     // Even empty. A study always keeps at least one test (§11.1).
     await pump(tester, [summary(test(0), timed: 0)]);
 
-    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.tap(find.byIcon(Icons.more_horiz));
     await tester.pumpAndSettle();
     final item = tester.widget<PopupMenuItem<String>>(
       find.widgetWithText(PopupMenuItem<String>, 'Delete test'),
@@ -149,7 +149,7 @@ void main() {
       summary(test(0, excludedAt: DateTime(2026, 7, 27)), timed: 3),
     ]);
 
-    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.tap(find.byIcon(Icons.more_horiz));
     await tester.pumpAndSettle();
     expect(find.text('Put back in the statistics'), findsOneWidget);
     expect(find.text('Exclude from statistics'), findsNothing);

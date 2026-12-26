@@ -4,10 +4,6 @@
   "@appTitle": {
     "description": "Application name, shown in titles."
   },
-  "navProjects": "Projects",
-  "@navProjects": {
-    "description": "Label for the Projects destination."
-  },
   "navSettings": "Settings",
   "@navSettings": {
     "description": "Label for the Settings destination."
@@ -85,7 +81,6 @@
   "studyFieldWorkOrder": "Work order #",
   "studyFieldNotes": "Notes",
   "processTypeNone": "None",
-  "navCatalog": "Catalog",
   "catalogEmpty": "No operations yet. Add the first one.",
   "catalogNewTitle": "New operation",
   "catalogEditTitle": "Edit operation",
@@ -117,7 +112,6 @@
   "catalogPickerEmpty": "Your catalog is empty. Add operations in the Catalog tab first.",
   "customOperationTitle": "Custom operation",
   "filterAll": "All",
-  "navTemplates": "Templates",
   "templatesEmpty": "No templates yet. Create the first one.",
   "templateNewTitle": "New template",
   "templateEditTitle": "Edit template",
@@ -267,6 +261,10 @@
       "time": { "type": "String" },
       "percent": { "type": "String" }
     }
+  },
+  "settingsGeneralSection": "General",
+  "@settingsGeneralSection": {
+    "description": "Heading of the first group in Settings: language, analyst, unit, sounds."
   },
   "settingsDataSection": "Data",
   "backupAction": "Back up",

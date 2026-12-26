@@ -2,10 +2,12 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../app/tokens.dart';
 import '../../../common/duration_format.dart';
+import '../../../common/page_layout.dart';
 import '../../../data/database/database.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../export/presentation/comparison_export_button.dart';
@@ -46,8 +48,14 @@ class _ComparisonScreenState extends ConsumerState<ComparisonScreen> {
     final selected = _selected ?? candidatesValue.map((s) => s.id).toSet();
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.compareTitle),
+      appBar: PageHeader(
+        path: [
+          HeaderStep(
+            ref.watch(projectByIdProvider(widget.projectId)).value?.name ?? '',
+            onTap: () => context.go('/projects/${widget.projectId}'),
+          ),
+          HeaderStep(l10n.compareTitle),
+        ],
         actions: [
           if (selected.length >= 2)
             _ExportAction(projectId: widget.projectId, studyIds: selected),
@@ -61,6 +69,7 @@ class _ComparisonScreenState extends ConsumerState<ComparisonScreen> {
             return Center(child: Text(l10n.compareNoStudies));
           }
           return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _StudyPicker(
                 candidates: candidates,
@@ -99,7 +108,7 @@ class _StudyPicker extends StatelessWidget {
     final dateFormat = DateFormat.yMMMd(localeName);
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      padding: const EdgeInsets.fromLTRB(32, 20, 32, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -112,6 +121,8 @@ class _StudyPicker extends StatelessWidget {
             children: [
               for (final study in candidates)
                 FilterChip(
+                  // Chosen is the fill, as everywhere (DESIGN.md §7.1).
+                  showCheckmark: false,
                   label: Text(
                       '${study.name} · ${dateFormat.format(study.performedAt)}'),
                   selected: selected.contains(study.id),
@@ -164,7 +175,7 @@ class _Comparison extends ConsumerWidget {
           );
         }
         return ListView(
-          padding: const EdgeInsets.all(16),
+          padding: PageHeader.bodyPadding,
           children: [
             _Table(comparison: comparison),
             const SizedBox(height: 12),
@@ -175,10 +186,8 @@ class _Comparison extends ConsumerWidget {
               const SizedBox(height: 8),
               _UnmatchedNote(comparison: comparison),
             ],
-            const SizedBox(height: 24),
-            Text(l10n.compareTrendTitle,
-                style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 8),
+            const SizedBox(height: 28),
+            SectionTitle(l10n.compareTrendTitle),
             for (final row in comparison.rows)
               if (!row.isSingleStudy)
                 _TrendRow(comparison: comparison, row: row),

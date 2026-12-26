@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../common/confirm_dialog.dart';
+import '../../../common/page_layout.dart';
 import '../../../data/database/database.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../application/projects_providers.dart';
@@ -16,7 +17,17 @@ class ProjectsScreen extends ConsumerWidget {
     final projects = ref.watch(projectsListProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.navProjects)),
+      // A page under All projects, its one action in the header rather than a
+      // floating button (issue #34, DESIGN.md §12.6).
+      appBar: PageHeader(
+        path: [HeaderStep(l10n.navAllProjects)],
+        actions: [
+          FilledButton(
+            onPressed: () => _createProject(context, ref),
+            child: Text(l10n.projectsNewTitle),
+          ),
+        ],
+      ),
       body: projects.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Center(child: Text('$error')),
@@ -25,40 +36,38 @@ class ProjectsScreen extends ConsumerWidget {
             return Center(child: Text(l10n.projectsEmpty));
           }
           return ListView.builder(
+            padding: PageHeader.bodyPadding,
             itemCount: items.length,
             itemBuilder: (context, index) {
               final project = items[index];
-              return ListTile(
-                leading: const Icon(Icons.folder_outlined),
+              return PageRow(
                 title: Text(project.name),
-                subtitle: project.notes == null ? null : Text(project.notes!),
+                subtitle: project.notes,
                 onTap: () => context.push('/projects/${project.id}'),
-                trailing: PopupMenuButton<_ProjectAction>(
-                  onSelected: (action) => switch (action) {
-                    _ProjectAction.edit => _editProject(context, ref, project),
-                    _ProjectAction.delete =>
-                      _deleteProject(context, ref, project),
-                  },
-                  itemBuilder: (context) => [
-                    PopupMenuItem(
-                      value: _ProjectAction.edit,
-                      child: Text(l10n.actionEdit),
-                    ),
-                    PopupMenuItem(
-                      value: _ProjectAction.delete,
-                      child: Text(l10n.actionDelete),
-                    ),
-                  ],
-                ),
+                trailing: [
+                  RowMenu<_ProjectAction>(
+                    onSelected: (action) => switch (action) {
+                      _ProjectAction.edit =>
+                        _editProject(context, ref, project),
+                      _ProjectAction.delete =>
+                        _deleteProject(context, ref, project),
+                    },
+                    itemBuilder: (context) => [
+                      PopupMenuItem(
+                        value: _ProjectAction.edit,
+                        child: Text(l10n.actionEdit),
+                      ),
+                      PopupMenuItem(
+                        value: _ProjectAction.delete,
+                        child: Text(l10n.actionDelete),
+                      ),
+                    ],
+                  ),
+                ],
               );
             },
           );
         },
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => _createProject(context, ref),
-        tooltip: l10n.projectsNewTitle,
-        child: const Icon(Icons.add),
       ),
     );
   }
@@ -163,6 +172,7 @@ class _ProjectDialogState extends State<_ProjectDialog> {
             decoration: InputDecoration(labelText: l10n.projectNameLabel),
             textInputAction: TextInputAction.next,
           ),
+          const SizedBox(height: 16),
           TextField(
             controller: _notesController,
             decoration: InputDecoration(labelText: l10n.projectNotesLabel),

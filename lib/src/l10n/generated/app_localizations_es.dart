@@ -12,9 +12,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get appTitle => 'Chronus';
 
   @override
-  String get navProjects => 'Proyectos';
-
-  @override
   String get navSettings => 'Ajustes';
 
   @override
@@ -158,9 +155,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get processTypeNone => 'Ninguno';
 
   @override
-  String get navCatalog => 'Catálogo';
-
-  @override
   String get catalogEmpty => 'Aún no hay operaciones. Agrega la primera.';
 
   @override
@@ -241,9 +235,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get filterAll => 'Todos';
-
-  @override
-  String get navTemplates => 'Plantillas';
 
   @override
   String get templatesEmpty => 'Aún no hay plantillas. Crea la primera.';
@@ -547,6 +538,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String reportCategoryLegend(String category, String time, String percent) {
     return '$category $time · $percent';
   }
+
+  @override
+  String get settingsGeneralSection => 'General';
 
   @override
   String get settingsDataSection => 'Datos';

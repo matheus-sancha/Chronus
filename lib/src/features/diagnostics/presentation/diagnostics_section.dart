@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/build_info.dart';
+import '../../../common/page_layout.dart';
 import '../../../data/app_directory.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../export/application/export_delivery.dart';
@@ -31,43 +32,31 @@ class _DiagnosticsSectionState extends ConsumerState<DiagnosticsSection> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Divider(height: 1),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-          child: Text(
-            l10n.settingsDiagnosticsSection,
-            style: theme.textTheme.labelLarge
-                ?.copyWith(color: theme.colorScheme.primary),
-          ),
-        ),
-        ListTile(
-          leading: const Icon(Icons.info_outline),
+        const SizedBox(height: 32),
+        SectionTitle(l10n.settingsDiagnosticsSection),
+        PageRow(
           title: Text(l10n.diagnosticsBuild),
           // The one string that turns "it did something weird" into a commit.
-          subtitle: Text(kBuildLabel),
+          subtitle: kBuildLabel,
         ),
-        ListTile(
-          leading: const Icon(Icons.feedback_outlined),
+        PageRow(
           title: Text(l10n.feedbackAction),
-          subtitle: Text(l10n.feedbackSubtitle),
+          subtitle: l10n.feedbackSubtitle,
           onTap: () => showFeedbackDialog(context),
         ),
-        ListTile(
-          leading: const Icon(Icons.bug_report_outlined),
+        PageRow(
           title: Text(l10n.diagnosticsSave),
-          subtitle: Text(l10n.diagnosticsSaveSubtitle),
+          subtitle: l10n.diagnosticsSaveSubtitle,
           enabled: !_busy,
-          onTap: _busy ? null : _saveDiagnostics,
+          onTap: _saveDiagnostics,
         ),
-        ListTile(
-          leading: const Icon(Icons.folder_open),
+        PageRow(
           title: Text(l10n.diagnosticsOpenFolder),
-          subtitle: Text(l10n.diagnosticsOpenFolderSubtitle),
+          subtitle: l10n.diagnosticsOpenFolderSubtitle,
           onTap: _openDataFolder,
         ),
       ],

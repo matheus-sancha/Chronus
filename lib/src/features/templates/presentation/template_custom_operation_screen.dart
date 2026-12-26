@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../common/page_layout.dart';
 import '../../../features/catalog/presentation/operation_fields.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../application/templates_providers.dart';
@@ -42,11 +43,22 @@ class _TemplateCustomOperationScreenState
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final template = ref.watch(templateByIdProvider(widget.templateId)).value;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.customOperationTitle),
+      appBar: PageHeader(
+        path: [
+          HeaderStep(
+            l10n.navStudyTemplates,
+            onTap: () => context.go('/templates'),
+          ),
+          HeaderStep(
+            template?.name ?? '',
+            onTap: () => context.go('/templates/${widget.templateId}/sequence'),
+          ),
+          HeaderStep(l10n.customOperationTitle),
+        ],
         actions: [
-          TextButton(onPressed: _save, child: Text(l10n.actionSave)),
+          FilledButton(onPressed: _save, child: Text(l10n.actionSave)),
         ],
       ),
       body: OperationFieldsForm(draft: _draft),

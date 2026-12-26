@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../common/confirm_dialog.dart';
+import '../../../common/page_layout.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../application/backup_providers.dart';
 import '../application/backup_service.dart';
@@ -48,15 +49,14 @@ class _SnapshotsSectionState extends ConsumerState<SnapshotsSection> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-              child: Text(
-                l10n.snapshotsTitle,
-                style: theme.textTheme.labelLarge,
-              ),
+            const SizedBox(height: 24),
+            Text(
+              l10n.snapshotsTitle,
+              style: theme.textTheme.titleSmall
+                  ?.copyWith(fontWeight: FontWeight.w600),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+              padding: const EdgeInsets.only(top: 2, bottom: 4),
               child: Text(
                 l10n.snapshotsSubtitle,
                 style: theme.textTheme.bodySmall
@@ -64,20 +64,16 @@ class _SnapshotsSectionState extends ConsumerState<SnapshotsSection> {
               ),
             ),
             for (final file in files)
-              ListTile(
-                dense: true,
-                leading: const Icon(Icons.history),
+              PageRow(
                 title: Text(_when(file)),
-                trailing: TextButton(
-                  onPressed: _busy ? null : () => _restore(file),
-                  child: Text(l10n.restoreAction),
-                ),
+                trailing: [
+                  TextButton(
+                    onPressed: _busy ? null : () => _restore(file),
+                    child: Text(l10n.restoreAction),
+                  ),
+                ],
               ),
-            if (_busy)
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16),
-                child: LinearProgressIndicator(),
-              ),
+            if (_busy) const LinearProgressIndicator(),
           ],
         );
       },

@@ -58,10 +58,7 @@ class _FeedbackDialogState extends State<_FeedbackDialog> {
         maxLines: 6,
         minLines: 3,
         textCapitalization: TextCapitalization.sentences,
-        decoration: InputDecoration(
-          hintText: l10n.feedbackHint,
-          border: const OutlineInputBorder(),
-        ),
+        decoration: InputDecoration(hintText: l10n.feedbackHint),
       ),
       actions: [
         TextButton(
