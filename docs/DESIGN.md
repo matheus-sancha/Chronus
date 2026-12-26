@@ -357,9 +357,10 @@ The on-floor premise is **eyes on the machine, not on the screen**. An analyst w
 |---|---|
 | `Space` | Lap: stop the running operation, start the next, gaplessly |
 | `↑` `↓` | Pick a row |
-| `Enter` | Start / pause the picked row |
-| `S` | Stop the picked row |
+| `Enter` | Start / pause the picked row; with none picked, the operation under Now timing (§12.5) |
+| `S` | Stop the picked row; with none picked, the operation under Now timing |
 | `Esc` | Clear the picked row |
+| `A` | Add an operation (the picker) |
 | `F1` | The shortcuts sheet |
 
 - **`Space` drives the existing `stopAndStartNext`**, which closes one operation and opens the next at the *same instant*, so a run has no gap. With nothing running it starts the first operation never timed.
@@ -367,6 +368,8 @@ The on-floor premise is **eyes on the machine, not on the screen**. An analyst w
 - **The rule is a pure function** (`lapActionFor` in `timing_model.dart`) returning a sealed result, so it is tested without a widget. "Do nothing" is two distinct outcomes — nothing *left* to start, versus a refusal to guess — because they mean different things to the analyst and only one says the run is over.
 - **Row selection is tracked in the widget, not Flutter's focus tree, and the row controls are wrapped in `ExcludeFocus`.** `WidgetsApp` maps Space and Enter to activating the focused button, so a ▶ that kept focus after a click would turn the lap key into "press ▶ again" — silently restarting an operation instead of advancing the run. The bindings live on a `Shortcuts` widget *inside* the workspace, which is what makes them win: shortcuts resolve from the focused node upwards, so being nearer than `WidgetsApp` decides it. There is a test that clicks ▶ and then presses Space specifically to hold this.
 - The cost of that choice is that `reset` and the row menu are mouse-only. Accepted: everything on the timing path has a key.
+- **`Enter` and `S` fall back to the operation under Now timing** when no row is picked _(2026-12-26, #32)_. The Timing tab's large buttons show their keys, and a key cap beside Stop is only honest if `S` stops that operation without a pick first. The fallback is exactly as safe as the lap key: Now timing names an operation only when one is running, or one is paused with nothing running, and under concurrency it names none, so `Enter` and `S` refuse with the lap key's message instead of guessing. A key cap is drawn **only while its key would act on that operation**: pick another row and the caps for `Enter` and `S` leave the buttons.
+- **`A` adds an operation**, the one action the redesign gave a key that had none. It is the same letter in all three languages (Add, Adicionar, Agregar). _N for "next" and R for "retime", as the drawing had them, were not added_: Space already is "next", and two keys for one action is one too many to learn; retiming discards a time, which a stray key must not do.
 - **The workspace autofocuses**, so keys work on arrival — an analyst should not have to click into the table first. Clicking a row also picks it, so mouse and keyboard agree on what "the picked row" means.
 - **`F1` only, no `?`.** Typing `?` needs Shift plus a key that moves between layouts — on a Brazilian ABNT2 keyboard it is not where a US layout puts it — and a shortcut that silently does nothing on the keyboards these users actually have is worse than none. The **keyboard icon in the app bar** is what makes the sheet discoverable, and the sheet explains *why* Space goes inert under concurrency, since that behaviour reads as a bug until you know it is a refusal.
 
@@ -627,9 +630,25 @@ A study gets **one header row**: the path (project / study, and the test when on
 
 - **The tabs are routes, not screen state.** Each goes to the location its page already had, so every page still deep-links and the diagnostics log still records which one was open (§10.2).
 - **A Sampling Study's Report tab stays in place, switched off, at study level**, with a tooltip saying each test has its own. §11.6 gives the study no single-run report, and a tab row that changes length as you move through it reads as the page losing something.
-- **Export is on the report tabs, not on Timing.** It builds the artifact from the report data the page already holds, so the export always matches what the user is looking at (§5). Save as template and Delete study move to the workspace's ⋯ menu, beside Feedback (§10.3); the shortcuts icon stays, because it is what makes F1 discoverable (§10.7).
+- **Export is on the report tabs and on Timing** _(Timing since 2026-12-26, #32)_. Both build the report through one provider, `timeStudyReportProvider` (`time_study_report_providers.dart`), so the file exported from Timing is the one the Report tab would export, and neither page loads the data its own way. It appears on the same terms on both: once something has a time. A Sampling Study at study level has no Export on Timing, since it has no single-run report (§11.6); inside a test it exports that test's. Save as template and Delete study move to the workspace's ⋯ menu, beside Feedback (§10.3); the shortcuts icon stays, because it is what makes F1 discoverable (§10.7).
 - Below 640 px of header the path is left out, since the sidebar already highlights where this is, and the rest scrolls rather than overflowing.
 
 ### 12.4 Narrow windows
 
 Below **720 px** the sidebar folds into a **drawer** behind a menu button, in a slim bar with the mark above the screen; choosing a place closes it. Windows never gets there, since its window refuses to go under 900 px (§10.6); it is for iOS (§2) and a narrow iPad window. _Rejected: keeping the bottom bar on phones._ With projects, studies and four other places, the sidebar holds more than a bottom bar's five slots, and two navigations to keep in step is how one of them falls behind.
+
+### 12.5 The Timing tab
+
+_Added 2026-12-26, from issue #32: the study workspace (§3.5) redrawn to the approved Timing drawing._
+
+Top to bottom: a line with the study's type, date, analyst and timed progress, and the main keys at the right; **Now timing**; the three figures; the operation table; **Add operation**.
+
+- **Now timing is the centre of the screen**: the operation's name, its time at 96 px in tabular figures (64 px below 560 px of width), and under it "Expected 3:10.0 · on pace", in signal or danger as the pace turns (§3.6). It is about one operation, decided by `nowTimingFor` in `timing_model.dart`, a pure function beside `lapActionFor` so the large clock and the lap key can never name different operations: a picked row that is running or paused; else the one running operation; else the one paused operation; else the operation Space would start, shown as **Next up** with a Start button. With two or more running and none picked it names none ("2 operations running", pick a row), the lap key's refusal to guess (§10.7) carried onto the screen. With everything timed it says so.
+- **Its buttons are real buttons with their keys on them**: Stop (filled ink, the view's one main action, §7.1) `S`, Next operation `Space`, Pause `Enter`; paused, Resume `Enter` and Stop `S`. The keys are the ones §10.7 already had. _The drawing put Space on Stop_; Space has always been the lap, which is Next operation, so the cap goes there.
+- **The three figures** (Total elapsed, Work content, Expected with its coverage) are plain numbers between hairlines, not cards, to the right of Now timing on a wide window and under it on a narrower one, so the large time never shrinks to make room. The arithmetic is §3.5's, unchanged.
+- **The table**: state mark (✓ timed, ● running, ‖ paused, a dot to do; a state, so a dot or a check), the category square and the name over the category in words, Expected, Measured (danger past Expected, signal approaching it, "manual" under a typed time, click to type one), **one action** for the state (Time it, Stop, Resume, Retime) and the **⋯ menu**, which holds every other control the row used to show as an icon (pause, stop and start next, continue timing, reset, enter a time) above note, photos, duplicate, edit and delete. The running row is raised onto the surface with an ink edge; a picked row is on surface-2, the chosen one of a set. Drag to reorder stays, by the handle at the row's left.
+- **Retime** is the action of a row that has a time: it asks, then discards the time, **a typed one included**, and starts the clock from zero. It clears a typed time because a typed time shadows the measurement (§3.5): kept, the row would show the old figure under a running clock. Like reset, it re-arms the pace alerts. _Continue timing_ (the old ▶ on a finished row, adding to its time) moves to the menu: it is the rarer correction, a stop pressed too early.
+- **Add operation is a quiet text button with its key**, not a full-width filled bar: it is not the view's main action during a run, and the filled ink belongs to Stop.
+- **Only the figures that count repaint.** The workspace used to `setState` itself four times a second while anything ran, rebuilding the header, every row and the list to move a few digits. Now each counting figure is a `LiveClock` (`live_clock.dart`) that rebuilds itself every 100 ms (a tenth, the finest unit shown, §7) while it runs; the rest rebuilds only when the data does. The pace alerts are checked by a timer of their own that rebuilds nothing. A widget test counts rebuilds over a second of ticks to hold this.
+- **On a short window Now timing scrolls with the list** rather than staying above it: pinned, it would leave the table no room below 640 px of body height.
+

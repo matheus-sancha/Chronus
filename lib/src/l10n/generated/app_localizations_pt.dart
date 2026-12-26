@@ -629,10 +629,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get shortcutsMove => 'Escolher a linha.';
 
   @override
-  String get shortcutsToggle => 'Iniciar ou pausar a linha escolhida.';
+  String get shortcutsToggle =>
+      'Iniciar ou pausar a linha escolhida. Sem nenhuma escolhida, a operação em Cronometrando agora.';
 
   @override
-  String get shortcutsStop => 'Parar a linha escolhida.';
+  String get shortcutsStop =>
+      'Parar a linha escolhida. Sem nenhuma escolhida, a operação em Cronometrando agora.';
 
   @override
   String get shortcutsClear => 'Desmarcar a linha escolhida.';
@@ -647,6 +649,83 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get lapNothingToStart => 'Não há mais nada para iniciar.';
+
+  @override
+  String get workspaceNowTiming => 'Cronometrando agora';
+
+  @override
+  String get workspaceNextUp => 'A seguir';
+
+  @override
+  String get workspacePausedLabel => 'Pausada';
+
+  @override
+  String workspaceSeveralRunning(int count) {
+    return '$count operações em andamento';
+  }
+
+  @override
+  String get workspaceSeveralRunningHint =>
+      'Escolha a linha de uma delas para controlá-la aqui.';
+
+  @override
+  String get workspaceAllTimed => 'Todas as operações têm tempo';
+
+  @override
+  String workspaceExpectedPace(String time, String pace) {
+    return 'Previsto $time · $pace';
+  }
+
+  @override
+  String get workspaceNoExpected => 'Sem tempo previsto';
+
+  @override
+  String get paceOnTrack => 'no ritmo';
+
+  @override
+  String get paceApproaching => 'perto do previsto';
+
+  @override
+  String get paceOver => 'acima do previsto';
+
+  @override
+  String get actionNextOperation => 'Próxima operação';
+
+  @override
+  String get actionTimeIt => 'Cronometrar';
+
+  @override
+  String get actionRetime => 'Recronometrar';
+
+  @override
+  String get actionContinueTiming => 'Continuar cronometrando';
+
+  @override
+  String get retimeConfirmTitle => 'Recronometrar operação';
+
+  @override
+  String retimeConfirmMessage(String name) {
+    return 'Descartar o tempo de $name, digitado ou medido, e cronometrar de novo do zero?';
+  }
+
+  @override
+  String get retimeConfirmAction => 'Recronometrar';
+
+  @override
+  String get workspaceColOperation => 'Operação';
+
+  @override
+  String get workspaceColMeasured => 'Medido';
+
+  @override
+  String get workspaceShortcutsHint =>
+      'Atalhos: Espaço próxima · Enter iniciar/pausar · S parar · A adicionar · F1 todos';
+
+  @override
+  String get shortcutsKeyA => 'A';
+
+  @override
+  String get shortcutsAdd => 'Adicionar uma operação.';
 
   @override
   String get snapshotsTitle => 'Cópias automáticas';

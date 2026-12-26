@@ -36,6 +36,11 @@ class ClearRowFocusIntent extends Intent {
   const ClearRowFocusIntent();
 }
 
+/// Open the operation picker, as the Add operation button does.
+class AddOperationIntent extends Intent {
+  const AddOperationIntent();
+}
+
 class ShowTimingShortcutsIntent extends Intent {
   const ShowTimingShortcutsIntent();
 }
@@ -62,6 +67,7 @@ const timingShortcuts = <ShortcutActivator, Intent>{
   SingleActivator(LogicalKeyboardKey.numpadEnter): ToggleFocusedRowIntent(),
   SingleActivator(LogicalKeyboardKey.keyS): StopFocusedRowIntent(),
   SingleActivator(LogicalKeyboardKey.escape): ClearRowFocusIntent(),
+  SingleActivator(LogicalKeyboardKey.keyA): AddOperationIntent(),
   SingleActivator(LogicalKeyboardKey.f1): ShowTimingShortcutsIntent(),
 };
 
@@ -91,6 +97,7 @@ Future<void> showTimingShortcuts(BuildContext context) {
                   keys: l10n.shortcutsKeyEnter, description: l10n.shortcutsToggle),
               _Shortcut(keys: l10n.shortcutsKeyS, description: l10n.shortcutsStop),
               _Shortcut(keys: l10n.shortcutsKeyEsc, description: l10n.shortcutsClear),
+              _Shortcut(keys: l10n.shortcutsKeyA, description: l10n.shortcutsAdd),
               const SizedBox(height: 12),
               Text(
                 l10n.shortcutsConcurrencyNote,

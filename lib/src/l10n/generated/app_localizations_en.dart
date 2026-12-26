@@ -625,10 +625,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shortcutsMove => 'Pick a row.';
 
   @override
-  String get shortcutsToggle => 'Start or pause the picked row.';
+  String get shortcutsToggle =>
+      'Start or pause the picked row. With none picked, the operation under Now timing.';
 
   @override
-  String get shortcutsStop => 'Stop the picked row.';
+  String get shortcutsStop =>
+      'Stop the picked row. With none picked, the operation under Now timing.';
 
   @override
   String get shortcutsClear => 'Clear the picked row.';
@@ -643,6 +645,83 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lapNothingToStart => 'Nothing left to start.';
+
+  @override
+  String get workspaceNowTiming => 'Now timing';
+
+  @override
+  String get workspaceNextUp => 'Next up';
+
+  @override
+  String get workspacePausedLabel => 'Paused';
+
+  @override
+  String workspaceSeveralRunning(int count) {
+    return '$count operations running';
+  }
+
+  @override
+  String get workspaceSeveralRunningHint =>
+      'Pick one of their rows to control it here.';
+
+  @override
+  String get workspaceAllTimed => 'Every operation has a time';
+
+  @override
+  String workspaceExpectedPace(String time, String pace) {
+    return 'Expected $time · $pace';
+  }
+
+  @override
+  String get workspaceNoExpected => 'No expected time';
+
+  @override
+  String get paceOnTrack => 'on pace';
+
+  @override
+  String get paceApproaching => 'nearly at expected';
+
+  @override
+  String get paceOver => 'over';
+
+  @override
+  String get actionNextOperation => 'Next operation';
+
+  @override
+  String get actionTimeIt => 'Time it';
+
+  @override
+  String get actionRetime => 'Retime';
+
+  @override
+  String get actionContinueTiming => 'Continue timing';
+
+  @override
+  String get retimeConfirmTitle => 'Retime operation';
+
+  @override
+  String retimeConfirmMessage(String name) {
+    return 'Discard the time of $name, typed or measured, and time it again from zero?';
+  }
+
+  @override
+  String get retimeConfirmAction => 'Retime';
+
+  @override
+  String get workspaceColOperation => 'Operation';
+
+  @override
+  String get workspaceColMeasured => 'Measured';
+
+  @override
+  String get workspaceShortcutsHint =>
+      'Shortcuts: Space next · Enter start/pause · S stop · A add · F1 all';
+
+  @override
+  String get shortcutsKeyA => 'A';
+
+  @override
+  String get shortcutsAdd => 'Add an operation.';
 
   @override
   String get snapshotsTitle => 'Automatic copies';

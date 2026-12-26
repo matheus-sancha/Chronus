@@ -83,6 +83,12 @@ void main() {
     List<OperationInstance> instances = const [],
     List<OperationTimeSegment> segments = const [],
   }) async {
+    // A window the size users run it at, not the 800 × 600 default: Windows
+    // never goes below 900 px wide (DESIGN.md §10.6).
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
     timing = _RecordingTiming(
       db: unusedDb,
       instances: instances,
@@ -169,11 +175,11 @@ void main() {
 
   testWidgets('Space still laps after clicking a row control', (tester) async {
     // The regression this guards: WidgetsApp maps Space to activating a focused
-    // button, so a ▶ that kept focus after a click would make the lap key
-    // silently re-start that operation instead of advancing the run.
+    // button, so a row's Time it that kept focus after a click would make the
+    // lap key silently re-start that operation instead of advancing the run.
     await pump(tester, ops: [op('a', 1), op('b', 2)]);
 
-    await tester.tap(find.byIcon(Icons.play_arrow).first);
+    await tester.tap(find.text('Time it').first);
     await tester.pumpAndSettle();
     expect(timing.calls, ['start:a']);
 
@@ -181,6 +187,8 @@ void main() {
     await tester.pump();
 
     // 'start:a' again would mean the button had focus and Space pressed it.
+    // (The fake records the call without starting anything, so Space still
+    // sees a as the first untimed operation and starts it once more.)
     expect(timing.calls, ['start:a', 'start:a']);
   });
 
