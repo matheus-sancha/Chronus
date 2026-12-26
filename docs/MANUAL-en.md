@@ -2,7 +2,7 @@
 
 **Time-study (cronoanálise) application for manufacturing engineers and technicians.**
 
-Internal preview · Covers the Windows build · [Versão em português](MANUAL-pt.md)
+For internal use · Covers the Windows build · [Versão em português](MANUAL-pt.md)
 
 ---
 
@@ -596,7 +596,7 @@ The same file is how you move data between machines: back up on one PC, copy the
 
 ## 17. Not built yet
 
-This is an internal preview. These are designed but not yet available:
+These are designed but not yet in this version:
 
 - **Video attachments** — photos work; video does not
 - **Cross-project comparison** — comparing studies works within one project (§13), not across projects

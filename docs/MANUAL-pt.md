@@ -2,7 +2,7 @@
 
 **Aplicativo de cronoanálise para engenheiros e técnicos de manufatura.**
 
-Prévia interna · Referente à versão Windows · [English version](MANUAL-en.md)
+Uso interno · Referente à versão Windows · [English version](MANUAL-en.md)
 
 ---
 
@@ -596,7 +596,7 @@ O arquivo é validado antes de qualquer coisa ser alterada, então um arquivo co
 
 ## 17. Ainda não disponível
 
-Esta é uma prévia interna. Os itens abaixo estão projetados mas ainda não disponíveis:
+Os itens abaixo estão projetados mas ainda não fazem parte desta versão:
 
 - **Anexos em vídeo** — fotos funcionam; vídeo não
 - **Comparação entre projetos** — comparar estudos funciona dentro de um projeto (seção 13), não entre projetos
