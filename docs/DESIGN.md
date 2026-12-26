@@ -3,7 +3,7 @@
 _Cronoanálise (time-study) application for manufacturing engineers and technicians, for on-the-floor process analysis and comparison._
 
 **Status:** in implementation — Phases 1–8 built (Foundations, Structure, Core, Analysis, Export, Windows operation, Sampling, Cross-study comparison). Phase 6 (Licensing) is **skipped on Windows** (§6); Windows operation (§10) is **complete**. Phases 7 and 8 are specified in §11 and shipped together (§11.11) in the `2026-07-29b` drop. **Phase 9 (Polish) is all that remains** before the full v1 that §8.3 gates the first public release on.
-**Last updated:** 2026-07-29
+**Last updated:** 2026-12-26
 
 This document is the shared-understanding snapshot from the design review. Every decision below was deliberately chosen (alternatives considered and rejected); the "Rationale / alternatives" notes record why so future changes are made with eyes open.
 
@@ -92,7 +92,7 @@ _Alternative rejected:_ three study modes (direct / standard-vs-actual / samplin
 
 **Pace alerts** — the reference standard is also watched live, not only reported afterwards.
 
-- An operation carrying a standard turns **amber** as it approaches and **red** once past it, and sounds two cues distinguished by **contour** (rising on approach, falling past) — contour survives a noisy floor and a cheap speaker, where two similar beeps would not. Operations **without** a standard are never coloured and never sound.
+- An operation carrying a standard turns **amber** (signal) as it approaches and **red** (danger) once past it (§7.1), and sounds two cues distinguished by **contour** (rising on approach, falling past) — contour survives a noisy floor and a cheap speaker, where two similar beeps would not. Operations **without** a standard are never coloured and never sound.
 - **Warning window = `min(30 s, 10 % of the standard)`.** The 30 s is a **cap, not a floor**, and that is the entire point. _A floor was rejected_: any operation shorter than the constant would then warn at or before its own start, and element-level cronoanálise operations are routinely under 30 s. As a cap the window is always a tenth of the operation, so it can never precede the start, while a two-hour operation still gets a tight "ready to press stop" cue rather than a distant schedule warning. **Do not flip this to a floor** without re-reading this bullet.
 - **Alerts are latched** — at most two sounds per operation — and the latch clears **only on reset**, the one control that actually zeroes the clock. Two consequences follow deliberately: resuming a finished overrun is **silent** (the crossing already happened), and the first evaluation after mount records state **without sounding**, so returning from the report or relaunching never replays a crossing that occurred off-screen. At most one sound per frame, "over" outranking "approaching", so the simultaneous crossings this app exists to capture produce one alert rather than a burst.
 - **Colour is not latched** and is not mutable — it reflects observed-vs-reference for running *and* finished operations, so a missed or silenced cue still leaves a trace and a finished study can be scanned for overruns at a glance.
@@ -193,6 +193,29 @@ The knock-on effect is that **Phase 6 of §8.2 largely evaporates on Windows**: 
 - **Time storage:** integer **milliseconds** (from timestamps — exact).
 - **Entry/display units:** **seconds** (default) + **decimal minutes**. (Centesimal minute not needed.)
 - **Reports** use a **dynamic `HH:MM:SS.D`** format — tenths of a second, collapsing leading empty units (e.g. `4.3`, `1:15.2`, `1:02:05.4`).
+
+### 7.1 Look _(2026-12-26)_
+
+The app wears the **MS Engineering Labs** light theme, the look FlowMap ships, so the tools a colleague moves between read as one family. Values live in `lib/src/app/tokens.dart`; `lib/src/app/theme.dart` puts them in Material's roles.
+
+| Token | Value | Used for |
+|---|---|---|
+| ground | `#f6f7f8` | the page |
+| surface | `#ffffff` | cards, dialogs, menus, inputs, the running row |
+| surface-2 | `#eceef0` | the chosen one of a set |
+| line | `#d6dade` | hairlines |
+| ink | `#0f1113` | text; the fill of a view's one main button |
+| ink-muted | `#58616b` | secondary text |
+| danger | `#b3261e` | errors, destructive actions, **unproductive**, a time past its standard |
+| gain | `#167346` | **productive**, a figure that improved, an adequate sample |
+| signal | `#a07f00` | **setup**, a time approaching its standard |
+
+- **Every colour is written, none derived.** The first theme was `ColorScheme.fromSeed` on a placeholder teal, which tinted every surface and let Material invent a secondary and tertiary nobody chose. With a neutral brand, the only hues on screen are ones that mean something.
+- **Inter for every word and number**, bundled (`assets/fonts/InterVariable.ttf`, OFL, licence beside it) so the look does not depend on what a PC has installed. Every text role has **tabular figures**, so a column of times lines up without each table asking.
+- **2 px corners** on everything that has one. **Layers are told apart by a hairline or a step in the surface, never a shadow**: elevation is off component by component, and a figure strip is divided by hairlines rather than set on grey cards.
+- **A category is a small square** in its colour beside a name — never a circle or a check, which read as a state. The category colours are the three tokens above everywhere they are drawn on screen. **The exports keep their own colours** (amber `#f59e0b`, green `#16a34a`, red `#dc2626`): a printed report is not the screen, and changing it is not part of the look.
+- **Light only.** A dark theme is not designed yet; the old one followed the OS and was still the teal seed, so it was removed rather than left to bring the teal back on a PC set to dark mode.
+- **The mark** is a stopwatch drawn as a C: a three-quarter ring open at the top right, a crown, and a hand from the hub into the opening. It is drawn from geometry (`lib/src/app/chronus_mark.dart`, `ChronusMark`) rather than bundled as an image, so one source gives the ink mark beside the word "Chronus" and the Windows icon: the light mark on an ink rounded square, at 16, 24, 32, 48 and 256 px, written by `test/generate_app_icon.dart`. The window title stays "Chronus".
 
 ---
 

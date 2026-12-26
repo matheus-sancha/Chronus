@@ -134,32 +134,27 @@ void main() {
     await tester.runAsync(() async {
       await _outDir.create(recursive: true);
       // The test environment ships no real font, so text would render as
-      // placeholder boxes and the sample would be useless for eyeballing.
-      for (final path in const [
-        r'C:\Windows\Fonts\segoeui.ttf',
-        '/System/Library/Fonts/Helvetica.ttc',
-      ]) {
-        final font = File(path);
-        if (!font.existsSync()) continue;
-        final loader = FontLoader('Roboto')
-          ..addFont(Future.value(font.readAsBytesSync().buffer.asByteData()));
-        await loader.load();
-        break;
-      }
+      // placeholder boxes and the sample would be useless for eyeballing. The
+      // app's own font is bundled, so the sample draws in what ships.
+      final loader = FontLoader('Inter')
+        ..addFont(Future.value(File('assets/fonts/InterVariable.ttf')
+            .readAsBytesSync()
+            .buffer
+            .asByteData()));
+      await loader.load();
     });
 
     Future<void> shot(
       String name,
       TimeStudyReport report, {
       required Size size,
-      bool dark = false,
       bool inListView = false,
     }) async {
       await tester.binding.setSurfaceSize(size);
       final key = GlobalKey();
       // The real app theme, so the render reflects what ships — the hatch fill
       // in particular is drawn in the surface colour.
-      final theme = dark ? ChronusTheme.dark() : ChronusTheme.light();
+      final theme = ChronusTheme.light();
       await tester.pumpWidget(MaterialApp(
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -169,8 +164,7 @@ void main() {
           body: Center(
             child: RepaintBoundary(
               key: key,
-              // Opaque, or the PNG comes out transparent and dark mode looks
-              // identical to light.
+              // Opaque, or the PNG comes out transparent.
               child: ColoredBox(
                 color: theme.colorScheme.surface,
                 child: inListView
@@ -195,8 +189,7 @@ void main() {
       ));
       // pump, not pumpAndSettle: the chart is static, and the Tooltips keep
       // pumpAndSettle spinning forever. The second pump advances past
-      // MaterialApp's AnimatedTheme lerp — without it a dark shot renders
-      // mid-transition, still holding the previous (light) theme.
+      // MaterialApp's AnimatedTheme lerp.
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
 
@@ -222,8 +215,6 @@ void main() {
     // just a standalone Center.
     await shot('gantt-in-listview', mixed,
         size: const Size(900, 400), inListView: true);
-    await shot('gantt-mixed-dark', mixed,
-        size: const Size(900, 400), dark: true);
     await shot('gantt-paper', _paper(), size: const Size(900, 320));
     // Below the 620 px minimum the chart should scroll, not compress.
     await shot('gantt-narrow', mixed, size: const Size(420, 400));

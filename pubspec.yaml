@@ -97,6 +97,15 @@ flutter:
   #   dart run tool/generate_alert_sounds.dart
   assets:
     - assets/sounds/
+    # Inter's OFL licence ships with the font it covers (DESIGN.md §7.1).
+    - assets/fonts/LICENSE-Inter.txt
+
+  # Every word and number on screen is set in Inter, bundled so the look does
+  # not depend on what a PC has installed (DESIGN.md §7.1).
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/InterVariable.ttf
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

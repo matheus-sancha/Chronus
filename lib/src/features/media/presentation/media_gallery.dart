@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart' as p;
 
+import '../../../app/tokens.dart';
 import '../../../common/confirm_dialog.dart';
 import '../../../data/database/database.dart';
 import '../../../data/database/enums.dart';
@@ -101,7 +102,7 @@ class _MediaGalleryScreen extends ConsumerWidget {
                 return InkWell(
                   onTap: () => _viewPhoto(context, ref, media, path),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: Radii.all,
                     child: Image.file(File(path), fit: BoxFit.cover),
                   ),
                 );
