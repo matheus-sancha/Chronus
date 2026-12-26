@@ -6,16 +6,15 @@ import '../../../common/duration_format.dart';
 import '../../../data/database/database.dart';
 import '../../../data/database/enums.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import '../../catalog/application/catalog_providers.dart';
 import '../../catalog/presentation/classification_labels.dart';
 import '../../export/presentation/export_button.dart';
 import '../../media/application/media_providers.dart';
 import '../../media/presentation/media_gallery.dart';
-import '../../studies/application/studies_providers.dart';
 import '../../studies/application/timing_model.dart';
 import '../../studies/application/timing_providers.dart';
 import '../../studies/presentation/study_header.dart';
 import '../application/time_study_report.dart';
+import '../application/time_study_report_providers.dart';
 import 'timeline_gantt.dart';
 
 /// Time Study report: it leads with the finding (how much of the work adds
@@ -45,30 +44,14 @@ class TimeStudyReportScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final operations = ref.watch(studyOperationsProvider(studyId)).value ??
-        const <StudyOperation>[];
-    final resolvedId = observationId ??
-        ref.watch(observationProvider(studyId)).value?.id;
-    final instances = resolvedId == null
-        ? const <OperationInstance>[]
-        : (ref.watch(operationInstancesProvider(resolvedId)).value ??
-            const <OperationInstance>[]);
-    final segments = resolvedId == null
-        ? const <OperationTimeSegment>[]
-        : (ref.watch(operationSegmentsProvider(resolvedId)).value ??
-            const <OperationTimeSegment>[]);
-    final study = ref.watch(studyByIdProvider(studyId)).value;
-    final subtypes = ref.watch(subtypesProvider).value ?? const [];
+    // Built where Export on the Timing tab builds it too (DESIGN.md §12.3).
+    final data = ref.watch(timeStudyReportProvider(
+        (studyId: studyId, observationId: observationId)));
+    final study = data.study;
+    final report = data.report;
+    final timing = data.timing;
     final mediaCounts =
         ref.watch(operationMediaCountsProvider).value ?? const <String, int>{};
-
-    final timing = timingByOperation(instances: instances, segments: segments);
-    final report = buildTimeStudyReport(
-      operations: operations,
-      timing: timing,
-      subtypeById: {for (final s in subtypes) s.id: s},
-      segments: segments,
-    );
 
     return Scaffold(
       appBar: StudyHeader(

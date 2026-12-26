@@ -169,6 +169,87 @@ void main() {
     });
   });
 
+  // What the workspace's "Now timing" area shows (DESIGN.md §12.5). Pure, like
+  // the lap rule beside it, and it has to agree with that rule: the big clock
+  // and the key under the analyst's thumb must name the same operation.
+  group('now timing (pure)', () {
+    StudyOperation op(String id, double order) => StudyOperation(
+          id: id,
+          studyId: 's',
+          orderIndex: order,
+          name: id,
+          category: OperationCategory.productive,
+          isUnplanned: false,
+          createdAt: DateTime(2026),
+        );
+
+    OperationTiming running() => OperationTiming(
+        instance: _inst(), segments: [_seg(0, null)]);
+    OperationTiming paused() =>
+        OperationTiming(instance: _inst(), segments: [_seg(0, 100)]);
+    OperationTiming done() => OperationTiming(
+        instance: _inst(completed: DateTime(2026)), segments: [_seg(0, 100)]);
+
+    final a = op('a', 1), b = op('b', 2), c = op('c', 3);
+
+    String? idOf(NowTiming now) => switch (now) {
+          NowOne(:final studyOperationId) => 'one:$studyOperationId',
+          NowNextUp(:final studyOperationId) => 'next:$studyOperationId',
+          NowSeveral(:final count) => 'several:$count',
+          NowFinished() => 'finished',
+        };
+
+    test('the one running operation', () {
+      expect(
+          idOf(nowTimingFor(
+              ops: [a, b, c], timing: {'a': done(), 'b': running()})),
+          'one:b');
+    });
+
+    test('with nothing running, the operation the lap key would start', () {
+      expect(idOf(nowTimingFor(ops: [a, b, c], timing: {'a': done()})),
+          'next:b');
+    });
+
+    test('a lone paused operation stays in front of the analyst', () {
+      expect(
+          idOf(nowTimingFor(
+              ops: [a, b, c], timing: {'a': done(), 'b': paused()})),
+          'one:b');
+    });
+
+    test('two running and nothing picked names neither', () {
+      expect(
+          idOf(nowTimingFor(
+              ops: [a, b, c], timing: {'a': running(), 'c': running()})),
+          'several:2');
+    });
+
+    test('picking one of two running timers puts it in front', () {
+      expect(
+          idOf(nowTimingFor(
+              ops: [a, b, c],
+              timing: {'a': running(), 'c': running()},
+              pickedId: 'c')),
+          'one:c');
+    });
+
+    test('a picked row that is not being timed changes nothing', () {
+      expect(
+          idOf(nowTimingFor(
+              ops: [a, b, c],
+              timing: {'a': running(), 'b': done()},
+              pickedId: 'b')),
+          'one:a');
+    });
+
+    test('everything timed is finished', () {
+      expect(
+          idOf(nowTimingFor(ops: [a, b], timing: {'a': done(), 'b': done()})),
+          'finished');
+    });
+  });
+
   group('timing engine (db)', () {
     late AppDatabase db;
     late StudyOperationRepository sequence;
