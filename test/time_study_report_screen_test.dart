@@ -79,8 +79,12 @@ void main() {
     ),
   ];
 
-  Future<void> pumpReport(WidgetTester tester, List<Spec> specs) async {
-    tester.view.physicalSize = const Size(1440, 1400);
+  Future<void> pumpReport(
+    WidgetTester tester,
+    List<Spec> specs, {
+    Size size = const Size(1440, 1400),
+  }) async {
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
@@ -286,5 +290,21 @@ void main() {
     }
     expect(find.text('Clamp part'), findsWidgets);
     expect(find.text('Walk to rack'), findsWidgets);
+  });
+
+  testWidgets('a narrow window stacks the headline and wraps the figures', (
+    tester,
+  ) async {
+    // 600 px is the drawer layout's width (DESIGN.md §12.4). A row that does
+    // not fit raises an overflow error, which fails the test.
+    await pumpReport(tester, withWaste, size: const Size(600, 1600));
+
+    // The bar and its legend go under the whole finding, waste line and all.
+    final finding = tester.getBottomLeft(
+      find.text('Largest waste: Waiting · 15.0'),
+    );
+    final legend = tester.getTopLeft(find.text('Setup 20.0 · 20.0%'));
+    expect(legend.dy, greaterThan(finding.dy));
+    expect(tester.takeException(), isNull);
   });
 }
