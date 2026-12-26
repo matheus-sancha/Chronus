@@ -2,12 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/tokens.dart';
 import '../../../common/confirm_dialog.dart';
 import '../../../common/duration_format.dart';
+import '../../../common/page_layout.dart';
 import '../../../data/database/database.dart';
 import '../../../data/database/enums.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../application/catalog_providers.dart';
+import 'category_filter.dart';
 import 'classification_labels.dart';
 
 class CatalogScreen extends ConsumerStatefulWidget {
@@ -28,7 +31,15 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
     final subtypeById = {for (final s in subtypes) s.id: s};
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.navCatalog)),
+      appBar: PageHeader(
+        path: [HeaderStep(l10n.navOperationCatalog)],
+        actions: [
+          FilledButton(
+            onPressed: () => context.push('/catalog/new'),
+            child: Text(l10n.catalogNewTitle),
+          ),
+        ],
+      ),
       body: operations.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Center(child: Text('$error')),
@@ -39,24 +50,50 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
           final filtered = _filter == null
               ? items
               : items.where((o) => o.category == _filter).toList();
-          return Column(
+          return ListView(
+            padding: PageHeader.bodyPadding,
             children: [
-              _FilterBar(
+              CategoryFilter(
                 selected: _filter,
                 onSelected: (c) => setState(() => _filter = c),
               ),
-              const Divider(height: 1),
-              Expanded(
-                child: ListView.builder(
-                  itemCount: filtered.length,
-                  itemBuilder: (context, index) {
-                    final op = filtered[index];
-                    return ListTile(
-                      title: Text(op.name),
-                      subtitle: Text(
-                        _subtitle(l10n, op, subtypeById[op.subtypeId]),
+              const SizedBox(height: 20),
+              PageTableHeader(
+                children: [
+                  const SizedBox(width: _swatchGutter),
+                  Expanded(child: Text(l10n.workspaceColOperation)),
+                  SizedBox(
+                    width: _referenceWidth,
+                    child: Text(l10n.colReference, textAlign: TextAlign.end),
+                  ),
+                  const SizedBox(width: _menuWidth),
+                ],
+              ),
+              for (final op in filtered)
+                PageRow(
+                  leading: SizedBox(
+                    width: _swatchGutter,
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: CategorySwatch(op.category),
+                    ),
+                  ),
+                  title: Text(op.name),
+                  subtitle: _subtitle(l10n, op, subtypeById[op.subtypeId]),
+                  trailing: [
+                    SizedBox(
+                      width: _referenceWidth,
+                      child: Text(
+                        op.referenceStandardMs == null
+                            ? '—'
+                            : formatHmsd(op.referenceStandardMs!),
+                        textAlign: TextAlign.end,
+                        style: const TextStyle(color: Palette.inkMuted),
                       ),
-                      trailing: PopupMenuButton<_Action>(
+                    ),
+                    SizedBox(
+                      width: _menuWidth,
+                      child: RowMenu<_Action>(
                         onSelected: (action) => switch (action) {
                           _Action.edit =>
                             context.push('/catalog/edit/${op.id}'),
@@ -73,22 +110,22 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                           ),
                         ],
                       ),
-                    );
-                  },
+                    ),
+                  ],
                 ),
-              ),
             ],
           );
         },
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => context.push('/catalog/new'),
-        tooltip: l10n.catalogNewTitle,
-        child: const Icon(Icons.add),
-      ),
     );
   }
 
+  // The table's fixed columns; the name takes what is left.
+  static const _swatchGutter = 18.0;
+  static const _referenceWidth = 120.0;
+  static const _menuWidth = 48.0;
+
+  /// The category in words and the subtype; the reference time has a column.
   String _subtitle(
     AppLocalizations l10n,
     CatalogOperation op,
@@ -96,9 +133,6 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
   ) {
     final parts = <String>[categoryLabel(l10n, op.category)];
     if (subtype != null) parts.add(subtypeName(l10n, subtype));
-    if (op.referenceStandardMs != null) {
-      parts.add(formatHmsd(op.referenceStandardMs!));
-    }
     return parts.join(' · ');
   }
 
@@ -111,39 +145,6 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
     );
     if (!confirmed) return;
     await ref.read(catalogRepositoryProvider).delete(op.id);
-  }
-}
-
-class _FilterBar extends StatelessWidget {
-  const _FilterBar({required this.selected, required this.onSelected});
-
-  final OperationCategory? selected;
-  final ValueChanged<OperationCategory?> onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      child: Row(
-        children: [
-          ChoiceChip(
-            label: Text(l10n.filterAll),
-            selected: selected == null,
-            onSelected: (_) => onSelected(null),
-          ),
-          for (final c in OperationCategory.values) ...[
-            const SizedBox(width: 8),
-            ChoiceChip(
-              label: Text(categoryLabel(l10n, c)),
-              selected: selected == c,
-              onSelected: (_) => onSelected(c),
-            ),
-          ],
-        ],
-      ),
-    );
   }
 }
 

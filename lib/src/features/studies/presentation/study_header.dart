@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../common/page_layout.dart';
 import '../../../data/database/enums.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../projects/application/projects_providers.dart';
 import '../application/studies_providers.dart';
 import '../application/timing_providers.dart';
+import 'study_edit_screen.dart';
 
 /// The pages of a study, reached through [StudyHeader]'s tabs.
 enum StudyTab { timing, report, sampling }
@@ -72,40 +74,18 @@ class StudyHeader extends ConsumerWidget implements PreferredSizeWidget {
         : '$base/tests/$observationId';
     final sampling = study?.type == StudyType.samplingStudy;
 
-    final muted = theme.textTheme.titleSmall?.copyWith(
-      color: scheme.onSurfaceVariant,
-      fontWeight: FontWeight.w400,
-    );
-    final strong = theme.textTheme.titleSmall?.copyWith(
-      color: scheme.onSurface,
-      fontWeight: FontWeight.w600,
-    );
-
-    // Every step yields room rather than overflowing; the names ellipsize.
-    Widget separator() => Flexible(
-      child: Text('  /  ', style: muted, maxLines: 1, softWrap: false),
-    );
-    final crumbs = Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        _Crumb(
-          label: project?.name ?? '',
-          style: muted,
-          onTap: () => context.go('/projects/$projectId'),
-        ),
-        separator(),
-        _Crumb(
-          label: study?.name ?? '',
-          style: test == null ? strong : muted,
-          // Back to the study's tests from inside one of them.
-          onTap: test == null ? null : () => context.go(base),
-        ),
-        if (test != null) ...[
-          separator(),
-          _Crumb(label: l10n.testLabel(test.sequenceIndex + 1), style: strong),
-        ],
-      ],
-    );
+    final crumbs = HeaderPath([
+      HeaderStep(
+        project?.name ?? '',
+        onTap: () => context.go('/projects/$projectId'),
+      ),
+      // Back to the study's tests from inside one of them.
+      HeaderStep(
+        study?.name ?? '',
+        onTap: test == null ? null : () => context.go(base),
+      ),
+      if (test != null) HeaderStep(l10n.testLabel(test.sequenceIndex + 1)),
+    ]);
 
     final tabs = <Widget>[
       if (study != null) ...[
@@ -136,7 +116,12 @@ class StudyHeader extends ConsumerWidget implements PreferredSizeWidget {
     ];
     final trailing = <Widget>[
       TextButton(
-        onPressed: study == null ? null : () => context.push('$base/edit'),
+        onPressed: study == null
+            ? null
+            : () => context.push(
+                '$base/edit',
+                extra: StudyEditScreen.fromStudyHeader,
+              ),
         child: Text(l10n.studyEditTitle),
       ),
       ...actions,
@@ -185,35 +170,6 @@ class StudyHeader extends ConsumerWidget implements PreferredSizeWidget {
           ),
           const Divider(height: 1),
         ],
-      ),
-    );
-  }
-}
-
-/// One step of the path; a link when it has somewhere to go.
-class _Crumb extends StatelessWidget {
-  const _Crumb({required this.label, required this.style, this.onTap});
-
-  final String label;
-  final TextStyle? style;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Text(
-      label,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: style,
-    );
-    final onTap = this.onTap;
-    // Weighted above the separators, which are only ever a few pixels wide.
-    if (onTap == null) return Flexible(flex: 10, child: text);
-    return Flexible(
-      flex: 10,
-      child: Semantics(
-        link: true,
-        child: InkWell(onTap: onTap, child: text),
       ),
     );
   }

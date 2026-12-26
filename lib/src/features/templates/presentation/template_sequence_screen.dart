@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/tokens.dart';
 import '../../../common/duration_format.dart';
+import '../../../common/page_layout.dart';
 import '../../../data/database/database.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../catalog/presentation/classification_labels.dart';
@@ -22,15 +24,26 @@ class TemplateSequenceScreen extends ConsumerWidget {
     final operations = ref.watch(templateOperationsProvider(templateId));
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(template.value?.name ?? l10n.navTemplates),
+      appBar: PageHeader(
+        path: [
+          HeaderStep(
+            l10n.navStudyTemplates,
+            onTap: () => context.go('/templates'),
+          ),
+          HeaderStep(template.value?.name ?? ''),
+        ],
         actions: [
-          IconButton(
-            icon: const Icon(Icons.play_circle_outline),
-            tooltip: l10n.createStudyAction,
+          TextButton(
             onPressed: template.hasValue
                 ? () => instantiateTemplateFlow(context, ref, template.value!)
                 : null,
+            child: Text(l10n.createStudyAction),
+          ),
+          // Building the sequence is what this page is for, so adding to it is
+          // the main action, where the floating button was (issue #34).
+          FilledButton(
+            onPressed: () => _addOperation(context, ref),
+            child: Text(l10n.addOperationTitle),
           ),
         ],
       ),
@@ -43,6 +56,7 @@ class TemplateSequenceScreen extends ConsumerWidget {
           }
           return ReorderableListView.builder(
             buildDefaultDragHandles: false,
+            padding: PageHeader.bodyPadding,
             itemCount: items.length,
             onReorderItem: (oldIndex, newIndex) {
               final ids = items.map((e) => e.id).toList();
@@ -52,30 +66,42 @@ class TemplateSequenceScreen extends ConsumerWidget {
             },
             itemBuilder: (context, index) {
               final op = items[index];
-              return ListTile(
+              return PageRow(
                 key: ValueKey(op.id),
-                leading: ReorderableDragStartListener(
-                  index: index,
-                  child: const Icon(Icons.drag_handle),
+                // The Timing table's handle and square.
+                leading: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ReorderableDragStartListener(
+                      index: index,
+                      child: const SizedBox(
+                        width: 28,
+                        child: Icon(
+                          Icons.drag_indicator,
+                          size: 18,
+                          color: Palette.line,
+                        ),
+                      ),
+                    ),
+                    CategorySwatch(op.category),
+                    const SizedBox(width: 10),
+                  ],
                 ),
                 title: Text(op.name),
-                subtitle: Text(_subtitle(l10n, op)),
-                trailing: IconButton(
-                  icon: const Icon(Icons.remove_circle_outline),
-                  tooltip: l10n.actionDelete,
-                  onPressed: () => ref
-                      .read(templateRepositoryProvider)
-                      .removeOperation(op.id),
-                ),
+                subtitle: _subtitle(l10n, op),
+                trailing: [
+                  IconButton(
+                    icon: const Icon(Icons.close, color: Palette.inkMuted),
+                    tooltip: l10n.actionDelete,
+                    onPressed: () => ref
+                        .read(templateRepositoryProvider)
+                        .removeOperation(op.id),
+                  ),
+                ],
               );
             },
           );
         },
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => _addOperation(context, ref),
-        tooltip: l10n.addOperationTitle,
-        child: const Icon(Icons.add),
       ),
     );
   }

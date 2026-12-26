@@ -105,11 +105,11 @@ Igual ou acima de 100 % significa que o padrão foi atingido ou superado.
 
 ## 4. Projetos
 
-A tela inicial. Crie um projeto com o botão **+** e abra-o para adicionar estudos.
+A tela inicial. Crie um projeto com **Novo projeto**, no canto superior direito, e abra-o para adicionar estudos.
 
 ![Tela de Projetos](manual/images/projects-pt.png)
 
-Use o menu da linha para renomear ou excluir. Excluir um projeto exclui junto os estudos dele.
+Use o menu **⋯** da linha para renomear ou excluir. Excluir um projeto exclui junto os estudos dele; dentro de um projeto, **Excluir projeto** fica no menu **⋯** do canto superior direito.
 
 **A barra lateral**, à esquerda, é por onde você navega. No alto, escolha o projeto; abaixo ficam os estudos dele, com **+** para começar um novo, e **Comparar estudos**. Embaixo ficam Todos os projetos, o catálogo de operações, os modelos de estudo, as Configurações e quando o banco de dados foi copiado automaticamente pela última vez. Arraste a borda direita da barra para deixá-la mais larga ou mais estreita; clique duas vezes na borda para voltar ao tamanho original. Numa tela estreita ela se recolhe atrás do botão de menu, no alto à esquerda.
 
@@ -127,9 +127,9 @@ Se você esvaziar o catálogo de propósito, o Chronus não o preenche de novo n
 
 ![Tela do Catálogo](manual/images/catalog-pt.png)
 
-Cada item tem **nome**, **categoria** (e subtipo, se for improdutivo) e um **tempo de referência** opcional. Os botões no topo filtram por categoria. O botão **+** cria um item; o menu **⋮** de cada linha edita ou exclui.
+Cada item tem **nome**, **categoria** (e subtipo, se for improdutivo) e um **tempo de referência** opcional. Os botões no topo filtram por categoria. **Nova operação**, no canto superior direito, cria um item; o menu **⋯** de cada linha edita ou exclui.
 
-A segunda linha de cada item mostra `Categoria · tempo de referência`. Um item sem tempo de referência mostra apenas a categoria.
+A segunda linha de cada item mostra a categoria, e o subtipo quando houver. O tempo de referência tem coluna própria, à direita; um item sem ele mostra um traço.
 
 ---
 
@@ -341,7 +341,7 @@ Escolha **Tipo de estudo → Estudo por Amostragem** ao criar o estudo, ou mude 
 
 Abrir um Estudo por Amostragem mostra os **Testes**, não a tela de cronometragem.
 
-Cada linha é uma passagem pela sequência: o número, quando foi cronometrado e quantas operações ele cobriu (*3 de 7 cronometradas*, ou *Nada cronometrado ainda*). **Novo teste** cria mais um. Toque em qualquer teste para abrir nele a tela da seção 6 — sem mudança nenhuma, incluindo o Espaço e os alertas de ritmo.
+Cada linha é uma passagem pela sequência: o número, quando foi cronometrado e quantas operações ele cobriu (*3 de 7 cronometradas*, ou *Nada cronometrado ainda*). **Novo teste**, no canto superior direito, cria mais um. Toque em qualquer teste para abrir nele a tela da seção 6 — sem mudança nenhuma, incluindo o Espaço e os alertas de ritmo.
 
 Um Estudo de Tempo é a mesma coisa com um teste só, então ele pula esta tela e abre direto a tela de cronometragem.
 
@@ -391,7 +391,7 @@ No topo, em palavras:
 | **Ainda não há testes suficientes para julgar** | Alguma operação tem menos de duas leituras, então não há dispersão de onde extrapolar |
 | **Nada cronometrado ainda** | Nenhuma operação tem leitura em nenhum teste |
 
-Ao lado: os seus critérios (*95% de confiança · ±5%*), quantos testes você já fez e — quando está faltando — **Determinado por: _operação_**.
+Junto dele: os seus critérios (*95% de confiança · ±5%*), quantos testes você já fez e — quando está faltando — **Determinado por: _operação_**.
 
 **Essa última linha é o ponto.** Os testes são feitos pela sequência inteira; não dá para acrescentar testes para uma operação só. Cada operação é julgada pelas suas próprias leituras, não pelo número de testes: uma incluída no teste 5 de 8 tem quatro leituras, e são elas que contam. Então a operação mais longe do seu próprio n decide a resposta do estudo, e nomeá-la transforma o veredito em instrução — *mais quatro testes, e a Inspeção é quem precisa deles* — em vez de uma nota.
 
@@ -432,7 +432,7 @@ Toque numa leitura para excluí-la ou trazê-la de volta.
 
 ## 13. Comparando estudos
 
-A mudança funcionou? Abra um projeto e aperte **Comparar estudos** na barra superior, marque dois ou mais estudos, e o Chronus os coloca lado a lado.
+A mudança funcionou? Abra um projeto e aperte **Comparar estudos** no topo da página (ou na barra lateral), escolha dois ou mais estudos, e o Chronus os coloca lado a lado.
 
 Os estudos são relacionados **pelas operações de catálogo que têm em comum**. Uma operação criada na hora dentro de um estudo não tem com o que ser relacionada, e é por isso que montar a sequência a partir do catálogo (seção 5) é o que torna uma comparação possível depois.
 
@@ -526,7 +526,7 @@ O **PDF** começa pelas seções agregadas e termina com **Testes em detalhe** �
 
 ### Uma comparação
 
-Pela tela de comparação (seção 13). Aqui os formatos também se dividem por finalidade:
+Com **Exportar**, no canto superior direito da tela de comparação (seção 13). Aqui os formatos também se dividem por finalidade:
 
 - **PDF** — a matriz lado a lado, em paisagem, com o `n` e a contagem de ocorrências em cada número.
 - **XLSX** — plano, uma linha por operação × estudo, com uma coluna **Occurrences**. As operações que ficaram de fora ganham uma aba **Unmatched** própria, em vez de uma observação no pé da planilha, porque uma observação no pé da planilha é a primeira coisa que se perde num filtro.
@@ -538,6 +538,8 @@ O arquivo é nomeado pelo **projeto** e datado de hoje, não por nenhum estudo d
 ## 16. Configurações, backup e restauração
 
 ![Tela de configurações](manual/images/settings-pt.png)
+
+Em **Geral**:
 
 - **Idioma** — português, inglês ou espanhol. *Padrão do sistema* segue o Windows.
 - **Analista padrão** — preenche automaticamente o campo Analista em estudos novos.

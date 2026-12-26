@@ -64,7 +64,8 @@ class _DurationInputState extends State<DurationInput> {
 
   Widget _segment(TextEditingController controller, String hint, int maxLen) {
     return SizedBox(
-      width: 48,
+      // Two digits in Inter clear the field's own padding at 56, not at 48.
+      width: 56,
       child: TextField(
         controller: controller,
         textAlign: TextAlign.center,

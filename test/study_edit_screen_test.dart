@@ -1,8 +1,11 @@
+import 'package:chronus/src/common/page_layout.dart';
 import 'package:chronus/src/data/database/database.dart';
 import 'package:chronus/src/data/database/enums.dart';
+import 'package:chronus/src/features/projects/application/projects_providers.dart';
 import 'package:chronus/src/features/studies/application/studies_providers.dart';
 import 'package:chronus/src/features/studies/data/study_repository.dart';
 import 'package:chronus/src/features/studies/presentation/study_edit_screen.dart';
+import 'package:chronus/src/features/studies/presentation/study_header.dart';
 import 'package:chronus/src/l10n/generated/app_localizations.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
@@ -32,9 +35,13 @@ void main() {
     updatedAt: DateTime(2026, 7, 27),
   );
 
-  Future<_RecordingRepository> pump(WidgetTester tester, Study study) async {
+  Future<_RecordingRepository> pump(
+    WidgetTester tester,
+    Study study, {
+    GoRouter? router,
+  }) async {
     final repository = _RecordingRepository(unusedDb);
-    final router = GoRouter(
+    router ??= GoRouter(
       initialLocation: '/edit',
       routes: [
         GoRoute(
@@ -58,6 +65,17 @@ void main() {
             'study-1',
           ).overrideWith((ref) => Stream.value(study)),
           processTypeOptionsProvider.overrideWith((ref) => Stream.value([])),
+          // The header names the project the study is in.
+          projectByIdProvider('p1').overrideWith(
+            (ref) => Stream.value(
+              Project(
+                id: 'p1',
+                name: 'Line 2',
+                createdAt: DateTime(2026, 7, 27),
+                updatedAt: DateTime(2026, 7, 27),
+              ),
+            ),
+          ),
         ],
         child: MaterialApp.router(
           routerConfig: router,
@@ -106,6 +124,96 @@ void main() {
       expect(find.text('Enter a whole number of 1 or more'), findsOneWidget);
     }
     expect(repository.saved, isNull);
+  });
+
+  /// Leaving Edit study without saving lands where Save does: on the page it
+  /// was pushed from (§12.6), as the back arrow it replaced did.
+  group('leaving without saving', () {
+    const base = '/projects/p1/studies/study-1';
+
+    /// The app's routes for a study, as the router names them, each page a
+    /// stand-in but for the real study header, which pushes Edit study from
+    /// inside the study.
+    GoRouter studyRouter(String initialLocation) {
+      Widget studyPage(StudyTab tab, String body) => Scaffold(
+        appBar: StudyHeader(projectId: 'p1', studyId: 'study-1', tab: tab),
+        body: Text(body),
+      );
+      return GoRouter(
+        initialLocation: initialLocation,
+        routes: [
+          GoRoute(
+            path: '/projects/:projectId',
+            builder: (context, _) => Scaffold(
+              body: TextButton(
+                // As a new study flows straight into the form.
+                onPressed: () => context.push('$base/edit'),
+                child: const Text('Project page'),
+              ),
+            ),
+            routes: [
+              GoRoute(
+                path: 'studies/:studyId',
+                builder: (_, _) => studyPage(StudyTab.timing, 'Timing page'),
+                routes: [
+                  GoRoute(
+                    path: 'edit',
+                    builder: (_, state) => StudyEditScreen.fromRoute(state),
+                  ),
+                  GoRoute(
+                    path: 'sampling-report',
+                    builder: (_, _) =>
+                        studyPage(StudyTab.sampling, 'Sampling page'),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      );
+    }
+
+    Finder studyStep() => find.descendant(
+      of: find.byType(PageHeader),
+      matching: find.text('Bracket weld'),
+    );
+
+    Future<void> openFromSamplingTab(WidgetTester tester) async {
+      await pump(tester, study(), router: studyRouter('$base/sampling-report'));
+      expect(find.text('Sampling page'), findsOneWidget);
+      await tester.tap(find.widgetWithText(TextButton, 'Edit study'));
+      await tester.pumpAndSettle();
+      expect(find.text('Sampling page'), findsNothing);
+    }
+
+    testWidgets('the study step returns to the tab it was opened from', (
+      tester,
+    ) async {
+      await openFromSamplingTab(tester);
+      await tester.tap(studyStep());
+      await tester.pumpAndSettle();
+      expect(find.text('Sampling page'), findsOneWidget);
+    });
+
+    testWidgets('Cancel returns to the tab it was opened from', (
+      tester,
+    ) async {
+      await openFromSamplingTab(tester);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(find.text('Sampling page'), findsOneWidget);
+    });
+
+    testWidgets('opened from the project, the study step goes to the study', (
+      tester,
+    ) async {
+      await pump(tester, study(), router: studyRouter('/projects/p1'));
+      await tester.tap(find.text('Project page'));
+      await tester.pumpAndSettle();
+      await tester.tap(studyStep());
+      await tester.pumpAndSettle();
+      expect(find.text('Timing page'), findsOneWidget);
+    });
   });
 }
 
