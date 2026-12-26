@@ -19,16 +19,19 @@ import 'app_shell.dart';
 
 part 'router.g.dart';
 
-/// The app router. Two top-level branches (Projects, Settings) live inside a
-/// stateful shell so each keeps its own navigation stack.
+/// The app router. Four top-level branches (Projects, Catalog, Templates,
+/// Settings) live inside a stateful shell so each keeps its own navigation
+/// stack; the sidebar reaches all four (DESIGN.md §12).
 @Riverpod(keepAlive: true)
 GoRouter router(Ref ref) {
   final router = GoRouter(
     initialLocation: '/projects',
     routes: [
       StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) =>
-            AppShell(navigationShell: navigationShell),
+        builder: (context, state, navigationShell) => AppShell(
+          navigationShell: navigationShell,
+          location: state.uri,
+        ),
         branches: [
           StatefulShellBranch(
             routes: [

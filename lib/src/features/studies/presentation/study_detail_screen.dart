@@ -26,6 +26,7 @@ import '../application/timing_model.dart';
 import '../application/timing_providers.dart';
 import '../data/study_operation_repository.dart';
 import '../data/timing_repository.dart';
+import 'study_header.dart';
 import 'test_list.dart';
 import 'study_formatting.dart';
 import 'timing_shortcuts.dart';
@@ -49,43 +50,12 @@ class StudyDetailScreen extends ConsumerWidget {
     final studyAsync = ref.watch(studyByIdProvider(studyId));
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(studyAsync.value?.name ?? ''),
+      // The reports are tabs of this header now, not icons in it (§12.3).
+      appBar: StudyHeader(
+        projectId: projectId,
+        studyId: studyId,
+        tab: StudyTab.timing,
         actions: [
-          // Both study types report now; which report differs (§11.6).
-          if (studyAsync.hasValue)
-            IconButton(
-              icon: const Icon(Icons.assessment_outlined),
-              tooltip: studyAsync.value!.type == StudyType.samplingStudy
-                  ? l10n.samplingReportTitle
-                  : l10n.reportTitle,
-              onPressed: () => context.push(
-                studyAsync.value!.type == StudyType.samplingStudy
-                    ? '/projects/$projectId/studies/$studyId/sampling-report'
-                    : '/projects/$projectId/studies/$studyId/report',
-              ),
-            ),
-          IconButton(
-            icon: const Icon(Icons.bookmark_add_outlined),
-            tooltip: l10n.saveAsTemplateAction,
-            onPressed: studyAsync.hasValue
-                ? () => _saveAsTemplate(context, ref, studyAsync.value!.name)
-                : null,
-          ),
-          IconButton(
-            icon: const Icon(Icons.edit_outlined),
-            tooltip: l10n.studyEditTitle,
-            onPressed: studyAsync.hasValue
-                ? () => context.push('/projects/$projectId/studies/$studyId/edit')
-                : null,
-          ),
-          IconButton(
-            icon: const Icon(Icons.delete_outline),
-            tooltip: l10n.actionDelete,
-            onPressed: studyAsync.hasValue
-                ? () => _deleteStudy(context, ref, studyAsync.value!.name)
-                : null,
-          ),
           // What makes the F1 sheet discoverable. An overlay nobody knows to ask
           // for teaches nobody (DESIGN.md §10.7).
           IconButton(
@@ -99,9 +69,27 @@ class StudyDetailScreen extends ConsumerWidget {
           // nothing.
           PopupMenuButton<String>(
             onSelected: (value) {
-              if (value == 'feedback') showFeedbackDialog(context);
+              final name = studyAsync.value?.name;
+              switch (value) {
+                case 'template' when name != null:
+                  _saveAsTemplate(context, ref, name);
+                case 'delete' when name != null:
+                  _deleteStudy(context, ref, name);
+                case 'feedback':
+                  showFeedbackDialog(context);
+              }
             },
             itemBuilder: (context) => [
+              PopupMenuItem(
+                value: 'template',
+                enabled: studyAsync.hasValue,
+                child: Text(l10n.saveAsTemplateAction),
+              ),
+              PopupMenuItem(
+                value: 'delete',
+                enabled: studyAsync.hasValue,
+                child: Text(l10n.actionDelete),
+              ),
               PopupMenuItem(
                 value: 'feedback',
                 child: Text(l10n.feedbackAction),
@@ -198,9 +186,10 @@ class _SingleTestWorkspace extends ConsumerWidget {
 /// One test of a Sampling Study, opened from the test list.
 ///
 /// Its own screen rather than a mode of [StudyDetailScreen], so the study-level
-/// actions (report, save as template, delete the study) stay on the study and
-/// the ones here belong to the run: the shortcuts sheet and feedback, which
-/// §10.3 and §10.7 both put where the timing happens.
+/// actions (save as template, delete the study) stay on the study and the ones
+/// here belong to the run: the shortcuts sheet and feedback, which §10.3 and
+/// §10.7 both put where the timing happens. Its header names the test, and its
+/// Report tab is that test's report (§12.3).
 class TestWorkspaceScreen extends ConsumerWidget {
   const TestWorkspaceScreen({
     super.key,
@@ -217,15 +206,13 @@ class TestWorkspaceScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final studyAsync = ref.watch(studyByIdProvider(studyId));
-    final testAsync = ref.watch(testProvider(observationId));
-    final test = testAsync.value;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(test == null
-            ? studyAsync.value?.name ?? ''
-            : '${studyAsync.value?.name ?? ''} · '
-                '${l10n.testLabel(test.sequenceIndex + 1)}'),
+      appBar: StudyHeader(
+        projectId: projectId,
+        studyId: studyId,
+        observationId: observationId,
+        tab: StudyTab.timing,
         actions: [
           IconButton(
             icon: const Icon(Icons.keyboard_outlined),

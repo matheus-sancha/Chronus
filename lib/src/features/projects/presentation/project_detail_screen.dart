@@ -3,10 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../common/confirm_dialog.dart';
-import '../../../data/database/enums.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import '../../settings/application/settings_providers.dart';
 import '../../studies/application/studies_providers.dart';
+import '../../studies/presentation/new_study.dart';
 import '../../studies/presentation/study_formatting.dart';
 import '../application/projects_providers.dart';
 
@@ -77,21 +76,9 @@ class ProjectDetailScreen extends ConsumerWidget {
   }
 
   Future<void> _createStudy(BuildContext context, WidgetRef ref) async {
-    final result = await showDialog<(String, StudyType)>(
-      context: context,
-      builder: (context) => const _NewStudyDialog(),
-    );
-    if (result == null || result.$1.isEmpty) return;
-    final defaultAnalyst =
-        ref.read(appSettingsProvider).value?.defaultAnalyst;
-    final study = await ref.read(studyRepositoryProvider).create(
-          projectId: projectId,
-          name: result.$1,
-          type: result.$2,
-          analyst: defaultAnalyst,
-        );
+    final study = await createStudy(context, ref, projectId);
     // Flow straight into the details form to fill the rest of the header.
-    if (context.mounted) {
+    if (study != null && context.mounted) {
       context.push('/projects/$projectId/studies/${study.id}/edit');
     }
   }
@@ -108,70 +95,5 @@ class ProjectDetailScreen extends ConsumerWidget {
     if (!confirmed) return;
     await ref.read(projectRepositoryProvider).delete(projectId);
     if (context.mounted) context.pop();
-  }
-}
-
-/// Collects a study name + type. Returns (name, type) or null if cancelled.
-class _NewStudyDialog extends StatefulWidget {
-  const _NewStudyDialog();
-
-  @override
-  State<_NewStudyDialog> createState() => _NewStudyDialogState();
-}
-
-class _NewStudyDialogState extends State<_NewStudyDialog> {
-  final _nameController = TextEditingController();
-  StudyType _type = StudyType.timeStudy;
-
-  @override
-  void dispose() {
-    _nameController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return AlertDialog(
-      title: Text(l10n.studyNewTitle),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          TextField(
-            controller: _nameController,
-            autofocus: true,
-            decoration: InputDecoration(labelText: l10n.studyNameLabel),
-          ),
-          const SizedBox(height: 16),
-          SegmentedButton<StudyType>(
-            segments: [
-              ButtonSegment(
-                value: StudyType.timeStudy,
-                label: Text(l10n.studyTypeTime),
-              ),
-              ButtonSegment(
-                value: StudyType.samplingStudy,
-                label: Text(l10n.studyTypeSampling),
-              ),
-            ],
-            selected: {_type},
-            onSelectionChanged: (selection) =>
-                setState(() => _type = selection.first),
-          ),
-        ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.actionCancel),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(context)
-              .pop((_nameController.text.trim(), _type)),
-          child: Text(l10n.actionCreate),
-        ),
-      ],
-    );
   }
 }

@@ -986,4 +986,51 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get compareOccurrencesHeader => 'Occurrences';
+
+  @override
+  String get navAllProjects => 'All projects';
+
+  @override
+  String get navOperationCatalog => 'Operation catalog';
+
+  @override
+  String get navStudyTemplates => 'Study templates';
+
+  @override
+  String get sidebarStudies => 'Studies';
+
+  @override
+  String get sidebarChooseProject => 'Choose a project';
+
+  @override
+  String get sidebarStudyTypeTime => 'Time';
+
+  @override
+  String get sidebarStudyTypeSampling => 'Sampling';
+
+  @override
+  String get sidebarResize =>
+      'Drag to resize the sidebar. Double-click to reset it.';
+
+  @override
+  String sidebarBackedUp(String when) {
+    return 'Backed up $when';
+  }
+
+  @override
+  String get sidebarBackedUpTooltip =>
+      'The newest automatic copy of the database. Restore it from Settings → Data.';
+
+  @override
+  String get studyTabTiming => 'Timing';
+
+  @override
+  String get studyTabReport => 'Report';
+
+  @override
+  String get studyTabSampling => 'Sampling';
+
+  @override
+  String get studyTabReportNeedsTest =>
+      'Each test has its own report: open a test first.';
 }
