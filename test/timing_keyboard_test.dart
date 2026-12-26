@@ -175,11 +175,11 @@ void main() {
 
   testWidgets('Space still laps after clicking a row control', (tester) async {
     // The regression this guards: WidgetsApp maps Space to activating a focused
-    // button, so a row's Time it that kept focus after a click would make the
+    // button, so a row's Start that kept focus after a click would make the
     // lap key silently re-start that operation instead of advancing the run.
     await pump(tester, ops: [op('a', 1), op('b', 2)]);
 
-    await tester.tap(find.text('Time it').first);
+    await tester.tap(find.byTooltip('Start').first);
     await tester.pumpAndSettle();
     expect(timing.calls, ['start:a']);
 

@@ -324,7 +324,6 @@
   "paceApproaching": "nearly at expected",
   "paceOver": "over",
   "actionNextOperation": "Next operation",
-  "actionTimeIt": "Time it",
   "actionRetime": "Retime",
   "actionContinueTiming": "Continue timing",
   "retimeConfirmTitle": "Retime operation",

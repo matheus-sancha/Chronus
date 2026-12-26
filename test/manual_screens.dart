@@ -631,7 +631,7 @@ void main() {
             (at: (l) => inRow(0, find.textContaining(l.categorySetup)), where: Alignment.centerRight, by: const Offset(22, 0), n: 11),
             (at: (l) => inRow(0, find.text('40.0')), where: Alignment.centerLeft, by: const Offset(-22, 0), n: 12),
             (at: (l) => inRow(0, find.text('42.0')), where: Alignment.centerLeft, by: const Offset(-22, 0), n: 13),
-            (at: (l) => inRow(1, find.text(l.actionRetime)), where: Alignment.topCenter, by: const Offset(0, -18), n: 14),
+            (at: (l) => inRow(1, find.byTooltip(l.actionRetime)), where: Alignment.topCenter, by: const Offset(0, -18), n: 14),
             (at: (l) => inRow(1, find.byIcon(Icons.more_horiz)), where: Alignment.centerRight, by: const Offset(22, 0), n: 15),
             // The running row, raised with an ink edge: its badge in the gutter.
             (at: (l) => inRow(2, find.byIcon(Icons.drag_indicator)), where: Alignment.centerLeft, by: const Offset(-17, 0), n: 16),

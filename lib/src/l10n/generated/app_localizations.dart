@@ -1378,12 +1378,6 @@ abstract class AppLocalizations {
   /// **'Next operation'**
   String get actionNextOperation;
 
-  /// No description provided for @actionTimeIt.
-  ///
-  /// In en, this message translates to:
-  /// **'Time it'**
-  String get actionTimeIt;
-
   /// No description provided for @actionRetime.
   ///
   /// In en, this message translates to:

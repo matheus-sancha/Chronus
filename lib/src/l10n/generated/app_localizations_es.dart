@@ -700,9 +700,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get actionNextOperation => 'Siguiente operación';
 
   @override
-  String get actionTimeIt => 'Cronometrar';
-
-  @override
   String get actionRetime => 'Volver a cronometrar';
 
   @override
