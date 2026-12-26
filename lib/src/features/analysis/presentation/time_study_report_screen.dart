@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/tokens.dart';
 import '../../../common/duration_format.dart';
 import '../../../common/stat_tile.dart';
 import '../../../data/database/database.dart';
@@ -203,8 +204,7 @@ class TimeStudyReportScreen extends ConsumerWidget {
               cell(
                 Row(
                   children: [
-                    Icon(Icons.circle,
-                        size: 10, color: categoryColor(row.operation.category)),
+                    CategorySwatch(row.operation.category),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(row.operation.name,
@@ -251,7 +251,7 @@ class TimeStudyReportScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     return InkWell(
       onTap: () => _openPhotos(context, ref, row.operation),
-      borderRadius: BorderRadius.circular(6),
+      borderRadius: Radii.all,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
         child: Row(
@@ -335,7 +335,7 @@ class _RollupBar extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ClipRRect(
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: Radii.all,
           child: SizedBox(
             height: 22,
             child: Row(
@@ -358,7 +358,7 @@ class _RollupBar extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 4),
             child: Row(
               children: [
-                Icon(Icons.circle, size: 12, color: categoryColor(c)),
+                CategorySwatch(c, size: 10),
                 const SizedBox(width: 8),
                 Expanded(child: Text(categoryLabel(l10n, c))),
                 Text(formatHmsd(ms)),
@@ -419,7 +419,7 @@ class _ParetoChart extends StatelessWidget {
                         height: 16,
                         decoration: BoxDecoration(
                           color: color,
-                          borderRadius: BorderRadius.circular(4),
+                          borderRadius: Radii.all,
                         ),
                       ),
                     ),

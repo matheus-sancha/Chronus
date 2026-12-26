@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/tokens.dart';
 import '../../../common/confirm_dialog.dart';
 import '../../../common/duration_format.dart';
 import '../../../common/duration_input.dart';
@@ -663,8 +664,8 @@ class _WorkspaceState extends ConsumerState<_Workspace> {
       padding: const EdgeInsets.symmetric(horizontal: 4),
       decoration: selected
           ? BoxDecoration(
-              color: theme.colorScheme.primary.withValues(alpha: 0.10),
-              borderRadius: BorderRadius.circular(8),
+              color: Palette.surface1,
+              borderRadius: Radii.all,
               // A left bar as well as a tint: at arm's length on a bright
               // shop-floor screen, the tint alone is easy to miss.
               border: Border(
@@ -746,7 +747,7 @@ class _WorkspaceState extends ConsumerState<_Workspace> {
             ),
             InkWell(
               onTap: () => _editManual(op, t),
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: Radii.all,
               child: SizedBox(
                 width: 92,
                 child: Column(
@@ -1089,8 +1090,7 @@ class _UnplannedSheet extends ConsumerWidget {
               children: [
                 for (final s in wastes)
                   ListTile(
-                    leading:
-                        Icon(Icons.circle, size: 14, color: categoryColor(s.category)),
+                    leading: CategorySwatch(s.category, size: 10),
                     title: Text(subtypeName(l10n, s)),
                     onTap: () => Navigator.of(context).pop(s),
                   ),

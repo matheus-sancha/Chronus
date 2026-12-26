@@ -56,7 +56,7 @@ Requires the Flutter SDK matching `environment.sdk` in `pubspec.yaml`
 
 ```bash
 flutter analyze
-flutter test                                  # 302 tests
+flutter test                                  # 339 tests
 
 dart run build_runner build --delete-conflicting-outputs   # Drift + Riverpod
 flutter gen-l10n                                           # ARB -> AppLocalizations
@@ -150,6 +150,7 @@ nothing, they render.
 flutter test test/sample_export.dart    # PDF/XLSX over a realistic study
 flutter test test/sample_gantt.dart     # timeline Gantt to PNGs
 flutter test test/manual_screens.dart   # manual screenshots from real widgets
+flutter test test/generate_app_icon.dart # app_icon.ico from the mark
 dart run tool/build_manual_html.dart    # manuals -> self-contained HTML
 dart run tool/generate_alert_sounds.dart # regenerate assets/sounds/*.wav
 ```

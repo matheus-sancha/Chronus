@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/tokens.dart';
 import '../../../common/duration_format.dart';
 import '../../../common/stat_tile.dart';
 import '../../../data/database/database.dart';
@@ -182,7 +183,7 @@ class _Adequacy extends StatelessWidget {
 
     final verdict = samplingVerdictLabel(l10n, adequacy);
     final colour = switch (adequacy.state) {
-      AdequacyState.adequate => theme.colorScheme.primary,
+      AdequacyState.adequate => Palette.gain,
       AdequacyState.notAdequate => theme.colorScheme.error,
       AdequacyState.notDeterminable ||
       AdequacyState.nothingTimed =>
