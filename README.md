@@ -85,10 +85,9 @@ version is bumped; the build step still says whether the app builds.
 
 A release is a zip employees can unzip and run — no installer, no store, no code
 signing. `tool/package_windows.ps1` makes it, on GitHub or on a Windows PC. It
-bundles the three Visual C++ runtime DLLs, which
-Flutter links dynamically and which are *not* part of the build output, so
-without them the app fails to start on a PC that has never had Visual Studio
-installed.
+bundles the three Visual C++ runtime DLLs, which Flutter links dynamically and
+which are *not* part of the build output, so without them the app fails to start
+on a PC that has never had Visual Studio installed.
 
 To release a version ([`docs/DESIGN.md`](docs/DESIGN.md) §10.1):
 
