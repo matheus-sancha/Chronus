@@ -17,7 +17,6 @@ class ChronusApp extends ConsumerWidget {
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       theme: ChronusTheme.light(),
-      darkTheme: ChronusTheme.dark(),
       locale: localeCode == null ? null : Locale(localeCode),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,

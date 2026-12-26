@@ -52,8 +52,9 @@ flutter test
 TZ=UTC flutter test             # tests must pass in any time zone, UTC included
 ```
 
-`test/sample_*.dart`, `test/manual_screens.dart` and `test/live_backup_check.dart` are dev tools,
-not tests; README.md, *Dev tools*, says how to run them.
+`test/sample_*.dart`, `test/manual_screens.dart`, `test/generate_app_icon.dart` and
+`test/live_backup_check.dart` are dev tools, not tests; README.md, *Dev tools*, says how to run
+them.
 
 ### In a Linux cloud session
 

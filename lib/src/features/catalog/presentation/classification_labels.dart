@@ -1,17 +1,33 @@
 import 'package:flutter/material.dart';
 
+import '../../../app/tokens.dart';
 import '../../../data/database/database.dart';
 import '../../../data/database/enums.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
-/// Semantic colour per fixed category, used for the timing UI and (later)
-/// report roll-ups: amber = setup, green = value-added, red = waste. Fixed
-/// hues (not theme-derived) so the meaning reads the same on any floor.
+/// Each fixed category's colour on screen: signal = setup, gain = value-added,
+/// danger = waste (DESIGN.md §3.4, §7.1). Fixed hues (not theme-derived) so the
+/// meaning reads the same on any floor. The exports keep their own colours.
 Color categoryColor(OperationCategory category) => switch (category) {
-      OperationCategory.setup => const Color(0xFFF59E0B),
-      OperationCategory.productive => const Color(0xFF16A34A),
-      OperationCategory.unproductive => const Color(0xFFDC2626),
+      OperationCategory.setup => Palette.signal,
+      OperationCategory.productive => Palette.gain,
+      OperationCategory.unproductive => Palette.danger,
     };
+
+/// A category drawn where it sits beside a name: a small square, never a
+/// circle or a check, so it cannot be read as a state (DESIGN.md §7.1).
+class CategorySwatch extends StatelessWidget {
+  const CategorySwatch(this.category, {super.key, this.size = 8});
+
+  final OperationCategory category;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+        dimension: size,
+        child: ColoredBox(color: categoryColor(category)),
+      );
+}
 
 String categoryLabel(AppLocalizations l10n, OperationCategory category) =>
     switch (category) {

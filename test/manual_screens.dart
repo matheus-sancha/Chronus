@@ -383,7 +383,7 @@ Widget _badge(int n) => Container(
         // inherited text theme to fall back on.
         style: const TextStyle(
           color: Colors.white,
-          fontFamily: 'Roboto',
+          fontFamily: 'Inter',
           fontSize: 15,
           fontWeight: FontWeight.bold,
           height: 1.0,
@@ -412,11 +412,9 @@ void main() {
       }
 
       // The test environment ships no real font; without this every label
-      // renders as a placeholder box and the manual is worthless.
-      await load('Roboto', const [
-        r'C:\Windows\Fonts\segoeui.ttf',
-        '/System/Library/Fonts/Helvetica.ttc',
-      ]);
+      // renders as a placeholder box and the manual is worthless. The app's
+      // own font is bundled, so the screenshots draw in what ships.
+      await load('Inter', const ['assets/fonts/InterVariable.ttf']);
       // Icons are their own font, and a manual whose every button is an empty
       // square teaches nothing. It ships inside the SDK, so derive the path
       // from the running Dart binary rather than hardcoding an install dir:
@@ -429,6 +427,9 @@ void main() {
         '${dir.path}/bin/cache/artifacts/material_fonts/materialicons-regular.otf',
         if (Platform.environment['FLUTTER_ROOT'] case final root?)
           '$root/bin/cache/artifacts/material_fonts/materialicons-regular.otf',
+        // `flutter test` copies the app's fonts here, Material's icons among
+        // them, on every platform.
+        'build/unit_test_assets/fonts/MaterialIcons-Regular.otf',
       ]);
     });
 
@@ -520,21 +521,21 @@ void main() {
           fx: fx,
           locale: locale,
           callouts: const [
-            (x: 0.822, y: 0.033, n: 1), // open the report
+            (x: 0.739, y: 0.033, n: 1), // open the report
             // Header tiles: badges sit in each tile's empty right half.
             (x: 0.110, y: 0.166, n: 2), // total elapsed
             (x: 0.255, y: 0.166, n: 3), // work content
             (x: 0.410, y: 0.166, n: 4), // expected
             (x: 0.085, y: 0.258, n: 5), // timed progress
-            (x: 0.017, y: 0.307, n: 6), // drag handle (row 1)
-            (x: 0.757, y: 0.307, n: 7), // reference time (row 1)
-            (x: 0.040, y: 0.372, n: 8), // state glyph (row 2)
-            (x: 0.833, y: 0.372, n: 9), // observed time (row 2)
-            (x: 0.902, y: 0.437, n: 10), // start (row 3)
-            (x: 0.238, y: 0.502, n: 11), // note + photo indicators (row 4)
-            (x: 0.936, y: 0.502, n: 12), // reset (row 4)
-            (x: 0.971, y: 0.567, n: 13), // row menu (row 5)
-            (x: 0.812, y: 0.647, n: 14), // manual-override tag (row 6)
+            (x: 0.017, y: 0.296, n: 6), // drag handle (row 1)
+            (x: 0.757, y: 0.296, n: 7), // reference time (row 1)
+            (x: 0.040, y: 0.361, n: 8), // state glyph (row 2)
+            (x: 0.833, y: 0.361, n: 9), // observed time (row 2)
+            (x: 0.902, y: 0.426, n: 10), // start (row 3)
+            (x: 0.238, y: 0.491, n: 11), // note + photo indicators (row 4)
+            (x: 0.936, y: 0.491, n: 12), // reset (row 4)
+            (x: 0.971, y: 0.556, n: 13), // row menu (row 5)
+            (x: 0.812, y: 0.636, n: 14), // manual-override tag (row 6)
             (x: 0.430, y: 0.955, n: 15), // add operation
           ]);
 

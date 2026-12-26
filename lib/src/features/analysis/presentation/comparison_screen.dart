@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../app/tokens.dart';
 import '../../../common/duration_format.dart';
 import '../../../data/database/database.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -397,7 +398,7 @@ class _Change extends StatelessWidget {
     return Text(
       '${percent >= 0 ? '+' : ''}${percent.toStringAsFixed(1)}%',
       style: theme.textTheme.bodyMedium?.copyWith(
-        color: improved ? theme.colorScheme.primary : theme.colorScheme.error,
+        color: improved ? Palette.gain : theme.colorScheme.error,
       ),
     );
   }
