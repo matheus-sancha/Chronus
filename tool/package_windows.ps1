@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
     Packages the Windows release build into a zip that can be handed to
-    employees as-is.
+    users as-is.
 
 .DESCRIPTION
     Chronus is distributed on Windows as a plain zip - no installer, no store,
@@ -11,7 +11,7 @@
       2. stages the build output,
       3. adds the three Visual C++ runtime DLLs, so the app starts on a PC that
          has never had Visual Studio or the redistributable installed,
-      4. adds packaging/windows/LEIA-ME.txt (the bilingual employee readme),
+      4. adds packaging/windows/LEIA-ME.txt (the bilingual user readme),
       5. zips it and reports the SHA-256.
 
     It does not run `flutter analyze` or `flutter test`. Run those yourself
@@ -175,7 +175,7 @@ if (-not $crtDir) {
 Write-Host "Staging..." -ForegroundColor Cyan
 # Clear only the staging folder, not all of dist: previously packaged zips are
 # the drops already handed out, and you want to keep them around to know what
-# any given employee is running.
+# any given user is running.
 if (Test-Path $stage) { Remove-Item -Recurse -Force $stage }
 New-Item -ItemType Directory -Force -Path $stage | Out-Null
 
@@ -195,7 +195,7 @@ if ($crtDir) {
 if (Test-Path $readme) {
     Copy-Item $readme $stage
 } else {
-    Write-Warning "Employee readme missing at $readme. Packaging without it."
+    Write-Warning "User readme missing at $readme. Packaging without it."
 }
 
 # --- manuals ----------------------------------------------------------------
@@ -228,7 +228,7 @@ Write-Host "  size   : $([math]::Round($zip.Length / 1MB, 1)) MB"
 Write-Host "  sha256 : $((Get-FileHash $zipPath -Algorithm SHA256).Hash)"
 Write-Host "  label  : $Label"
 Write-Host ""
-Write-Host "Employees unzip the folder anywhere and run chronus.exe."
+Write-Host "Users unzip the folder anywhere and run chronus.exe."
 Write-Host ""
 # Not tagged automatically: the script does not get to create refs in your repo.
 # But an untagged drop is an unidentifiable drop, so it says the exact command.

@@ -2,7 +2,7 @@
 
 **Time-study (cronoanálise) application for manufacturing engineers and technicians.**
 
-For internal use · Covers the Windows build · [Versão em português](MANUAL-pt.md)
+Covers the Windows build · [Versão em português](MANUAL-pt.md)
 
 ---
 
