@@ -446,22 +446,42 @@ class _WorkspaceState extends ConsumerState<_Workspace> {
     final columns = _Columns.forWidth(width);
     final gutter = width < _Columns.compactBelow ? 16.0 : 32.0;
     final timed = ops.where((o) => timing[o.id]?.isTimed ?? false).length;
-    final top = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 24, bottom: 20),
-          child: _nowAndFigures(
-              context, l10n, width - 2 * gutter, ops, timing, segments),
-        ),
-        _tableHeader(context, l10n, columns),
-      ],
+    // Now timing and its buttons stay on screen at every height: the buttons
+    // are how a user who does not know the keys times anything, so they must
+    // never scroll away under the list. On a short window the panel is drawn
+    // compact, and the figures and the table's header scroll with the list
+    // instead, so the table keeps its room (DESIGN.md §12.5).
+    final tall = height >= _fullNowAbove;
+    final pinned = Padding(
+      padding: EdgeInsets.fromLTRB(gutter, tall ? 24 : 12, gutter, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (tall) ...[
+            _nowAndFigures(
+                context, l10n, width - 2 * gutter, ops, timing, segments),
+            const SizedBox(height: 20),
+            _tableHeader(context, l10n, columns),
+          ] else ...[
+            _nowPanel(context, l10n, width - 2 * gutter, ops, timing,
+                compact: true),
+            const SizedBox(height: 12),
+          ],
+        ],
+      ),
     );
-    // Now timing stays in view while the list scrolls under it, as long as
-    // the window leaves the list room; on a short one it scrolls with the
-    // list rather than squeezing it out (DESIGN.md §12.5).
-    final pinned = height >= _pinNowAbove;
+    final scrolled = tall
+        ? null
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _figures(context, l10n, ops, timing, segments),
+              const SizedBox(height: 12),
+              _tableHeader(context, l10n, columns),
+            ],
+          );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -470,15 +490,11 @@ class _WorkspaceState extends ConsumerState<_Workspace> {
         if (ops.isEmpty)
           Expanded(child: Center(child: Text(l10n.sequenceEmpty)))
         else ...[
-          if (pinned)
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: gutter),
-              child: top,
-            ),
+          pinned,
           Expanded(
             child: ReorderableListView.builder(
               buildDefaultDragHandles: false,
-              header: pinned ? null : top,
+              header: scrolled,
               padding: EdgeInsets.symmetric(horizontal: gutter),
               itemCount: ops.length,
               onReorderItem: (oldIndex, newIndex) {
@@ -529,8 +545,9 @@ class _WorkspaceState extends ConsumerState<_Workspace> {
     );
   }
 
-  /// The body height below which Now timing scrolls with the list.
-  static const _pinNowAbove = 640.0;
+  /// The body height below which Now timing is drawn compact and the figures
+  /// scroll with the list.
+  static const _fullNowAbove = 640.0;
 
   /// Type, date, analyst and progress on the left; the keys on the right.
   Widget _subBar(BuildContext context, AppLocalizations l10n, double width,
@@ -620,8 +637,9 @@ class _WorkspaceState extends ConsumerState<_Workspace> {
     AppLocalizations l10n,
     double width,
     List<StudyOperation> ops,
-    Map<String, OperationTiming> timing,
-  ) {
+    Map<String, OperationTiming> timing, {
+    bool compact = false,
+  }) {
     final theme = Theme.of(context);
     final muted = theme.textTheme.bodyMedium?.copyWith(color: Palette.inkMuted);
     StudyOperation? find(String id) {
@@ -651,20 +669,38 @@ class _WorkspaceState extends ConsumerState<_Workspace> {
             OperationTiming(instance: null, segments: const []));
     final running = t?.state == OperationTimingState.running;
 
-    final heading = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(label, style: muted),
-        const SizedBox(height: 2),
-        Text(
-          op?.name ?? title!,
-          style: theme.textTheme.titleLarge,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-        ),
-      ],
-    );
+    // Compact: the label and the name on one line, to leave the list room.
+    final heading = compact
+        ? Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(label, style: muted),
+              const SizedBox(width: 10),
+              Flexible(
+                child: Text(
+                  op?.name ?? title!,
+                  style: theme.textTheme.titleMedium,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          )
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(label, style: muted),
+              const SizedBox(height: 2),
+              Text(
+                op?.name ?? title!,
+                style: theme.textTheme.titleLarge,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          );
     if (op == null) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -672,8 +708,9 @@ class _WorkspaceState extends ConsumerState<_Workspace> {
         children: [
           heading,
           if (_now is NowSeveral) ...[
-            const SizedBox(height: 6),
-            Text(l10n.workspaceSeveralRunningHint, style: muted),
+            SizedBox(height: compact ? 2 : 6),
+            Text(l10n.workspaceSeveralRunningHint,
+                style: muted, maxLines: 1, overflow: TextOverflow.ellipsis),
           ],
         ],
       );
@@ -681,7 +718,7 @@ class _WorkspaceState extends ConsumerState<_Workspace> {
 
     // The large time, and the pace under it, are the only parts of this panel
     // that change while it counts.
-    final big = width < 560 ? 64.0 : 96.0;
+    final big = compact ? 40.0 : (width < 560 ? 64.0 : 96.0);
     final clock = LiveClock(
       key: const ValueKey('now-clock'),
       running: running,
@@ -694,33 +731,40 @@ class _WorkspaceState extends ConsumerState<_Workspace> {
           OperationPace.approaching => l10n.paceApproaching,
           OperationPace.over => l10n.paceOver,
         };
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              formatHmsd(elapsed ?? 0),
-              maxLines: 1,
-              style: theme.textTheme.displayLarge?.copyWith(
-                fontSize: big,
-                height: 1.05,
-                letterSpacing: -0.03 * big,
-                color: elapsed == null
-                    ? Palette.inkMuted
-                    : (paceColor(pace) ?? Palette.ink),
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              reference == null
-                  ? l10n.workspaceNoExpected
-                  : elapsed == null
-                  ? '${l10n.colExpected} ${formatHmsd(reference)}'
-                  : l10n.workspaceExpectedPace(formatHmsd(reference), paceWord),
-              style: muted?.copyWith(color: paceColor(pace)),
-            ),
-          ],
+        final time = Text(
+          formatHmsd(elapsed ?? 0),
+          maxLines: 1,
+          style: theme.textTheme.displayLarge?.copyWith(
+            fontSize: big,
+            height: 1.05,
+            letterSpacing: -0.03 * big,
+            color: elapsed == null
+                ? Palette.inkMuted
+                : (paceColor(pace) ?? Palette.ink),
+          ),
         );
+        final paceLine = Text(
+          reference == null
+              ? l10n.workspaceNoExpected
+              : elapsed == null
+              ? '${l10n.colExpected} ${formatHmsd(reference)}'
+              : l10n.workspaceExpectedPace(formatHmsd(reference), paceWord),
+          maxLines: 1,
+          style: muted?.copyWith(color: paceColor(pace)),
+        );
+        // Compact: the pace beside the time rather than under it.
+        return compact
+            ? Row(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [time, const SizedBox(width: 14), paceLine],
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [time, const SizedBox(height: 4), paceLine],
+              );
       },
     );
 
@@ -735,9 +779,33 @@ class _WorkspaceState extends ConsumerState<_Workspace> {
       child: Wrap(
         spacing: 10,
         runSpacing: 10,
-        children: _nowButtons(l10n, op, t!),
+        children: _nowButtons(l10n, op, t!, height: compact ? 36 : 44),
       ),
     );
+    if (compact) {
+      // One line where it fits, the buttons wrapping under the time where it
+      // does not; the time scales down only on a window too narrow for it.
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          heading,
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 32,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: width),
+                child: fittedClock,
+              ),
+              buttons,
+            ],
+          ),
+        ],
+      );
+    }
     final side = width >= 640;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -778,11 +846,13 @@ class _WorkspaceState extends ConsumerState<_Workspace> {
   /// only when that key would act on this operation, so a key cap never claims
   /// what the key would not do.
   List<Widget> _nowButtons(
-      AppLocalizations l10n, StudyOperation op, OperationTiming t) {
+      AppLocalizations l10n, StudyOperation op, OperationTiming t,
+      {required double height}) {
     final keyHere = _keyTargetId == op.id;
     final lap = lapActionFor(ops: _ops, timing: _timingByOp);
     const pad = WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 18));
-    Widget big(ButtonStyleButton button) => SizedBox(height: 44, child: button);
+    Widget big(ButtonStyleButton button) =>
+        SizedBox(height: height, child: button);
     Widget label(String text, String? key) => Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -1077,7 +1147,7 @@ class _WorkspaceState extends ConsumerState<_Workspace> {
               // Excluded from focus traversal deliberately. WidgetsApp maps
               // Space and Enter to activating the focused button, so a control
               // that kept focus after a click would turn the lap key into "press
-              // Time it again" — silently restarting an operation instead of
+              // Start again" — silently restarting an operation instead of
               // advancing the run. Everything on the timing path has its own
               // key; the row menu stays mouse-only.
               ExcludeFocus(
@@ -1092,7 +1162,7 @@ class _WorkspaceState extends ConsumerState<_Workspace> {
                       width: columns.action,
                       child: Align(
                         alignment: Alignment.centerRight,
-                        child: _rowAction(l10n, op, t),
+                        child: _rowControls(l10n, op, t),
                       ),
                     ),
                     SizedBox(
@@ -1151,37 +1221,65 @@ class _WorkspaceState extends ConsumerState<_Workspace> {
     );
   }
 
-  /// The row's one visible action; the rest are in its menu.
-  Widget _rowAction(
+  /// The row's timing controls for its state, as icons with tooltips, on every
+  /// row: the keys are for those who know them, and a user who does not needs
+  /// to see what a row can do (DESIGN.md §12.5). Reset, the rare one, and the
+  /// rest are in the row's menu.
+  Widget _rowControls(
       AppLocalizations l10n, StudyOperation op, OperationTiming t) {
-    final small = TextButton.styleFrom(
-      minimumSize: const Size(0, 30),
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      visualDensity: VisualDensity.compact,
-    );
+    final go = categoryColor(op.category);
+    Widget icon(IconData icon, String tooltip, VoidCallback onPressed,
+            {Color color = Palette.ink}) =>
+        IconButton(
+          icon: Icon(icon, size: 20, color: color),
+          tooltip: tooltip,
+          onPressed: onPressed,
+          // Shrink-wrapped: the row stays as compact as it was without them.
+          style: IconButton.styleFrom(
+            fixedSize: const Size.square(_Columns.control),
+            minimumSize: const Size.square(_Columns.control),
+            padding: EdgeInsets.zero,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
+        );
     void start() =>
         _timing.start(observationId: _observationId, studyOperationId: op.id);
+    void stop() =>
+        _timing.stop(observationId: _observationId, studyOperationId: op.id);
 
-    return switch (t.state) {
-      OperationTimingState.pending => TextButton(
-          style: small, onPressed: start, child: Text(l10n.actionTimeIt)),
-      OperationTimingState.running => OutlinedButton(
-          style: OutlinedButton.styleFrom(
-            minimumSize: const Size(0, 30),
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            visualDensity: VisualDensity.compact,
+    final controls = switch (t.state) {
+      OperationTimingState.pending => [
+          icon(Icons.play_arrow, l10n.tooltipStart, start, color: go),
+        ],
+      OperationTimingState.running => [
+          icon(Icons.pause, l10n.tooltipPause, () => _pause(op)),
+          icon(Icons.stop, l10n.tooltipStop, stop),
+          icon(
+            Icons.skip_next,
+            l10n.tooltipStopNext,
+            () => _timing.stopAndStartNext(
+                observationId: _observationId, studyOperationId: op.id),
+            color: go,
           ),
-          onPressed: () => _timing.stop(
-              observationId: _observationId, studyOperationId: op.id),
-          child: Text(l10n.tooltipStop),
-        ),
-      OperationTimingState.paused => TextButton(
-          style: small, onPressed: start, child: Text(l10n.tooltipResume)),
-      OperationTimingState.done => TextButton(
-          style: small,
-          onPressed: () => _retime(op, t),
-          child: Text(l10n.actionRetime)),
+        ],
+      OperationTimingState.paused => [
+          icon(Icons.play_arrow, l10n.tooltipResume, start, color: go),
+          icon(Icons.stop, l10n.tooltipStop, stop),
+        ],
+      OperationTimingState.done => [
+          icon(Icons.play_arrow, l10n.actionContinueTiming, start, color: go),
+          icon(Icons.replay, l10n.actionRetime, () => _retime(op, t)),
+        ],
     };
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final (i, c) in controls.indexed) ...[
+          if (i > 0) const SizedBox(width: _Columns.controlGap),
+          c,
+        ],
+      ],
+    );
   }
 
   String _subtitle(AppLocalizations l10n, StudyOperation op,
@@ -1193,8 +1291,8 @@ class _WorkspaceState extends ConsumerState<_Workspace> {
     return parts.join(' · ');
   }
 
-  /// Every timing control the row used to show as an icon is here, by state,
-  /// above what every row offers.
+  /// The row's timing controls again, by state, with reset, which has no
+  /// icon of its own; then what every row offers.
   Widget _menu(AppLocalizations l10n, StudyOperation op, OperationTiming t) {
     final timingItems = <(String, String)>[
       ...switch (t.state) {
@@ -1581,8 +1679,8 @@ class _Columns {
   const _Columns(this.expected, this.measured, this.action);
 
   factory _Columns.forWidth(double width) => width < compactBelow
-      ? const _Columns(64, 72, 104)
-      : const _Columns(96, 104, 150);
+      ? const _Columns(64, 72, controls)
+      : const _Columns(96, 104, controls + 16);
 
   /// Below this the workspace tightens its gutters and columns: a 900 px
   /// window with a wide sidebar, or a tablet (§2, §12.4).
@@ -1591,6 +1689,12 @@ class _Columns {
   /// Drag handle and state mark.
   static const lead = 52.0;
   static const menu = 40.0;
+
+  /// A row's timing icon, and the space between two. The column holds the
+  /// running row's three (pause, stop, stop and start next) at any width.
+  static const control = 32.0;
+  static const controlGap = 2.0;
+  static const controls = 3 * control + 2 * controlGap + 4;
 
   final double expected;
   final double measured;

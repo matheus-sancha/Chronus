@@ -701,9 +701,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionNextOperation => 'Next operation';
 
   @override
-  String get actionTimeIt => 'Time it';
-
-  @override
   String get actionRetime => 'Retime';
 
   @override

@@ -254,7 +254,121 @@ void main() {
     await done(tester);
   });
 
-  testWidgets('every row action is still reachable', (tester) async {
+  /// [name]'s timing buttons: its icon buttons but the ⋯ menu.
+  Iterable<IconButton> buttonsIn(WidgetTester tester, String name) {
+    final menu = tester
+        .widgetList<IconButton>(
+          inRow(
+            name,
+            find.descendant(
+              of: find.byType(PopupMenuButton<String>),
+              matching: find.byType(IconButton),
+            ),
+          ),
+        )
+        .toSet();
+    return tester
+        .widgetList<IconButton>(inRow(name, find.byType(IconButton)))
+        .where((b) => !menu.contains(b));
+  }
+
+  /// The tooltips of [name]'s timing buttons, in order.
+  List<String?> buttonsOf(WidgetTester tester, String name) => [
+    for (final b in buttonsIn(tester, name)) b.tooltip,
+  ];
+
+  Future<void> tapInRow(WidgetTester tester, String name, String tooltip) async {
+    await tester.tap(inRow(name, find.byTooltip(tooltip)));
+    await settle(tester);
+  }
+
+  testWidgets('every row shows the timing buttons for its state', (
+    tester,
+  ) async {
+    await seed(
+      tester,
+      [('Load', 40000), ('Rough mill', 190000), ('Clamp', 30000), ('Deburr', 80000)],
+      prepare: () async {
+        await typed('Load', 42000);
+        await runningFor('Rough mill', const Duration(seconds: 5));
+        await timing.start(observationId: obsId, studyOperationId: ids['Clamp']!);
+        await timing.pause(observationId: obsId, studyOperationId: ids['Clamp']!);
+      },
+    );
+    await pumpScreen(tester);
+
+    // Visible on the row, not only in its menu or under a key: a user who does
+    // not know the keys has to see what a row can do (DESIGN.md §12.5).
+    expect(buttonsOf(tester, 'Rough mill'), [
+      'Pause',
+      'Stop',
+      'Stop & start next',
+    ]);
+    expect(buttonsOf(tester, 'Clamp'), ['Resume', 'Stop']);
+    expect(buttonsOf(tester, 'Load'), ['Continue timing', 'Retime']);
+    expect(buttonsOf(tester, 'Deburr'), ['Start']);
+    for (final name in ids.keys) {
+      for (final button in buttonsIn(tester, name)) {
+        expect(tester.getRect(find.byWidget(button)).height, 32, reason: name);
+      }
+    }
+    await done(tester);
+  });
+
+  testWidgets('each row button drives its timing action', (tester) async {
+    await seed(tester, [
+      ('Load', 40000),
+      ('Rough mill', 190000),
+      ('Deburr', 80000),
+    ]);
+    await pumpScreen(tester);
+    Future<OperationTimingState?> stateOf(String name) async =>
+        (await statesNow(tester))[name];
+
+    await tapInRow(tester, 'Load', 'Start');
+    expect(await stateOf('Load'), OperationTimingState.running);
+
+    // Pause asks whether to log the interruption, as it always has.
+    await tapInRow(tester, 'Load', 'Pause');
+    expect(find.text('Log interruption'), findsOneWidget);
+    await tester.tap(find.text('Not now'));
+    await settle(tester);
+    expect(await stateOf('Load'), OperationTimingState.paused);
+
+    await tapInRow(tester, 'Load', 'Stop');
+    expect(await stateOf('Load'), OperationTimingState.done);
+
+    await tapInRow(tester, 'Load', 'Continue timing');
+    expect(await stateOf('Load'), OperationTimingState.running);
+
+    await tapInRow(tester, 'Load', 'Stop & start next');
+    expect(await statesNow(tester), {
+      'Load': OperationTimingState.done,
+      'Rough mill': OperationTimingState.running,
+      'Deburr': OperationTimingState.pending,
+    });
+
+    await tapInRow(tester, 'Rough mill', 'Stop');
+    expect(await stateOf('Rough mill'), OperationTimingState.done);
+
+    await tapInRow(tester, 'Load', 'Continue timing');
+    await tapInRow(tester, 'Load', 'Pause');
+    await tester.tap(find.text('Not now'));
+    await settle(tester);
+    expect(await stateOf('Load'), OperationTimingState.paused);
+    await tapInRow(tester, 'Load', 'Resume');
+    expect(await stateOf('Load'), OperationTimingState.running);
+
+    // Retime still asks first: the time it replaces is gone.
+    await tapInRow(tester, 'Rough mill', 'Retime');
+    expect(find.text('Retime operation'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Retime'));
+    await settle(tester);
+    expect(await stateOf('Rough mill'), OperationTimingState.running);
+    await done(tester);
+  });
+
+  testWidgets('every row menu entry is still reachable', (tester) async {
     await seed(
       tester,
       [('Load', 40000), ('Rough mill', 190000), ('Deburr', 80000)],
@@ -265,10 +379,6 @@ void main() {
     );
     await pumpScreen(tester);
 
-    // One action per state, in the row.
-    expect(inRow('Load', find.text('Retime')), findsOneWidget);
-    expect(inRow('Rough mill', find.text('Stop')), findsOneWidget);
-    expect(inRow('Deburr', find.text('Time it')), findsOneWidget);
     // Reorder: every row keeps its drag handle.
     expect(find.byType(ReorderableDragStartListener), findsNWidgets(3));
 
@@ -300,8 +410,7 @@ void main() {
     await seed(tester, [('Load', 40000)], prepare: () => typed('Load', 42000));
     await pumpScreen(tester);
 
-    await tester.tap(inRow('Load', find.text('Retime')));
-    await settle(tester);
+    await tapInRow(tester, 'Load', 'Retime');
     expect(find.text('Retime operation'), findsOneWidget);
     await tester.tap(find.widgetWithText(FilledButton, 'Retime'));
     await settle(tester);
@@ -373,6 +482,50 @@ void main() {
     }
     await done(tester);
   });
+
+  testWidgets(
+    'on a short window Now timing and its buttons stay on screen while the '
+    'list scrolls',
+    (tester) async {
+      final names = [for (var i = 1; i <= 24; i++) 'Step $i'];
+      await seed(tester, [
+        for (final name in names) (name, 30000),
+      ], prepare: () => runningFor('Step 1', const Duration(seconds: 5)));
+
+      for (final window in const [Size(1200, 600), Size(800, 600)]) {
+        await pumpScreen(tester, window: window);
+        expect(tester.takeException(), isNull, reason: '$window');
+        Finder button(Type type, String text) =>
+            find.widgetWithText(type, text).hitTestable();
+
+        await tester.drag(
+          find.byType(ReorderableListView),
+          const Offset(0, -3000),
+        );
+        await settle(tester);
+        // The list did scroll to its end...
+        expect(find.text('Step 24').hitTestable(), findsOneWidget);
+        expect(find.byKey(ValueKey<String>(ids['Step 1']!)).hitTestable(),
+            findsNothing);
+        // ...and the panel and its buttons did not go with it.
+        expect(find.text('Now timing').hitTestable(), findsOneWidget,
+            reason: '$window');
+        expect(button(FilledButton, 'Stop'), findsOneWidget, reason: '$window');
+        expect(button(TextButton, 'Pause'), findsOneWidget, reason: '$window');
+        expect(button(OutlinedButton, 'Next operation'), findsOneWidget,
+            reason: '$window');
+      }
+
+      await tester.tap(
+        find.widgetWithText(OutlinedButton, 'Next operation').hitTestable(),
+      );
+      await settle(tester);
+      final states = await statesNow(tester);
+      expect(states['Step 1'], OperationTimingState.done);
+      expect(states['Step 2'], OperationTimingState.running);
+      await done(tester);
+    },
+  );
 
   testWidgets('Export is on the Timing tab once something is timed', (
     tester,

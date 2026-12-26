@@ -705,9 +705,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get actionNextOperation => 'Próxima operação';
 
   @override
-  String get actionTimeIt => 'Cronometrar';
-
-  @override
   String get actionRetime => 'Recronometrar';
 
   @override

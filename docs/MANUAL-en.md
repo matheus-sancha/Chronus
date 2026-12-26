@@ -137,6 +137,8 @@ The second line of each row shows `Category · reference standard`. An entry wit
 
 This is the screen you drive during a study: the **Timing** tab. At the top, **Now timing** shows the operation being timed and its time, large enough to read from the machine. Below it is a single list — you build the sequence, time it, and correct it all in the same place.
 
+Everything here works with the mouse: every row has its own buttons, and **Now timing** keeps its buttons on screen however short the window, so they never scroll away under the list. On a short window it is drawn smaller, on two lines, and the figures scroll with the list instead. The keys (see *Keyboard timing* below) are a quicker way to the same buttons once you know them.
+
 ![Study workspace](manual/images/workspace-en.png)
 
 | | |
@@ -154,8 +156,8 @@ This is the screen you drive during a study: the **Timing** tab. At the top, **N
 | **11** | **Category** — the square: amber setup, green productive, red unproductive; the line under the name says it in words |
 | **12** | **Expected** — the operation's reference time, if it has one |
 | **13** | **Measured** — what was actually measured; amber near the reference time, red once past it. Click it to type a time |
-| **14** | **The row's action** — **Time it**, **Stop**, **Resume** or **Retime**, by state. Retime throws the time away and times the operation again from zero (it asks first) |
-| **15** | **Row menu** — the other timing controls (pause, stop and start next, continue timing, reset), enter a time by hand, add a note or photo, duplicate, edit, delete |
+| **14** | **The row's buttons** — the timing controls for the row's state: ▶ Start; while running ‖ Pause, ■ Stop and ⏭ Stop & start next; paused ▶ Resume and ■ Stop; timed ▶ Continue timing and ↻ Retime. Hold the pointer over one to see its name |
+| **15** | **Row menu** — the same timing controls, plus reset; enter a time by hand, add a note or photo, duplicate, edit, delete |
 | **16** | **The running row** — raised, with a dark edge on the left |
 | **17** | **Note and photo indicators** — appear once a row has either |
 | **18** | **manual** — flags a time that was typed in rather than measured |
@@ -167,12 +169,13 @@ This is the screen you drive during a study: the **Timing** tab. At the top, **N
 
 Each operation has its **own independent timer**. There is no single master stopwatch.
 
-- **Time it** — begins timing, from zero.
+- **Start** — begins timing, from zero.
 - **Pause** — stops the clock but keeps the elapsed time. **Resume** opens a new segment. Chronus also offers to log the interruption as a separate unproductive operation, which is usually what you want.
 - **Stop** — marks the operation complete.
+- **Stop & start next** — stops this operation and starts the next one without a time, with no gap; the same as **Next operation** under Now timing.
+- **Continue timing** — on an operation that has a time: adds more to it, for a stop pressed too early.
 - **Retime** — on an operation that has a time: throws it away, a typed one included, and starts timing again from zero. It asks first.
 - **Reset** (row menu) — throws the measurement away and returns the row to zero. It asks for confirmation.
-- **Continue timing** (row menu) — on an operation that has a time: adds more to it, for a stop pressed too early.
 
 **Now timing** and its buttons act on the operation it shows: the one running, or the one paused when nothing runs. With several running at once it names none of them; pick a row to bring one there.
 
@@ -216,8 +219,8 @@ Turn the sounds off under **Settings → Alert sounds**. The colours stay either
 
 This is the case Chronus exists for. Say the machine runs for 90 seconds and the operator stands idle for 50 of them:
 
-1. Press **Time it** on *Finish mill*.
-2. Press **Time it** on *Wait for coolant recovery* as well. Both are now running.
+1. Press **Start** on *Finish mill*.
+2. Press **Start** on *Wait for coolant recovery* as well. Both are now running.
 3. Press **Stop** on the wait when the operator resumes.
 4. Press **Stop** on the mill when the cycle ends.
 
@@ -244,12 +247,12 @@ Every screenshot in this manual comes from the same study, so you can follow it 
 
 **Running it**
 
-5. **Time it** on *Load billet into fixture*, **Stop** at 42.0 s. The reference standard is 40.0 s — slightly over.
-6. **Time it** on *Rough mill — face*, **Stop** at 1:46.0.
-7. **Time it** on *Finish mill — pocket*. Mid-cut the operator stops to clear chips: **Pause**, then **Resume** 20 s later. The two segments total 2:08.0.
-8. While the mill is still running, **Time it** on *Wait for coolant recovery* — the operator is idle waiting for the pump. **Stop** at 50.0 s. **This ran at the same time as the finish mill.**
+5. **Start** on *Load billet into fixture*, **Stop** at 42.0 s. The reference standard is 40.0 s — slightly over.
+6. **Start** on *Rough mill — face*, **Stop** at 1:46.0.
+7. **Start** on *Finish mill — pocket*. Mid-cut the operator stops to clear chips: **Pause**, then **Resume** 20 s later. The two segments total 2:08.0.
+8. While the mill is still running, **Start** on *Wait for coolant recovery* — the operator is idle waiting for the pump. **Stop** at 50.0 s. **This ran at the same time as the finish mill.**
 9. Nothing happens for half a minute — nobody presses anything. That gap becomes **unattributed** time.
-10. **Time it** on *Deburr edges*, **Stop** at 50.0 s.
+10. **Start** on *Deburr edges*, **Stop** at 50.0 s.
 11. *Inspect — CMM check*: the timer was never started. Row menu → **Enter actual time** → `1:30`. It gets tagged **manual**.
 12. *Stage for next cell*: never timed at all, entered as 45.0 s by hand.
 
