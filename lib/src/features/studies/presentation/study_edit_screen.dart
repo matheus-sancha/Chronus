@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../common/page_layout.dart';
 import '../../../data/database/database.dart';
 import '../../../data/database/enums.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../analysis/application/sampling_statistics.dart';
+import '../../projects/application/projects_providers.dart';
 import '../application/studies_providers.dart';
 
 /// Full study header-metadata form. Loads the study, edits every v1 field, and
@@ -153,12 +155,27 @@ class _StudyEditScreenState extends ConsumerState<StudyEditScreen> {
     final loaded = studyAsync.value;
     if (!_initialized && loaded != null) _hydrate(loaded);
     final optionsAsync = ref.watch(processTypeOptionsProvider);
+    final project = ref.watch(projectByIdProvider(widget.projectId)).value;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.studyEditTitle),
+      // The study's path, as its own header has it, with the form as the step
+      // after it.
+      appBar: PageHeader(
+        path: [
+          HeaderStep(
+            project?.name ?? '',
+            onTap: () => context.go('/projects/${widget.projectId}'),
+          ),
+          HeaderStep(
+            loaded?.name ?? '',
+            onTap: () => context.go(
+              '/projects/${widget.projectId}/studies/${widget.studyId}',
+            ),
+          ),
+          HeaderStep(l10n.studyEditTitle),
+        ],
         actions: [
-          TextButton(
+          FilledButton(
             onPressed: _initialized ? _save : null,
             child: Text(l10n.actionSave),
           ),
@@ -171,8 +188,7 @@ class _StudyEditScreenState extends ConsumerState<StudyEditScreen> {
           final dateFmt = MaterialLocalizations.of(context);
           return Form(
             key: _formKey,
-            child: ListView(
-              padding: const EdgeInsets.all(16),
+            child: FormPage(
               children: [
                 TextFormField(
                   controller: _name,
@@ -182,6 +198,7 @@ class _StudyEditScreenState extends ConsumerState<StudyEditScreen> {
                 ),
                 const SizedBox(height: 16),
                 SegmentedButton<StudyType>(
+                  showSelectedIcon: false,
                   segments: [
                     ButtonSegment(
                       value: StudyType.timeStudy,
@@ -199,10 +216,8 @@ class _StudyEditScreenState extends ConsumerState<StudyEditScreen> {
                 // the columns exist on every study and are simply unused by a
                 // Time Study (§11.5).
                 if (_type == StudyType.samplingStudy) ...[
-                  const SizedBox(height: 16),
-                  Text(l10n.studyCriteriaSection,
-                      style: Theme.of(context).textTheme.titleSmall),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 28),
+                  SectionTitle(l10n.studyCriteriaSection),
                   DropdownButtonFormField<double>(
                     initialValue: _confidenceLevel,
                     decoration:
@@ -250,14 +265,17 @@ class _StudyEditScreenState extends ConsumerState<StudyEditScreen> {
                         : l10n.studyTargetTestsInvalid,
                   ),
                 ],
-                const SizedBox(height: 8),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.event_outlined),
-                  title: Text(l10n.studyFieldDate),
-                  subtitle: Text(dateFmt.formatFullDate(_performedAt)),
-                  trailing: const Icon(Icons.edit_calendar_outlined),
+                const SizedBox(height: 28),
+                // A field like the others, which opens the date picker.
+                InkWell(
                   onTap: _pickDate,
+                  child: InputDecorator(
+                    decoration: InputDecoration(
+                      labelText: l10n.studyFieldDate,
+                      suffixIcon: const Icon(Icons.edit_calendar_outlined),
+                    ),
+                    child: Text(dateFmt.formatFullDate(_performedAt)),
+                  ),
                 ),
                 _text(_analyst, l10n.studyFieldAnalyst),
                 optionsAsync.when(

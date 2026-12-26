@@ -8,6 +8,7 @@ import '../../../app/tokens.dart';
 import '../../../common/confirm_dialog.dart';
 import '../../../common/duration_format.dart';
 import '../../../common/duration_input.dart';
+import '../../../common/page_layout.dart';
 import '../../../data/database/database.dart';
 import '../../../data/database/enums.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -61,6 +62,9 @@ class StudyDetailScreen extends ConsumerWidget {
         actions: [
           if (studyAsync.value?.type == StudyType.timeStudy)
             _TimingExport(studyId: studyId),
+          // A Sampling Study opens on its tests, whose main action is a new one.
+          if (studyAsync.value?.type == StudyType.samplingStudy)
+            NewTestButton(projectId: projectId, studyId: studyId),
           // What makes the F1 sheet discoverable. An overlay nobody knows to ask
           // for teaches nobody (DESIGN.md §10.7).
           IconButton(
@@ -1527,12 +1531,18 @@ class _WorkspaceState extends ConsumerState<_Workspace> {
       context: context,
       builder: (context) => Dialog.fullscreen(
         child: Scaffold(
-          appBar: AppBar(
-            title: Text(op == null
-                ? l10n.customOperationTitle
-                : l10n.catalogEditTitle),
+          appBar: PageHeader(
+            path: [
+              HeaderStep(op == null
+                  ? l10n.customOperationTitle
+                  : l10n.catalogEditTitle),
+            ],
             actions: [
               TextButton(
+                onPressed: () => Navigator.of(context).pop(false),
+                child: Text(l10n.actionCancel),
+              ),
+              FilledButton(
                 onPressed: () => Navigator.of(context).pop(true),
                 child: Text(l10n.actionSave),
               ),
@@ -1828,10 +1838,7 @@ class _NoteDialogState extends State<_NoteDialog> {
         autofocus: true,
         minLines: 3,
         maxLines: 6,
-        decoration: InputDecoration(
-          hintText: l10n.noteHint,
-          border: const OutlineInputBorder(),
-        ),
+        decoration: InputDecoration(hintText: l10n.noteHint),
       ),
       actions: [
         TextButton(

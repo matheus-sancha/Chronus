@@ -29,6 +29,23 @@ class CategorySwatch extends StatelessWidget {
       );
 }
 
+/// A category named where it is chosen: its square, then its name.
+class CategoryLabel extends StatelessWidget {
+  const CategoryLabel(this.category, {super.key});
+
+  final OperationCategory category;
+
+  @override
+  Widget build(BuildContext context) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          CategorySwatch(category),
+          const SizedBox(width: 8),
+          Text(categoryLabel(AppLocalizations.of(context), category)),
+        ],
+      );
+}
+
 String categoryLabel(AppLocalizations l10n, OperationCategory category) =>
     switch (category) {
       OperationCategory.setup => l10n.categorySetup,

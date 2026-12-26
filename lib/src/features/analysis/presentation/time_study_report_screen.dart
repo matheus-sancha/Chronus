@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/tokens.dart';
 import '../../../common/duration_format.dart';
+import '../../../common/figure_strip.dart';
+import '../../../common/page_layout.dart';
 import '../../../data/database/database.dart';
 import '../../../data/database/enums.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -72,7 +74,7 @@ class TimeStudyReportScreen extends ConsumerWidget {
       body: report.totalWorkContentMs == 0
           ? Center(child: Text(l10n.reportEmpty))
           : ListView(
-              padding: const EdgeInsets.fromLTRB(32, 28, 32, 32),
+              padding: PageHeader.bodyPadding,
               children: [
                 // The finding first, then the figures it rests on, then the
                 // evidence (issue #33, DESIGN.md §4).
@@ -81,16 +83,16 @@ class TimeStudyReportScreen extends ConsumerWidget {
                 _FigureStrip(report: report),
                 if (report.timeline.isNotEmpty) ...[
                   const SizedBox(height: 28),
-                  _sectionTitle(context, l10n.reportTimelineTitle),
+                  SectionTitle(l10n.reportTimelineTitle),
                   TimelineGantt(report: report),
                 ],
                 if (report.wastePareto.isNotEmpty) ...[
                   const SizedBox(height: 28),
-                  _sectionTitle(context, l10n.reportParetoTitle),
+                  SectionTitle(l10n.reportParetoTitle),
                   _ParetoChart(report: report),
                 ],
                 const SizedBox(height: 28),
-                _sectionTitle(context, l10n.studyOperationsSection),
+                SectionTitle(l10n.studyOperationsSection),
                 _breakdown(context, ref, l10n, report, timing, mediaCounts),
               ],
             ),
@@ -273,15 +275,6 @@ class TimeStudyReportScreen extends ConsumerWidget {
         : categoryColor(OperationCategory.unproductive);
     return Text('${pct.toStringAsFixed(0)}%', style: TextStyle(color: color));
   }
-
-  Widget _sectionTitle(BuildContext context, String title) => Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: Text(title,
-            style: Theme.of(context)
-                .textTheme
-                .titleSmall
-                ?.copyWith(fontWeight: FontWeight.w600)),
-      );
 }
 
 // --- widgets -----------------------------------------------------------------
@@ -426,23 +419,17 @@ class _RollupBar extends StatelessWidget {
   }
 }
 
-/// The run's figures in one row, divided by hairlines rather than set on grey
-/// cards (DESIGN.md §7.1). The value-added ratio is not here: it is the
-/// headline.
+/// The run's figures. The value-added ratio is not here: it is the headline.
 class _FigureStrip extends StatelessWidget {
   const _FigureStrip({required this.report});
 
   final TimeStudyReport report;
 
-  /// Narrower than this per figure and the row wraps instead.
-  static const _minFigureWidth = 132.0;
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final r = report;
-    final figures = [
+    return FigureStrip(figures: [
       (l10n.reportTotalElapsed, formatHmsd(r.totalElapsedMs)),
       (l10n.reportWorkContent, formatHmsd(r.totalWorkContentMs)),
       // Real overlap (swept from the segments) — not work content, which
@@ -455,49 +442,7 @@ class _FigureStrip extends StatelessWidget {
             ? '—'
             : '${(r.efficiency! * 100).toStringAsFixed(0)}%'
       ),
-    ];
-    final line = BorderSide(color: theme.colorScheme.outlineVariant);
-
-    Widget figure(int i, {double? width}) => Container(
-          width: width,
-          padding: EdgeInsets.fromLTRB(i == 0 ? 0 : 18, 14, 18, 14),
-          decoration: BoxDecoration(
-            border: i == 0 ? null : Border(left: line),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(figures[i].$1,
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-              const SizedBox(height: 2),
-              Text(figures[i].$2, style: theme.textTheme.titleLarge),
-            ],
-          ),
-        );
-
-    return DecoratedBox(
-      decoration: BoxDecoration(border: Border(top: line, bottom: line)),
-      child: LayoutBuilder(
-        builder: (context, constraints) =>
-            constraints.maxWidth >= _minFigureWidth * figures.length
-                ? IntrinsicHeight(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (var i = 0; i < figures.length; i++)
-                          Expanded(child: figure(i)),
-                      ],
-                    ),
-                  )
-                : Wrap(
-                    children: [
-                      for (var i = 0; i < figures.length; i++)
-                        figure(i, width: _minFigureWidth + 18),
-                    ],
-                  ),
-      ),
-    );
+    ]);
   }
 }
 

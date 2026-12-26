@@ -156,6 +156,9 @@ class ChronusTheme {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         shape: floating,
+        // One width for every dialog, wide enough for a long name, rather than
+        // each as narrow as its title.
+        constraints: BoxConstraints(minWidth: 400, maxWidth: 560),
       ),
       bottomSheetTheme: const BottomSheetThemeData(
         backgroundColor: Palette.surface1,
@@ -237,15 +240,6 @@ class ChronusTheme {
           shape: const WidgetStatePropertyAll(_control),
           side: ring(),
         ),
-      ),
-      floatingActionButtonTheme: const FloatingActionButtonThemeData(
-        backgroundColor: Palette.ink,
-        foregroundColor: Palette.surface1,
-        elevation: 0,
-        focusElevation: 0,
-        hoverElevation: 0,
-        highlightElevation: 0,
-        shape: _control,
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: SegmentedButton.styleFrom(

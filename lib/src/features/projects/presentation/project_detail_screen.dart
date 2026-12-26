@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../common/confirm_dialog.dart';
+import '../../../common/page_layout.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../studies/application/studies_providers.dart';
 import '../../studies/presentation/new_study.dart';
@@ -21,22 +22,34 @@ class ProjectDetailScreen extends ConsumerWidget {
     final studiesAsync = ref.watch(studiesByProjectProvider(projectId));
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(projectAsync.value?.name ?? l10n.navProjects),
+      appBar: PageHeader(
+        path: [
+          HeaderStep(l10n.navAllProjects, onTap: () => context.go('/projects')),
+          HeaderStep(projectAsync.value?.name ?? ''),
+        ],
         actions: [
           // Comparison is scoped to one project for v1 (§4), so the project is
           // where it belongs — and it only appears once there is more than one
           // study, since comparing a study with itself is not a thing.
           if ((studiesAsync.value?.length ?? 0) > 1)
-            IconButton(
-              icon: const Icon(Icons.compare_arrows),
-              tooltip: l10n.compareAction,
+            TextButton(
               onPressed: () => context.push('/projects/$projectId/compare'),
+              child: Text(l10n.compareAction),
             ),
-          IconButton(
-            icon: const Icon(Icons.delete_outline),
-            tooltip: l10n.actionDelete,
-            onPressed: () => _deleteProject(context, ref),
+          FilledButton(
+            onPressed: () => _createStudy(context, ref),
+            child: Text(l10n.studyNewTitle),
+          ),
+          // Destructive and rare, so behind the ⋯ rather than beside the main
+          // action, as a study's Delete is (DESIGN.md §12.3).
+          RowMenu<String>(
+            onSelected: (_) => _deleteProject(context, ref),
+            itemBuilder: (context) => [
+              PopupMenuItem(
+                value: 'delete',
+                child: Text(l10n.deleteProjectTitle),
+              ),
+            ],
           ),
         ],
       ),
@@ -49,16 +62,14 @@ class ProjectDetailScreen extends ConsumerWidget {
           }
           final dateFmt = MaterialLocalizations.of(context);
           return ListView.builder(
+            padding: PageHeader.bodyPadding,
             itemCount: studies.length,
             itemBuilder: (context, index) {
               final study = studies[index];
-              return ListTile(
-                leading: const Icon(Icons.timer_outlined),
+              return PageRow(
                 title: Text(study.name),
-                subtitle: Text(
-                  '${studyTypeLabel(l10n, study.type)} · '
-                  '${dateFmt.formatShortDate(study.performedAt)}',
-                ),
+                subtitle: '${studyTypeLabel(l10n, study.type)} · '
+                    '${dateFmt.formatShortDate(study.performedAt)}',
                 onTap: () => context.push(
                   '/projects/$projectId/studies/${study.id}',
                 ),
@@ -66,11 +77,6 @@ class ProjectDetailScreen extends ConsumerWidget {
             },
           );
         },
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => _createStudy(context, ref),
-        tooltip: l10n.studyNewTitle,
-        child: const Icon(Icons.add),
       ),
     );
   }

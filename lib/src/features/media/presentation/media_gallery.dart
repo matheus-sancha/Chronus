@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart' as p;
 
 import '../../../app/tokens.dart';
+import '../../../common/page_layout.dart';
 import '../../../common/confirm_dialog.dart';
 import '../../../data/database/database.dart';
 import '../../../data/database/enums.dart';
@@ -68,17 +69,22 @@ class _MediaGalleryScreen extends ConsumerWidget {
     final basePath = ref.watch(appMediaBasePathProvider).value;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(title),
-        leading: IconButton(
-          icon: const Icon(Icons.close),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _addPhoto(context, ref),
-        icon: const Icon(Icons.add_a_photo_outlined),
-        label: Text(l10n.addPhoto),
+      // The page header, so the gallery reads as a page of the app rather than
+      // a sheet over it; adding a photo is its main action (DESIGN.md §12.6).
+      appBar: PageHeader(
+        path: [HeaderStep(title)],
+        actions: [
+          FilledButton.icon(
+            onPressed: () => _addPhoto(context, ref),
+            icon: const Icon(Icons.add_a_photo_outlined, size: 18),
+            label: Text(l10n.addPhoto),
+          ),
+          IconButton(
+            icon: const Icon(Icons.close),
+            tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ],
       ),
       body: (items.isEmpty || basePath == null)
           ? Center(
@@ -88,7 +94,7 @@ class _MediaGalleryScreen extends ConsumerWidget {
               ),
             )
           : GridView.builder(
-              padding: const EdgeInsets.all(12),
+              padding: PageHeader.bodyPadding,
               gridDelegate:
                   const SliverGridDelegateWithMaxCrossAxisExtent(
                 maxCrossAxisExtent: 180,
@@ -279,7 +285,6 @@ class _CaptionDialogState extends State<_CaptionDialog> {
       content: TextField(
         controller: _controller,
         autofocus: true,
-        decoration: const InputDecoration(border: OutlineInputBorder()),
       ),
       actions: [
         TextButton(

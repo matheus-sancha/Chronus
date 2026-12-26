@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/tokens.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../analysis/application/cross_study_comparison.dart';
 import '../application/export_delivery.dart';
@@ -54,10 +55,27 @@ class _ComparisonExportButtonState
         ),
       );
     }
+    final scheme = Theme.of(context).colorScheme;
     return PopupMenuButton<ReportFormat>(
-      icon: const Icon(Icons.ios_share),
       tooltip: l10n.exportAction,
       onSelected: _export,
+      // Labelled, as the study header's Export is (DESIGN.md §12.3, §12.6).
+      child: Container(
+        height: 36,
+        margin: const EdgeInsets.symmetric(horizontal: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          border: Border.all(color: scheme.outline),
+          borderRadius: Radii.all,
+        ),
+        child: Text(
+          l10n.exportAction,
+          style: Theme.of(
+            context,
+          ).textTheme.labelLarge?.copyWith(color: scheme.onSurface),
+        ),
+      ),
       itemBuilder: (context) => [
         PopupMenuItem(
           value: ReportFormat.pdf,

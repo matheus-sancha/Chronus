@@ -67,6 +67,7 @@ class _NewStudyDialogState extends State<_NewStudyDialog> {
           ),
           const SizedBox(height: 16),
           SegmentedButton<StudyType>(
+            showSelectedIcon: false,
             segments: [
               ButtonSegment(
                 value: StudyType.timeStudy,

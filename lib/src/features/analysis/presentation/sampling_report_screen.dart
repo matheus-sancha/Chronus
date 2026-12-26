@@ -3,7 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/tokens.dart';
 import '../../../common/duration_format.dart';
-import '../../../common/stat_tile.dart';
+import '../../../common/figure_strip.dart';
+import '../../../common/page_layout.dart';
 import '../../../data/database/database.dart';
 import '../../../data/database/enums.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -18,6 +19,7 @@ import '../../studies/presentation/study_formatting.dart';
 import '../../studies/presentation/study_header.dart';
 import '../application/sampling_report.dart';
 import '../application/time_study_report.dart';
+import 'timeline_gantt.dart';
 
 /// The aggregate Sampling Study report (DESIGN.md §11.6).
 ///
@@ -143,19 +145,21 @@ class SamplingReportScreen extends ConsumerWidget {
       ),
       body: !hasAnything
           ? Center(child: Text(l10n.samplingReportEmpty))
+          // The Report's order: the finding, the figures it rests on, then the
+          // evidence (DESIGN.md §12.6).
           : ListView(
-              padding: const EdgeInsets.all(16),
+              padding: PageHeader.bodyPadding,
               children: [
                 _Adequacy(report: report),
-                const SizedBox(height: 24),
-                _sectionTitle(context, l10n.samplingStatisticsTitle),
+                const SizedBox(height: 28),
+                SectionTitle(l10n.samplingStatisticsTitle),
                 _StatisticsTable(report: report),
-                const SizedBox(height: 24),
-                _sectionTitle(context, l10n.samplingReadingsTitle),
+                const SizedBox(height: 28),
+                SectionTitle(l10n.samplingReadingsTitle),
                 _ReadingsMatrix(report: report),
                 if (report.wastePareto.isNotEmpty) ...[
-                  const SizedBox(height: 24),
-                  _sectionTitle(context, l10n.reportParetoTitle),
+                  const SizedBox(height: 28),
+                  SectionTitle(l10n.reportParetoTitle),
                   _WasteList(report: report),
                 ],
               ],
@@ -163,11 +167,6 @@ class SamplingReportScreen extends ConsumerWidget {
     );
   }
 }
-
-Widget _sectionTitle(BuildContext context, String text) => Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Text(text, style: Theme.of(context).textTheme.titleMedium),
-    );
 
 /// The headline: tests taken, whether that is enough, and what decides.
 class _Adequacy extends StatelessWidget {
@@ -190,82 +189,83 @@ class _Adequacy extends StatelessWidget {
         theme.colorScheme.outline,
     };
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.samplingCriteria(
-                _trimZeroes(report.confidenceLevel * 100),
-                _trimZeroes(report.relativePrecision * 100),
-              ),
-              style: theme.textTheme.bodySmall,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              l10n.samplingTestsTaken(adequacy.testsTaken),
-              style: theme.textTheme.titleLarge,
-            ),
-            // The analyst's plan, beside the verdict and never instead of it:
-            // reaching it does not make the study adequate (§11.12).
-            if (report.target != null)
-              Text(samplingTargetLabel(l10n, report.target!)),
-            Text(
-              verdict,
-              style: theme.textTheme.titleMedium?.copyWith(color: colour),
-            ),
-            // Naming the binding operation is what turns the verdict into an
-            // instruction rather than a grade (§11.5).
-            if (adequacy.governing != null) ...[
-              const SizedBox(height: 8),
-              Text(l10n.samplingGovernedBy(adequacy.governing!.operation.name)),
-            ],
-            if (samplingTargetBelowNeedLabel(l10n, report) case final below?)
-              Text(below, style: TextStyle(color: theme.colorScheme.error)),
-            // Coverage, reported separately: incomplete is not inadequate.
-            if (adequacy.neverTimed.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Text(
-                l10n.samplingNeverTimed(
-                    adequacy.neverTimed.map((o) => o.name).join(', ')),
-                style: theme.textTheme.bodySmall,
-              ),
-            ],
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              children: [
-                StatTile(
-                  label: l10n.samplingMeanWorkContent,
-                  value: formatHmsd(report.meanWorkContentMs.round()),
-                ),
-                if (report.efficiency != null)
-                  StatTile(
-                    label: l10n.reportEfficiency,
-                    value: '${(report.efficiency! * 100).round()}%',
-                  ),
-              ],
-            ),
-            // Disclosure, always — never a quietly shrunken n (§11.3, §11.4).
-            if (report.excludedReadingCount > 0 ||
-                report.manualReadingCount > 0) ...[
-              const SizedBox(height: 12),
-              Text(
-                [
-                  if (report.excludedReadingCount > 0)
-                    l10n.samplingExcludedNote(report.excludedReadingCount),
-                  if (report.manualReadingCount > 0)
-                    l10n.samplingManualNote(report.manualReadingCount),
-                ].join(' · '),
-                style: theme.textTheme.bodySmall,
-              ),
-            ],
-          ],
+    final muted = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+
+    // On the page rather than on a card: the verdict is the largest thing on
+    // it, as the value-added ratio is on the Report (issue #34).
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.samplingCriteria(
+            _trimZeroes(report.confidenceLevel * 100),
+            _trimZeroes(report.relativePrecision * 100),
+          ),
+          style: muted,
         ),
-      ),
+        const SizedBox(height: 6),
+        Text(
+          l10n.samplingTestsTaken(adequacy.testsTaken),
+          style: theme.textTheme.displaySmall,
+        ),
+        const SizedBox(height: 8),
+        Text(
+          verdict,
+          style: theme.textTheme.titleMedium?.copyWith(color: colour),
+        ),
+        // The analyst's plan, beside the verdict and never instead of it:
+        // reaching it does not make the study adequate (§11.12).
+        if (report.target != null)
+          Text(samplingTargetLabel(l10n, report.target!)),
+        // Naming the binding operation is what turns the verdict into an
+        // instruction rather than a grade (§11.5).
+        if (adequacy.governing != null)
+          Text(l10n.samplingGovernedBy(adequacy.governing!.operation.name)),
+        if (samplingTargetBelowNeedLabel(l10n, report) case final below?)
+          Text(below, style: TextStyle(color: theme.colorScheme.error)),
+        // Coverage, reported separately: incomplete is not inadequate.
+        if (adequacy.neverTimed.isNotEmpty) ...[
+          const SizedBox(height: 4),
+          Text(
+            l10n.samplingNeverTimed(
+                adequacy.neverTimed.map((o) => o.name).join(', ')),
+            style: muted,
+          ),
+        ],
+        const SizedBox(height: 28),
+        // Two figures, so held to the width the Report gives two of its five
+        // rather than stretched across the page.
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 520),
+          child: FigureStrip(figures: [
+          (
+            l10n.samplingMeanWorkContent,
+            formatHmsd(report.meanWorkContentMs.round()),
+          ),
+          if (report.efficiency != null)
+            (
+              l10n.reportEfficiency,
+              '${(report.efficiency! * 100).round()}%',
+            ),
+          ]),
+        ),
+        // Disclosure, always — never a quietly shrunken n (§11.3, §11.4).
+        if (report.excludedReadingCount > 0 ||
+            report.manualReadingCount > 0) ...[
+          const SizedBox(height: 8),
+          Text(
+            [
+              if (report.excludedReadingCount > 0)
+                l10n.samplingExcludedNote(report.excludedReadingCount),
+              if (report.manualReadingCount > 0)
+                l10n.samplingManualNote(report.manualReadingCount),
+            ].join(' · '),
+            style: muted,
+          ),
+        ],
+      ],
     );
   }
 }
@@ -500,10 +500,7 @@ class _ExcludeReadingDialogState extends State<_ExcludeReadingDialog> {
           TextField(
             controller: _controller,
             autofocus: true,
-            decoration: InputDecoration(
-              labelText: l10n.testExcludeReasonHint,
-              border: const OutlineInputBorder(),
-            ),
+            decoration: InputDecoration(labelText: l10n.testExcludeReasonHint),
             onSubmitted: (value) => Navigator.of(context).pop(value),
           ),
         ],
@@ -522,6 +519,8 @@ class _ExcludeReadingDialogState extends State<_ExcludeReadingDialog> {
   }
 }
 
+/// Ranked waste bars in the waste colour, drawn as the Report draws its
+/// Pareto, so the two read as one chart.
 class _WasteList extends StatelessWidget {
   const _WasteList({required this.report});
 
@@ -530,31 +529,44 @@ class _WasteList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
     final worst = report.wastePareto.first.ms;
+    final label = theme.textTheme.bodySmall
+        ?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     return Column(
       children: [
         for (final bar in report.wastePareto)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
+            padding: const EdgeInsets.only(bottom: 8),
             child: Row(
               children: [
                 SizedBox(
-                  width: 140,
+                  width: TimelineGantt.labelWidth,
                   child: Text(
                     bar.subtype == null
                         ? categoryLabel(l10n, OperationCategory.unproductive)
                         : subtypeName(l10n, bar.subtype!),
+                    style: label,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 Expanded(
-                  child: LinearProgressIndicator(
-                    value: worst == 0 ? 0 : bar.ms / worst,
-                    minHeight: 14,
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: FractionallySizedBox(
+                      widthFactor: worst == 0 ? 0 : bar.ms / worst,
+                      child: Container(
+                        height: 14,
+                        decoration: BoxDecoration(
+                          color: categoryColor(OperationCategory.unproductive),
+                          borderRadius: Radii.all,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 8),
-                Text(formatHmsd(bar.ms.round())),
+                Text(formatHmsd(bar.ms.round()), style: label),
               ],
             ),
           ),

@@ -105,11 +105,11 @@ At or above 100 % means you met or beat the benchmark.
 
 ## 4. Projects
 
-The opening screen. Create a project with the **+** button, then open it to add studies.
+The opening screen. Create a project with **New project** at the top right, then open it to add studies.
 
 ![Projects screen](manual/images/projects-en.png)
 
-Use the row menu to rename or delete. Deleting a project deletes its studies with it.
+Use the row's **⋯** menu to rename or delete. Deleting a project deletes its studies with it; inside a project, **Delete project** is in the **⋯** menu at the top right.
 
 **The sidebar** on the left is how you get around. At the top, pick the project; below it are that project's studies, with **+** to start a new one, and **Compare studies**. At the bottom are All projects, the operation catalog, the study templates, Settings, and when the database was last copied automatically. Drag the sidebar's right edge to make it wider or narrower; double-click the edge to put it back. On a narrow screen it folds away behind the menu button at the top left.
 
@@ -127,9 +127,9 @@ If you empty the catalog deliberately, Chronus does not refill it on the next ve
 
 ![Catalog screen](manual/images/catalog-en.png)
 
-Each entry carries a **name**, a **category** (and subtype, if unproductive), and an optional **reference standard**. The chips at the top filter by category. The **+** button adds an entry; the **⋮** menu on each row edits or deletes it.
+Each entry carries a **name**, a **category** (and subtype, if unproductive), and an optional **reference standard**. The chips at the top filter by category. **New operation**, at the top right, adds an entry; the **⋯** menu on each row edits or deletes it.
 
-The second line of each row shows `Category · reference standard`. An entry with no reference standard simply shows the category.
+The second line of each row shows the category, and the subtype when there is one. The reference standard has its own column on the right; an entry without one shows a dash.
 
 ---
 
@@ -341,7 +341,7 @@ Set **Study type → Sampling Study** when you create the study, or change it la
 
 Opening a Sampling Study shows its **Tests**, not the workspace.
 
-Each row is one run through the sequence: its number, when it was timed, and how many operations it covered (*3 of 7 timed*, or *Nothing timed yet*). **New test** adds one. Tap any test to open the workspace from §6 on it — unchanged, including Space and the pace alerts.
+Each row is one run through the sequence: its number, when it was timed, and how many operations it covered (*3 of 7 timed*, or *Nothing timed yet*). **New test**, at the top right, adds one. Tap any test to open the workspace from §6 on it — unchanged, including Space and the pace alerts.
 
 A Time Study is the same thing with a single test, so it skips this screen and opens the workspace directly.
 
@@ -391,7 +391,7 @@ At the top, in words:
 | **Not enough tests to judge yet** | Some operation has fewer than two readings, so there is no spread to extrapolate from |
 | **Nothing timed yet** | No operation has a reading in any test |
 
-Beside it: your criteria (*95 % confidence · ±5 %*), how many tests you have taken, and — when you are short — **Governed by: _operation_**.
+With it: your criteria (*95 % confidence · ±5 %*), how many tests you have taken, and — when you are short — **Governed by: _operation_**.
 
 **That last line is the point.** Tests are taken through the whole sequence; you cannot add tests for one operation alone. Each operation is judged by its own readings, not by the number of tests: one added at test 5 of 8 has four readings, and those are what count. So the operation furthest short of its own n decides the answer for the study, and naming it turns the verdict into an instruction — *four more tests, and Inspect is what needs them* — instead of a grade.
 
@@ -432,7 +432,7 @@ Tap a reading to exclude it or put it back.
 
 ## 13. Comparing studies
 
-Did the change work? Open a project and press **Compare studies** in the toolbar, tick two or more studies, and Chronus lines them up.
+Did the change work? Open a project and press **Compare studies** at the top of the page (or in the sidebar), tick two or more studies, and Chronus lines them up.
 
 Studies are matched **by the catalog operations they share**. An operation you created on the spot inside one study has nothing to match against, which is why building the sequence from the catalog (§5) is what makes a comparison possible later.
 
@@ -526,7 +526,7 @@ The **PDF** leads with the aggregate sections and follows with **Tests in detail
 
 ### A comparison
 
-From the comparison screen (§13). The formats split by job here too:
+With **Export**, at the top right of the comparison screen (§13). The formats split by job here too:
 
 - **PDF** — the side-by-side matrix, in landscape, with `n` and the occurrence count on every figure.
 - **XLSX** — flat, one row per operation × study, with an **Occurrences** column. The operations left out get their own **Unmatched** sheet rather than a note at the bottom, because a note at the bottom of a sheet is the first thing lost to a filter.
@@ -538,6 +538,8 @@ The file is named for the **project** and dated today, not after any study in it
 ## 16. Settings, backup and restore
 
 ![Settings screen](manual/images/settings-en.png)
+
+Under **General**:
 
 - **Language** — Portuguese, English or Spanish. *System default* follows Windows.
 - **Default analyst** — pre-fills the Analyst field on new studies.

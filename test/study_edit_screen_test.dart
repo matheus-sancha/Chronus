@@ -1,5 +1,6 @@
 import 'package:chronus/src/data/database/database.dart';
 import 'package:chronus/src/data/database/enums.dart';
+import 'package:chronus/src/features/projects/application/projects_providers.dart';
 import 'package:chronus/src/features/studies/application/studies_providers.dart';
 import 'package:chronus/src/features/studies/data/study_repository.dart';
 import 'package:chronus/src/features/studies/presentation/study_edit_screen.dart';
@@ -58,6 +59,17 @@ void main() {
             'study-1',
           ).overrideWith((ref) => Stream.value(study)),
           processTypeOptionsProvider.overrideWith((ref) => Stream.value([])),
+          // The header names the project the study is in.
+          projectByIdProvider('p1').overrideWith(
+            (ref) => Stream.value(
+              Project(
+                id: 'p1',
+                name: 'Line 2',
+                createdAt: DateTime(2026, 7, 27),
+                updatedAt: DateTime(2026, 7, 27),
+              ),
+            ),
+          ),
         ],
         child: MaterialApp.router(
           routerConfig: router,
