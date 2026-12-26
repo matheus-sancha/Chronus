@@ -2,7 +2,7 @@
 
 _Cronoanálise (time-study) application for manufacturing engineers and technicians, for on-the-floor process analysis and comparison._
 
-**Status:** in implementation — Phases 1–8 built (Foundations, Structure, Core, Analysis, Export, Windows operation, Sampling, Cross-study comparison). Phase 6 (Licensing) is **skipped on Windows** (§6); Windows operation (§10) is **complete**. Phases 7 and 8 are specified in §11 and shipped together (§11.11) in the `2026-07-29b` drop. **Phase 9 (Polish) is all that remains** before the full v1 that §8.3 gates the first public release on.
+**Status:** in implementation — Phases 1–8 built (Foundations, Structure, Core, Analysis, Export, Windows operation, Sampling, Cross-study comparison). Phase 6 (Licensing) is **skipped on Windows** (§6); Windows operation (§10) is **complete**. Phases 7 and 8 are specified in §11 and shipped together (§11.11) in the `2026-07-29b` drop. The **`2026-12-26` drop** carries the redesign: the MS Engineering Labs look (§7.1), the sidebar shell and study tabs (§12.1–§12.4), the Timing tab (§12.5), the Report that leads with its finding (§4) and the other screens (§12.6), with the fixes of 2026-12-25 (#10–#18) that no drop had carried yet. **Phase 9 (Polish) is all that remains** before the full v1 that §8.3 gates the first public release on.
 **Last updated:** 2026-12-26
 
 This document is the shared-understanding snapshot from the design review. Every decision below was deliberately chosen (alternatives considered and rejected); the "Rationale / alternatives" notes record why so future changes are made with eyes open.
