@@ -29,12 +29,15 @@
     Package whatever is already in build\windows\x64\runner\Release.
 
 .PARAMETER Label
-    Version label used in the zip name. Defaults to kBuildLabel parsed out of
-    lib\src\app\build_info.dart, which is the single source of truth: the app
-    shows that same string in Settings, so the zip on disk and the string a
-    user reads off the screen cannot disagree. These are internal previews
-    handed out repeatedly, so the label is a date - pubspec's version does not
-    yet mean what DESIGN.md section 8.3 says v1 means.
+    Version label used in the zip name and the tag. Defaults to kBuildLabel
+    parsed out of lib\src\app\build_info.dart, which is the single source of
+    truth: the app shows that same string in Settings, so the zip on disk and
+    the string a user reads off the screen cannot disagree.
+
+    A version label (1.0.0) is a release: the zip is
+    chronus-<label>-windows-x64.zip and the tag v<label>. Any other label is
+    named the way the dated previews before 1.0.0 were (2026-07-29b):
+    chronus-previa-<label>-windows-x64.zip and the tag previa/<label>.
 
     Override only for throwaway builds. Overriding breaks the guarantee above.
 
@@ -43,9 +46,10 @@
     then only run on PCs that already have the redistributable.
 
 .PARAMETER AllowExistingTag
-    Package even though previa/<label> already exists - i.e. that label has
-    already been handed out. Two different builds will then share one label,
-    which is exactly what the tag check exists to prevent.
+    Package even though the label's tag (v<label> or previa/<label>) already
+    exists - i.e. that label has already been handed out. Two different builds
+    will then share one label, which is exactly what the tag check exists to
+    prevent.
 
 .PARAMETER AllowDirty
     Package even though the working tree has uncommitted changes. The tag will
@@ -89,8 +93,17 @@ if (-not $Label) {
     Write-Host "Build label: $Label (overridden)" -ForegroundColor Yellow
 }
 
-$zipPath = Join-Path $dist "chronus-previa-$Label-windows-x64.zip"
-$tag     = "previa/$Label"
+# A version label names a release; any other label keeps the names the dated
+# previews were handed out under, so their tags still lead back to their code.
+if ($Label -match '^\d+\.\d+\.\d+$') {
+    $zipPath = Join-Path $dist "chronus-$Label-windows-x64.zip"
+    $tag     = "v$Label"
+    $bumpHint = "Bump kBuildLabel in build_info.dart and the version in pubspec.yaml"
+} else {
+    $zipPath = Join-Path $dist "chronus-previa-$Label-windows-x64.zip"
+    $tag     = "previa/$Label"
+    $bumpHint = "Bump kBuildLabel in build_info.dart (a second drop the same day gets a letter suffix, e.g. ${Label}b)"
+}
 
 # A label only leads back to code if the tree that produced the zip is the tree
 # the tag will point at. Both checks below protect that, and both have an escape
@@ -101,7 +114,7 @@ if ($existingTag) {
     if ($AllowExistingTag) {
         Write-Warning "$msg Repackaging anyway; two different builds will share one label."
     } else {
-        throw "$msg Bump kBuildLabel in build_info.dart (a second drop the same day gets a letter suffix, e.g. ${Label}b), or pass -AllowExistingTag."
+        throw "$msg $bumpHint, or pass -AllowExistingTag."
     }
 }
 

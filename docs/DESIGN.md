@@ -2,7 +2,7 @@
 
 _Cronoanálise (time-study) application for manufacturing engineers and technicians, for on-the-floor process analysis and comparison._
 
-**Status:** in implementation — Phases 1–8 built (Foundations, Structure, Core, Analysis, Export, Windows operation, Sampling, Cross-study comparison). Phase 6 (Licensing) is **skipped on Windows** (§6); Windows operation (§10) is **complete**. Phases 7 and 8 are specified in §11 and shipped together (§11.11) in the `2026-07-29b` drop. The **`2026-12-26` drop** carries the redesign: the MS Engineering Labs look (§7.1), the sidebar shell and study tabs (§12.1–§12.4), the Timing tab (§12.5), the Report that leads with its finding (§4) and the other screens (§12.6), with the fixes of 2026-12-25 (#10–#18) that no drop had carried yet. **Phase 9 (Polish) is all that remains** before the full v1 that §8.3 gates the first public release on.
+**Status:** in implementation — Phases 1–8 built (Foundations, Structure, Core, Analysis, Export, Windows operation, Sampling, Cross-study comparison). Phase 6 (Licensing) is **skipped on Windows** (§6); Windows operation (§10) is **complete**. Phases 7 and 8 are specified in §11 and shipped together (§11.11) in the `2026-07-29b` drop. **Windows v1.0.0** (§8.3) carries the redesign: the MS Engineering Labs look (§7.1), the sidebar shell and study tabs (§12.1–§12.4), the Timing tab (§12.5), the Report that leads with its finding (§4) and the other screens (§12.6), with the fixes of 2026-12-25 (#10–#18) that no drop had carried yet. It replaces the `2026-12-26` label, which was never tagged or shipped. **Phase 9 (Polish) remains**, and gates the first App Store release (§8.3), not the Windows version.
 **Last updated:** 2026-12-26
 
 This document is the shared-understanding snapshot from the design review. Every decision below was deliberately chosen (alternatives considered and rejected); the "Rationale / alternatives" notes record why so future changes are made with eyes open.
@@ -108,7 +108,7 @@ _Alternative rejected:_ three study modes (direct / standard-vs-actual / samplin
 
 ### 3.8 Notes & media
 
-- **v1 media: photos + short video.** **Audio/voice notes deferred to v2.**
+- **Media: photos + short video.** Video lands in Phase 9 (§8.2), so Windows v1.0.0 ships photos only. **Audio/voice notes deferred to v2.**
 - Stored as **local files** referenced by id.
 - Attach at **operation-instance / study / per-observation** levels.
 - Exports **embed photos**; **video is flagged as in-app-only** (cannot embed in PDF/XLSX).
@@ -251,8 +251,12 @@ The single most-unvalidated assumption is the **live timing interaction**: **can
 
 ### 8.3 Release
 
-- **First public App Store release = FULL v1** (all phases 1–9 complete: Time Study + Sampling + Cross-study comparison + export + licensing + three languages).
-- Release happens only **after** the stopwatch spike and Figma flow have validated the concept and the full build is done.
+Two milestones, decided 2026-12-26:
+
+- **Windows v1.0.0 = what `main` ships on 2026-12-26:** Phases 1–8 (§8.2), with Licensing skipped on Windows (§6), and the 2026-12-26 redesign (§7.1, §12). Later Windows releases bump the version (§10.1).
+- **The first App Store release is its own, later milestone,** still gated as before: all of Phases 1–9 (Time Study + Sampling + Cross-study comparison + export + licensing + three languages), and only **after** the stopwatch spike and Figma flow have validated the concept.
+
+**Why split them.** The old rule made v1 the first public release, on the App Store, and so gated it on all nine phases — which left the Windows build named as a preview however finished it was. The Windows build is complete for the users who run it: every phase that applies to Windows is built, and Phase 9 is mostly iOS/iPad polish (iPad layouts, video, finalizing the languages) plus the optional backup folder (§10.8), a gap the automatic snapshots already narrow. _Rejected: a preview now and v1.0.0 after a trial period, and v1.0.0 only after Phase 9_ (the old rule).
 
 ---
 
@@ -294,9 +298,11 @@ The governing fact: **feedback arrives as words, from people running real studie
 
 ### 10.1 Build identity
 
-- The build is named by a **date label** in one constant (`kBuildLabel`, `lib/src/app/build_info.dart`), shown in Settings so a user can read it aloud, and **parsed by `tool/package_windows.ps1`** for the zip name — so the string on screen and the name on disk cannot disagree. A second drop the same day gets a letter suffix (`2026-07-27b`).
-- Each packaged commit gets a **`previa/<label>` git tag**, which is what turns a reported date back into code. The script **refuses to package** when the tag already exists, or when the working tree is dirty (`-AllowExistingTag` / `-AllowDirty` to override): both would make the label a lie.
-- _Rejected: `package_info_plus` + pubspec semver._ `1.0.0+1` deliberately does not yet mean what §8.3 means by v1. _Rejected: `--dart-define` stamping._ Dev runs go anonymous, no test can pin the value, and forgetting the flag once produces an unidentifiable zip.
+- The build is named by a **label** in one constant (`kBuildLabel`, `lib/src/app/build_info.dart`), shown in Settings so a user can read it aloud, and **parsed by `tool/package_windows.ps1`** for the zip name and the tag — so the string on screen and the name on disk cannot disagree.
+- **Releases are versioned from 1.0.0** (§8.3). The label is the version, kept equal to the version name in `pubspec.yaml` (`test/build_info_test.dart` fails when they differ); the zip is `chronus-<version>-windows-x64.zip` and the packaged commit gets a **`v<version>` git tag**, which is what turns a reported version back into code.
+- **The previews before 1.0.0 were named by date** (`2026-07-27`; a second drop the same day got a letter suffix, `2026-07-29b`), zipped as `chronus-previa-<label>-windows-x64.zip` and tagged **`previa/<label>`**. The script still names any label that is not a version that way, so those tags keep leading back to their code.
+- The script **refuses to package** when the label's tag already exists, or when the working tree is dirty (`-AllowExistingTag` / `-AllowDirty` to override): both would make the label a lie.
+- _Rejected: `package_info_plus` reading pubspec's version._ A plugin and an async platform call for a string a constant holds, and the script would still need something to parse. _Rejected: `--dart-define` stamping._ Dev runs go anonymous, no test can pin the value, and forgetting the flag once produces an unidentifiable zip.
 
 ### 10.2 Diagnostics log
 

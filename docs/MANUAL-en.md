@@ -2,7 +2,7 @@
 
 **Time-study (cronoanálise) application for manufacturing engineers and technicians.**
 
-Internal preview · Covers the Windows build · [Versão em português](MANUAL-pt.md)
+For internal use · Covers the Windows build · [Versão em português](MANUAL-pt.md)
 
 ---
 
@@ -577,7 +577,7 @@ Chronus copies its database **once a day, on its own**, and keeps the last three
 
 Also under **Settings → Data**:
 
-- **Version** — the build label, e.g. `2026-07-29`. Quote this when you report anything; it is what identifies your copy.
+- **Version** — the build label, e.g. `1.0.0`. Quote this when you report anything; it is what identifies your copy.
 - **Save diagnostics** — writes a text file with the app's recent history: launches, whether the database was upgraded, whether the daily copy was made, and any errors. Send it along with a problem report and most questions can be answered without a guessing game.
 - **Send feedback** — note what got in the way, in your own words. It is stored locally and travels with the diagnostics file; nothing is transmitted anywhere on its own.
 - **Open data folder** — opens `%APPDATA%\com.matheussancha\chronus`, where the database, the photos and the automatic copies live.
@@ -596,7 +596,7 @@ The same file is how you move data between machines: back up on one PC, copy the
 
 ## 17. Not built yet
 
-This is an internal preview. These are designed but not yet available:
+These are designed but not yet in this version:
 
 - **Video attachments** — photos work; video does not
 - **Cross-project comparison** — comparing studies works within one project (§13), not across projects

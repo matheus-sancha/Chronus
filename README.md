@@ -13,8 +13,8 @@ Local-first: no accounts, no cloud sync, no server.
 
 ## Status
 
-**Phases 1–8 of 9 complete** (Foundations, Structure, Core, Analysis, Export,
-Windows operation, Sampling Study, cross-study comparison).
+**Windows v1.0.0.** Phases 1–8 of 9 complete (Foundations, Structure, Core,
+Analysis, Export, Windows operation, Sampling Study, cross-study comparison).
 
 Phase 6 (Licensing) is **skipped** — Windows is internal-only, so there is
 nothing to gate. Windows operation ([`docs/DESIGN.md`](docs/DESIGN.md) §10) was
@@ -24,12 +24,10 @@ window geometry, and keyboard timing. Sampling studies run in tests, with
 statistics, sample-size adequacy and their own exports; studies can be compared
 against each other ([`docs/DESIGN.md`](docs/DESIGN.md) §11).
 
-**Phase 9 (Polish) is next, and is all that remains** — video attachments, iPad
-layouts, finalizing pt/en/es, and the optional backup folder
-([`docs/DESIGN.md`](docs/DESIGN.md) §10.8).
-
-Distributed internally as a Windows zip. The first public App Store release is
-deliberately gated on the full v1 — see [`docs/DESIGN.md`](docs/DESIGN.md) §8.3.
+**Phase 9 (Polish) is next** — video attachments, iPad layouts, finalizing
+pt/en/es, and the optional backup folder ([`docs/DESIGN.md`](docs/DESIGN.md)
+§10.8). It gates the first App Store release, a milestone of its own; the
+Windows version does not wait for it ([`docs/DESIGN.md`](docs/DESIGN.md) §8.3).
 
 ## Platforms
 
@@ -56,7 +54,7 @@ Requires the Flutter SDK matching `environment.sdk` in `pubspec.yaml`
 
 ```bash
 flutter analyze
-flutter test                                  # 367 tests
+flutter test                                  # 368 tests
 
 dart run build_runner build --delete-conflicting-outputs   # Drift + Riverpod
 flutter gen-l10n                                           # ARB -> AppLocalizations
@@ -93,6 +91,20 @@ store, no code signing. It bundles the three Visual C++ runtime DLLs, which
 Flutter links dynamically and which are *not* part of the build output, so
 without them the app fails to start on a PC that has never had Visual Studio
 installed.
+
+To release a version ([`docs/DESIGN.md`](docs/DESIGN.md) §10.1):
+
+1. Set `kBuildLabel` in `lib/src/app/build_info.dart` to the version
+   (`1.0.1`) and `version:` in `pubspec.yaml` to match (`1.0.1+2`); merge that
+   to `main`. Settings shows the label, so it is what users report.
+2. On a clean checkout of that commit, run the script. It names the zip
+   `dist\chronus-<version>-windows-x64.zip` and refuses if the tag `v<version>`
+   already exists.
+3. Tag the commit as the script tells you (`git tag v<version>`) and push the
+   tag; then hand out the zip.
+
+The previews before 1.0.0 were labelled by date and tagged `previa/<date>`; a
+label that is not a version still gets those names.
 
 iOS builds go through [`codemagic.yaml`](codemagic.yaml) on a macOS runner,
 since this project is developed on Windows. Three placeholders in that file

@@ -1,6 +1,6 @@
 ========================================
 CHRONUS - Cronoanalise
-Previa interna
+Uso interno
 ========================================
 
 COMO USAR
@@ -48,13 +48,14 @@ O QUE JA FUNCIONA
 - Projetos, estudos e catalogo de operacoes
 - Cronometragem por operacao (simultanea, com pausa)
 - Relatorio: eficiencia, timeline, Pareto de desperdicios
+- Estudo por amostragem (multiplas observacoes)
+- Comparacao entre estudos do mesmo projeto
 - Exportacao em PDF e XLSX
 
 AINDA EM DESENVOLVIMENTO
 ------------------------
-- Estudo por amostragem (multiplas observacoes)
-- Comparacao entre estudos
-- Video anexado
+- Video anexado (fotos ja funcionam)
+- Comparacao entre projetos diferentes
 
 PROBLEMAS?
 ----------
@@ -70,8 +71,8 @@ junto - com ele da para ver o que aconteceu de verdade, em vez
 de adivinhar.
 
 Nessa mesma tela aparece a "Versao" da sua copia. Diga esse
-numero quando relatar algo: sao entregas frequentes, e ele diz
-exatamente qual voce esta usando.
+numero quando relatar algo: ele diz exatamente qual versao voce
+esta usando.
 
 ATALHOS DE TECLADO
 ------------------
@@ -148,8 +149,7 @@ text file with the app's history (plus anything you typed under
 actually happened instead of guessing.
 
 The same screen shows your copy's "Version". Quote it when you
-report something: these drops are frequent, and it says exactly
-which one you are on.
+report something: it says exactly which version you are on.
 
 KEYBOARD SHORTCUTS
 ------------------
