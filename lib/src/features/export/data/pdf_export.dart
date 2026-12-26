@@ -510,10 +510,14 @@ const _muted = PdfColor.fromInt(0xFF6B7280);
 const _rule = PdfColor.fromInt(0xFFD1D5DB);
 const _tint = PdfColor.fromInt(0xFFF3F4F6);
 
-/// Reuses the app's semantic category colours so a printed report and the
-/// on-screen report read identically.
-PdfColor _categoryPdfColor(OperationCategory category) =>
-    PdfColor.fromInt(categoryColor(category).toARGB32());
+/// The printed report's own category colours: amber = setup, green =
+/// value-added, red = waste. They were the screen's too until the screen moved
+/// to the MS Engineering Labs palette (DESIGN.md §7.1); the exports keep these.
+PdfColor _categoryPdfColor(OperationCategory category) => switch (category) {
+      OperationCategory.setup => const PdfColor.fromInt(0xFFF59E0B),
+      OperationCategory.productive => const PdfColor.fromInt(0xFF16A34A),
+      OperationCategory.unproductive => const PdfColor.fromInt(0xFFDC2626),
+    };
 
 // --- sections --------------------------------------------------------------
 

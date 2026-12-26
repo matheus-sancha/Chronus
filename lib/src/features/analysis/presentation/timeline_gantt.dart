@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../../app/tokens.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../catalog/presentation/classification_labels.dart';
 import '../application/time_study_report.dart';
@@ -198,7 +199,7 @@ class _GanttRow extends StatelessWidget {
                   ? DecoratedBox(
                       decoration: BoxDecoration(
                         color: color,
-                        borderRadius: BorderRadius.circular(3),
+                        borderRadius: Radii.all,
                       ),
                     )
                   : CustomPaint(
@@ -228,7 +229,7 @@ class _HatchPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
-    final rrect = RRect.fromRectAndRadius(rect, const Radius.circular(3));
+    final rrect = RRect.fromRectAndRadius(rect, const Radius.circular(Radii.sm));
     canvas.save();
     canvas.clipRRect(rrect);
     canvas.drawRect(rect, Paint()..color = background);
