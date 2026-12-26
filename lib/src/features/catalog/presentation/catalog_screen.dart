@@ -135,6 +135,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
     if (subtype != null) parts.add(subtypeName(l10n, subtype));
     return parts.join(' · ');
   }
+
   Future<void> _delete(BuildContext context, CatalogOperation op) async {
     final l10n = AppLocalizations.of(context);
     final confirmed = await confirmDelete(

@@ -35,6 +35,7 @@ void main() {
     WidgetTester tester,
     List<(String, int?)> ops, {
     Future<void> Function()? prepare,
+    StudyType type = StudyType.timeStudy,
   }) async {
     await tester.runAsync(() async {
       db = AppDatabase(NativeDatabase.memory());
@@ -44,7 +45,7 @@ void main() {
       final study = await StudyRepository(db).create(
         projectId: project.id,
         name: 'Bracket baseline',
-        type: StudyType.timeStudy,
+        type: type,
       );
       projectId = project.id;
       studyId = study.id;
@@ -385,6 +386,23 @@ void main() {
     await tester.runAsync(() => typed('Load', 42000));
     await settle(tester);
     expect(find.text('Export'), findsOneWidget);
+    await done(tester);
+  });
+
+  // New test is the Sampling Study's main action, in the study header since
+  // #34 (§12.6); a Time Study is one test and has no second to start.
+  testWidgets('New test is in a Sampling Study\'s header only', (
+    tester,
+  ) async {
+    await seed(tester, [('Load', 40000)]);
+    await pumpScreen(tester);
+    expect(find.text('Edit study'), findsOneWidget); // the header is drawn
+    expect(find.widgetWithText(FilledButton, 'New test'), findsNothing);
+    await done(tester);
+
+    await seed(tester, [('Load', 40000)], type: StudyType.samplingStudy);
+    await pumpScreen(tester);
+    expect(find.widgetWithText(FilledButton, 'New test'), findsOneWidget);
     await done(tester);
   });
 }

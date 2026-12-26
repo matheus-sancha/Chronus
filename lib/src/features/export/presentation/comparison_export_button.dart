@@ -3,7 +3,6 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/tokens.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../analysis/application/cross_study_comparison.dart';
 import '../application/export_delivery.dart';
@@ -18,9 +17,9 @@ import 'export_button.dart';
 ///
 /// A separate widget from [ExportButton] rather than a third constructor on it:
 /// that one resolves photos from a study's timing and names the file after the
-/// study, and a comparison has neither. The shared part — the format menu, the
-/// busy state, the delivery — is small enough that duplicating it costs less
-/// than the branching would.
+/// study, and a comparison has neither. The labelled format menu and its busy
+/// state are the one [ExportMenu]; the delivery is small enough that
+/// duplicating it costs less than the branching would.
 class ComparisonExportButton extends ConsumerStatefulWidget {
   const ComparisonExportButton({
     super.key,
@@ -41,63 +40,8 @@ class _ComparisonExportButtonState
   bool _busy = false;
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    if (_busy) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16),
-        child: Center(
-          child: SizedBox(
-            width: 18,
-            height: 18,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          ),
-        ),
-      );
-    }
-    final scheme = Theme.of(context).colorScheme;
-    return PopupMenuButton<ReportFormat>(
-      tooltip: l10n.exportAction,
-      onSelected: _export,
-      // Labelled, as the study header's Export is (DESIGN.md §12.3, §12.6).
-      child: Container(
-        height: 36,
-        margin: const EdgeInsets.symmetric(horizontal: 8),
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          border: Border.all(color: scheme.outline),
-          borderRadius: Radii.all,
-        ),
-        child: Text(
-          l10n.exportAction,
-          style: Theme.of(
-            context,
-          ).textTheme.labelLarge?.copyWith(color: scheme.onSurface),
-        ),
-      ),
-      itemBuilder: (context) => [
-        PopupMenuItem(
-          value: ReportFormat.pdf,
-          child: ListTile(
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.picture_as_pdf_outlined),
-            title: Text(l10n.exportPdf),
-          ),
-        ),
-        PopupMenuItem(
-          value: ReportFormat.xlsx,
-          child: ListTile(
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.table_chart_outlined),
-            title: Text(l10n.exportXlsx),
-          ),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) =>
+      ExportMenu(busy: _busy, onSelected: _export);
 
   Future<void> _export(ReportFormat format) async {
     final l10n = AppLocalizations.of(context);

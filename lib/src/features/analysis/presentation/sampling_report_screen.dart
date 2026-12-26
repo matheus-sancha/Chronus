@@ -240,15 +240,15 @@ class _Adequacy extends StatelessWidget {
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 520),
           child: FigureStrip(figures: [
-          (
-            l10n.samplingMeanWorkContent,
-            formatHmsd(report.meanWorkContentMs.round()),
-          ),
-          if (report.efficiency != null)
             (
-              l10n.reportEfficiency,
-              '${(report.efficiency! * 100).round()}%',
+              l10n.samplingMeanWorkContent,
+              formatHmsd(report.meanWorkContentMs.round()),
             ),
+            if (report.efficiency != null)
+              (
+                l10n.reportEfficiency,
+                '${(report.efficiency! * 100).round()}%',
+              ),
           ]),
         ),
         // Disclosure, always — never a quietly shrunken n (§11.3, §11.4).

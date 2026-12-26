@@ -61,10 +61,8 @@ GoRouter router(Ref ref) {
                         routes: [
                           GoRoute(
                             path: 'edit',
-                            builder: (context, state) => StudyEditScreen(
-                              projectId: state.pathParameters['projectId']!,
-                              studyId: state.pathParameters['studyId']!,
-                            ),
+                            builder: (context, state) =>
+                                StudyEditScreen.fromRoute(state),
                           ),
                           GoRoute(
                             path: 'report',

@@ -432,7 +432,7 @@ Tap a reading to exclude it or put it back.
 
 ## 13. Comparing studies
 
-Did the change work? Open a project and press **Compare studies** at the top of the page (or in the sidebar), tick two or more studies, and Chronus lines them up.
+Did the change work? Open a project and press **Compare studies** at the top of the page (or in the sidebar), choose two or more studies, and Chronus lines them up.
 
 Studies are matched **by the catalog operations they share**. An operation you created on the spot inside one study has nothing to match against, which is why building the sequence from the catalog (§5) is what makes a comparison possible later.
 

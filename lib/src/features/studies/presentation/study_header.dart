@@ -8,6 +8,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../projects/application/projects_providers.dart';
 import '../application/studies_providers.dart';
 import '../application/timing_providers.dart';
+import 'study_edit_screen.dart';
 
 /// The pages of a study, reached through [StudyHeader]'s tabs.
 enum StudyTab { timing, report, sampling }
@@ -115,7 +116,12 @@ class StudyHeader extends ConsumerWidget implements PreferredSizeWidget {
     ];
     final trailing = <Widget>[
       TextButton(
-        onPressed: study == null ? null : () => context.push('$base/edit'),
+        onPressed: study == null
+            ? null
+            : () => context.push(
+                '$base/edit',
+                extra: StudyEditScreen.fromStudyHeader,
+              ),
         child: Text(l10n.studyEditTitle),
       ),
       ...actions,

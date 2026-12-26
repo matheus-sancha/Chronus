@@ -18,10 +18,26 @@ class StudyEditScreen extends ConsumerStatefulWidget {
     super.key,
     required this.projectId,
     required this.studyId,
+    this.openedFromStudy = false,
   });
+
+  /// The screen for the route at [state], as the router builds it.
+  factory StudyEditScreen.fromRoute(GoRouterState state) => StudyEditScreen(
+    projectId: state.pathParameters['projectId']!,
+    studyId: state.pathParameters['studyId']!,
+    openedFromStudy: state.extra == fromStudyHeader,
+  );
+
+  /// The `extra` the study's own header pushes this screen with, so the
+  /// study's step in the path can return to the tab or test it came from.
+  static const fromStudyHeader = #studyHeader;
 
   final String projectId;
   final String studyId;
+
+  /// Pushed from one of the study's own pages rather than from the project,
+  /// as a new study flows straight into this form (DESIGN.md §12.6).
+  final bool openedFromStudy;
 
   @override
   ConsumerState<StudyEditScreen> createState() => _StudyEditScreenState();
@@ -142,8 +158,21 @@ class _StudyEditScreenState extends ConsumerState<StudyEditScreen> {
       targetPasses: Value(parseTargetTests(_targetTests.text)),
     );
     await ref.read(studyRepositoryProvider).update(widget.studyId, changes);
-    if (mounted) context.pop();
+    if (mounted) _leave();
   }
+
+  /// Back to the page this form was pushed from, the old back arrow's exit
+  /// (DESIGN.md §12.6): Save and Cancel leave the same way.
+  void _leave() {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go(_studyLocation);
+    }
+  }
+
+  String get _studyLocation =>
+      '/projects/${widget.projectId}/studies/${widget.studyId}';
 
   @override
   Widget build(BuildContext context) {
@@ -166,15 +195,18 @@ class _StudyEditScreenState extends ConsumerState<StudyEditScreen> {
             project?.name ?? '',
             onTap: () => context.go('/projects/${widget.projectId}'),
           ),
+          // From one of the study's pages, back to that very tab or test, as
+          // Save returns there; from the project, to the study.
           HeaderStep(
             loaded?.name ?? '',
-            onTap: () => context.go(
-              '/projects/${widget.projectId}/studies/${widget.studyId}',
-            ),
+            onTap: widget.openedFromStudy
+                ? _leave
+                : () => context.go(_studyLocation),
           ),
           HeaderStep(l10n.studyEditTitle),
         ],
         actions: [
+          TextButton(onPressed: _leave, child: Text(l10n.actionCancel)),
           FilledButton(
             onPressed: _initialized ? _save : null,
             child: Text(l10n.actionSave),

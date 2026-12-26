@@ -432,7 +432,7 @@ Toque numa leitura para excluí-la ou trazê-la de volta.
 
 ## 13. Comparando estudos
 
-A mudança funcionou? Abra um projeto e aperte **Comparar estudos** no topo da página (ou na barra lateral), marque dois ou mais estudos, e o Chronus os coloca lado a lado.
+A mudança funcionou? Abra um projeto e aperte **Comparar estudos** no topo da página (ou na barra lateral), escolha dois ou mais estudos, e o Chronus os coloca lado a lado.
 
 Os estudos são relacionados **pelas operações de catálogo que têm em comum**. Uma operação criada na hora dentro de um estudo não tem com o que ser relacionada, e é por isso que montar a sequência a partir do catálogo (seção 5) é o que torna uma comparação possível depois.
 

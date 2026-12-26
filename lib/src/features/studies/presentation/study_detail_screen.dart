@@ -75,8 +75,8 @@ class StudyDetailScreen extends ConsumerWidget {
           // Feedback lives here, not only in Settings: friction is felt during a
           // run and forgotten by the time anyone opens Settings (DESIGN.md §10).
           // Timing is database-backed, so opening the dialog mid-run stops
-          // nothing.
-          PopupMenuButton<String>(
+          // nothing. The page's ⋯, as the project page has it (§12.6).
+          RowMenu<String>(
             onSelected: (value) {
               final name = studyAsync.value?.name;
               switch (value) {
@@ -229,7 +229,7 @@ class TestWorkspaceScreen extends ConsumerWidget {
             tooltip: l10n.shortcutsTooltip,
             onPressed: () => showTimingShortcuts(context),
           ),
-          PopupMenuButton<String>(
+          RowMenu<String>(
             onSelected: (value) {
               if (value == 'feedback') showFeedbackDialog(context);
             },
