@@ -108,14 +108,15 @@ List<_OpSpec> _opSpecs(bool pt) => [
       ),
     ];
 
-/// Everything the screens read, assembled once per language.
-class _Fx {
-  _Fx(this.pt) : live = false, _origin = _base;
+/// Everything the screens read, assembled once per language. Public because
+/// test/readme_screens.dart draws the README's pictures from the same study.
+class ManualFixture {
+  ManualFixture(this.pt) : live = false, _origin = _base;
 
   /// The same study mid-run, for the workspace: the finish mill is counting,
   /// so the screen shows what it shows during a study (DESIGN.md §12.5). Its
   /// clock runs from now, because the workspace reads the wall clock.
-  _Fx.live(this.pt)
+  ManualFixture.live(this.pt)
       : live = true,
         _origin = DateTime.now().millisecondsSinceEpoch - _liveAtMs;
 
@@ -348,7 +349,7 @@ class _Fx {
 // Return type left to inference: riverpod's `Override` is not exported from its
 // public API, so it cannot be named here.
 // ignore: strict_top_level_inference
-_overrides(_Fx f) => [
+_overrides(ManualFixture f) => [
       // Nothing should query it — every stream below is overridden — but a
       // repository getter touched during a build would otherwise open the real
       // on-disk database.
@@ -450,58 +451,78 @@ Widget _badge(int n) => Container(
 
 // --- harness ---------------------------------------------------------------
 
+/// Loads the app's fonts, which the test environment does not. Inside
+/// `tester.runAsync`: it reads files.
+Future<void> loadScreenFonts() async {
+  Future<void> load(String family, Iterable<String> candidates) async {
+    for (final path in candidates) {
+      final font = File(path);
+      if (!font.existsSync()) continue;
+      final loader = FontLoader(family)
+        ..addFont(Future.value(font.readAsBytesSync().buffer.asByteData()));
+      await loader.load();
+      return;
+    }
+    // ignore: avoid_print
+    print('WARNING: no font found for $family — glyphs will be boxes');
+  }
+
+  // The test environment ships no real font; without this every label
+  // renders as a placeholder box and the manual is worthless. The app's
+  // own font is bundled, so the screenshots draw in what ships.
+  await load('Inter', const ['assets/fonts/InterVariable.ttf']);
+  // Icons are their own font, and a manual whose every button is an empty
+  // square teaches nothing. It ships inside the SDK, so derive the path
+  // from the running Dart binary rather than hardcoding an install dir:
+  // dart lives at <flutterRoot>/bin/cache/dart-sdk/bin/dart[.exe].
+  var dir = File(Platform.resolvedExecutable).parent;
+  for (var i = 0; i < 4; i++) {
+    dir = dir.parent;
+  }
+  // Both spellings: the SDK ships it as MaterialIcons-Regular.otf, and a
+  // case-sensitive file system (Linux) finds only that one.
+  const iconFiles = [
+    'MaterialIcons-Regular.otf',
+    'materialicons-regular.otf',
+  ];
+  await load('MaterialIcons', [
+    for (final f in iconFiles)
+      '${dir.path}/bin/cache/artifacts/material_fonts/$f',
+    if (Platform.environment['FLUTTER_ROOT'] case final root?)
+      for (final f in iconFiles)
+        '$root/bin/cache/artifacts/material_fonts/$f',
+    // `flutter test` copies the app's fonts here, Material's icons among
+    // them, on every platform.
+    'build/unit_test_assets/fonts/MaterialIcons-Regular.otf',
+  ]);
+}
+
+/// Writes what the [RepaintBoundary] at [key] shows to [file], at twice its
+/// logical size.
+Future<void> saveScreen(WidgetTester tester, GlobalKey key, File file) async {
+  final boundary =
+      key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+  // Both calls must be inside runAsync — under the fake-async binding their
+  // futures never complete.
+  await tester.runAsync(() async {
+    final image = await boundary.toImage(pixelRatio: 2);
+    final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+    await file.writeAsBytes(bytes!.buffer.asUint8List());
+    image.dispose();
+  });
+}
+
 void main() {
   testWidgets('render manual screenshots', (tester) async {
     await tester.runAsync(() async {
       await _outDir.create(recursive: true);
-
-      Future<void> load(String family, Iterable<String> candidates) async {
-        for (final path in candidates) {
-          final font = File(path);
-          if (!font.existsSync()) continue;
-          final loader = FontLoader(family)
-            ..addFont(Future.value(font.readAsBytesSync().buffer.asByteData()));
-          await loader.load();
-          return;
-        }
-        // ignore: avoid_print
-        print('WARNING: no font found for $family — glyphs will be boxes');
-      }
-
-      // The test environment ships no real font; without this every label
-      // renders as a placeholder box and the manual is worthless. The app's
-      // own font is bundled, so the screenshots draw in what ships.
-      await load('Inter', const ['assets/fonts/InterVariable.ttf']);
-      // Icons are their own font, and a manual whose every button is an empty
-      // square teaches nothing. It ships inside the SDK, so derive the path
-      // from the running Dart binary rather than hardcoding an install dir:
-      // dart lives at <flutterRoot>/bin/cache/dart-sdk/bin/dart[.exe].
-      var dir = File(Platform.resolvedExecutable).parent;
-      for (var i = 0; i < 4; i++) {
-        dir = dir.parent;
-      }
-      // Both spellings: the SDK ships it as MaterialIcons-Regular.otf, and a
-      // case-sensitive file system (Linux) finds only that one.
-      const iconFiles = [
-        'MaterialIcons-Regular.otf',
-        'materialicons-regular.otf',
-      ];
-      await load('MaterialIcons', [
-        for (final f in iconFiles)
-          '${dir.path}/bin/cache/artifacts/material_fonts/$f',
-        if (Platform.environment['FLUTTER_ROOT'] case final root?)
-          for (final f in iconFiles)
-            '$root/bin/cache/artifacts/material_fonts/$f',
-        // `flutter test` copies the app's fonts here, Material's icons among
-        // them, on every platform.
-        'build/unit_test_assets/fonts/MaterialIcons-Regular.otf',
-      ]);
+      await loadScreenFonts();
     });
 
     Future<void> shot(
       String name, {
       required Widget screen,
-      required _Fx fx,
+      required ManualFixture fx,
       required String locale,
       Size size = const Size(1180, 800),
       List<_Callout> callouts = const [],
@@ -569,23 +590,14 @@ void main() {
         await tester.pump();
       }
 
-      final boundary =
-          key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
       final file = File('${_outDir.path}/$name.png');
-      // Both calls must be inside runAsync — under the fake-async binding their
-      // futures never complete.
-      await tester.runAsync(() async {
-        final image = await boundary.toImage(pixelRatio: 2);
-        final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-        await file.writeAsBytes(bytes!.buffer.asUint8List());
-        image.dispose();
-      });
+      await saveScreen(tester, key, file);
       // ignore: avoid_print
       print('${file.path}  ${size.width.toInt()}x${size.height.toInt()}');
     }
 
     for (final locale in const ['pt', 'en']) {
-      final fx = _Fx(locale == 'pt');
+      final fx = ManualFixture(locale == 'pt');
 
       await shot('projects-$locale',
           screen: const ProjectsScreen(),
@@ -599,11 +611,11 @@ void main() {
           locale: locale,
           size: const Size(1000, 680));
 
-      // The workspace mid-run (_Fx.live). Each badge is anchored to what it
-      // explains and sits in empty space beside it, so none covers a control
+      // The workspace mid-run (ManualFixture.live). Each badge is anchored to
+      // what it explains and sits in empty space beside it, so none covers a control
       // or a figure; row-level badges are spread one per row.
-      final live = _Fx.live(locale == 'pt');
-      Finder row(int i) => find.byKey(ValueKey(_Fx.ids[i]));
+      final live = ManualFixture.live(locale == 'pt');
+      Finder row(int i) => find.byKey(ValueKey(ManualFixture.ids[i]));
       Finder inRow(int i, Finder f) => find.descendant(of: row(i), matching: f);
       final ops = live.operations;
       await shot('workspace-$locale',
@@ -694,7 +706,7 @@ void main() {
           ]);
     }
 
-    final r = _Fx(false).report;
+    final r = ManualFixture(false).report;
     // ignore: avoid_print
     print('fixture: elapsed=${r.totalElapsedMs} work=${r.totalWorkContentMs} '
         'simultaneous=${r.simultaneousMs} unattributed=${r.unattributedMs}');
