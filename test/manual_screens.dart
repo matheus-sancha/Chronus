@@ -424,9 +424,9 @@ void main() {
         dir = dir.parent;
       }
       await load('MaterialIcons', [
-        '${dir.path}/bin/cache/artifacts/material_fonts/materialicons-regular.otf',
+        '${dir.path}/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
         if (Platform.environment['FLUTTER_ROOT'] case final root?)
-          '$root/bin/cache/artifacts/material_fonts/materialicons-regular.otf',
+          '$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
         // `flutter test` copies the app's fonts here, Material's icons among
         // them, on every platform.
         'build/unit_test_assets/fonts/MaterialIcons-Regular.otf',
@@ -544,21 +544,24 @@ void main() {
               projectId: _projectId, studyId: _studyId),
           fx: fx,
           locale: locale,
-          // Tall enough for the whole operations table; section badges sit just
-          // after each heading rather than on top of its first letter.
+          // Tall enough for the whole operations table. Badges for the
+          // headline and the section headings sit in the 32 px left margin, so
+          // they cover no text in either language however long its headings.
           size: const Size(1180, 1120),
           callouts: const [
-            (x: 0.940, y: 0.022, n: 1), // export
-            (x: 0.081, y: 0.052, n: 2), // total elapsed
-            (x: 0.227, y: 0.052, n: 3), // work content
-            (x: 0.372, y: 0.052, n: 4), // simultaneous
-            (x: 0.518, y: 0.052, n: 5), // unattributed
-            (x: 0.664, y: 0.052, n: 6), // value-added ratio
-            (x: 0.809, y: 0.052, n: 7), // efficiency
-            (x: 0.158, y: 0.162, n: 8), // category breakdown
-            (x: 0.082, y: 0.307, n: 9), // timeline
-            (x: 0.111, y: 0.512, n: 10), // waste pareto
-            (x: 0.099, y: 0.583, n: 11), // operations table
+            (x: 0.946, y: 0.059, n: 1), // export, just under its button
+            (x: 0.0136, y: 0.104, n: 2), // value-added ratio (headline)
+            (x: 0.0136, y: 0.172, n: 3), // largest waste
+            (x: 0.708, y: 0.144, n: 4), // category bar, after its legend
+            // Figures: badges sit at each figure's empty right end.
+            (x: 0.196, y: 0.245, n: 5), // total elapsed
+            (x: 0.385, y: 0.245, n: 6), // work content
+            (x: 0.575, y: 0.245, n: 7), // simultaneous
+            (x: 0.764, y: 0.245, n: 8), // unattributed
+            (x: 0.952, y: 0.245, n: 9), // efficiency
+            (x: 0.0136, y: 0.304, n: 10), // timeline
+            (x: 0.0136, y: 0.513, n: 11), // waste pareto
+            (x: 0.0136, y: 0.588, n: 12), // operations table
           ]);
 
       await shot('settings-$locale',

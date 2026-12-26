@@ -250,23 +250,24 @@ Todas as imagens deste manual vêm do mesmo estudo, para você poder acompanhar 
 
 ## 8. O relatório
 
-Somente leitura. A cronometragem acontece na tela do estudo; esta tela apenas apresenta o resultado.
+Somente leitura. A cronometragem acontece na tela do estudo; esta tela apenas apresenta o resultado. Ela começa pela conclusão: quanto do trabalho agrega valor e onde está o maior desperdício. Depois vêm os números em que isso se apoia e, por fim, a evidência.
 
 ![Tela do relatório](manual/images/report-pt.png)
 
 | | |
 |---|---|
 | **1** | **Exportar** — PDF ou XLSX (ver seção 15) |
-| **2** | **Tempo total** — do primeiro start ao último stop. Aqui **6:30,0** |
-| **3** | **Conteúdo de trabalho** — a soma do tempo de todas as operações. Aqui **8:31,0** |
-| **4** | **Simultâneo** — tempo com duas ou mais operações rodando juntas. Aqui **30,0 s** |
-| **5** | **Não atribuído** — tempo dentro do período que nenhuma operação cobre. Aqui **36,0 s** |
-| **6** | **Índice de valor agregado** — parcela produtiva do conteúdo de trabalho. Aqui **82,0 %** |
-| **7** | **Eficiência** — Σ referência ÷ Σ observado, nas operações que têm os dois. Aqui **153 %** |
-| **8** | **Distribuição por categoria** — preparação / produtivo / improdutivo, por conteúdo de trabalho |
-| **9** | **Linha do tempo** — o Gantt em tempo de relógio (ver seção 9) |
-| **10** | **Pareto de desperdícios** — tempo de desperdício por subtipo, do maior para o menor |
-| **11** | **Operações** — observado, referência, eficiência, notas e contagem de fotos por linha |
+| **2** | **Índice de valor agregado** — parcela produtiva do conteúdo de trabalho, em destaque no topo. Aqui **82,0 %** do ciclo agrega valor |
+| **3** | **Maior desperdício** — o subtipo de desperdício com mais tempo, o primeiro do Pareto de desperdícios (**11**). Aqui **Espera, 50,0 s**. Um estudo sem desperdício não mostra essa linha |
+| **4** | **Distribuição por categoria** — preparação / produtivo / improdutivo, por conteúdo de trabalho, cada uma com seu tempo e sua parcela |
+| **5** | **Tempo total** — do primeiro start ao último stop. Aqui **6:30,0** |
+| **6** | **Conteúdo de trabalho** — a soma do tempo de todas as operações. Aqui **8:31,0** |
+| **7** | **Simultâneo** — tempo com duas ou mais operações rodando juntas. Aqui **30,0 s** |
+| **8** | **Não atribuído** — tempo dentro do período que nenhuma operação cobre. Aqui **36,0 s** |
+| **9** | **Eficiência** — Σ referência ÷ Σ observado, nas operações que têm os dois. Aqui **153 %** |
+| **10** | **Linha do tempo** — o Gantt em tempo de relógio (ver seção 9) |
+| **11** | **Pareto de desperdícios** — tempo de desperdício por subtipo, do maior para o menor |
+| **12** | **Operações** — observado, referência, eficiência, notas e contagem de fotos por linha |
 
 Na tabela de operações a eficiência é colorida: verde de 100 % para cima, vermelho abaixo. *Carregar bloco* aparece com **95 %** em vermelho — 42,0 s observados contra um padrão de 40,0 s.
 
@@ -358,7 +359,7 @@ O relatório sempre informa quantas leituras foram excluídas, para que uma méd
 
 **Apagar um teste** é recusado enquanto ele tiver medições — o aplicativo sugere excluí-lo das estatísticas, o que preserva a evidência. Um teste vazio é apagado sem discussão, e um estudo mantém sempre pelo menos um.
 
-**Relatório deste teste**, no menu da linha, abre o relatório completo da seção 8 só daquele teste: os cartões de resumo, a linha do tempo, tudo. Um teste isolado *é* um estudo de tempo. É assim que você explica um valor fora da curva — o que rodava junto, onde houve pausa — **antes** de decidir excluí-lo, e não depois.
+**Relatório deste teste**, no menu da linha, abre o relatório completo da seção 8 só daquele teste: o destaque, os números, a linha do tempo, tudo. Um teste isolado *é* um estudo de tempo. É assim que você explica um valor fora da curva — o que rodava junto, onde houve pausa — **antes** de decidir excluí-lo, e não depois.
 
 ---
 

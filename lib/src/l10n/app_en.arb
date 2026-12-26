@@ -247,6 +247,27 @@
   "colImages": "Images",
   "reportEmpty": "Time some operations to see the report.",
   "wasteUnlabeled": "Unlabeled",
+  "reportHeadlineCaption": "of the cycle adds value",
+  "@reportHeadlineCaption": {
+    "description": "Under the value-added ratio, the report's headline figure: 82% of the cycle adds value."
+  },
+  "reportTopWaste": "Largest waste: {subtype} · {time}",
+  "@reportTopWaste": {
+    "description": "Under the report's headline: the waste subtype with the most time, and that time.",
+    "placeholders": {
+      "subtype": { "type": "String" },
+      "time": { "type": "String" }
+    }
+  },
+  "reportCategoryLegend": "{category} {time} · {percent}",
+  "@reportCategoryLegend": {
+    "description": "One entry of the category bar's legend: Setup 42.0 · 8.2%.",
+    "placeholders": {
+      "category": { "type": "String" },
+      "time": { "type": "String" },
+      "percent": { "type": "String" }
+    }
+  },
   "settingsDataSection": "Data",
   "backupAction": "Back up",
   "backupSubtitle": "Save everything to a .chronus file",

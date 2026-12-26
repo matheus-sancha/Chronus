@@ -1096,6 +1096,24 @@ abstract class AppLocalizations {
   /// **'Unlabeled'**
   String get wasteUnlabeled;
 
+  /// Under the value-added ratio, the report's headline figure: 82% of the cycle adds value.
+  ///
+  /// In en, this message translates to:
+  /// **'of the cycle adds value'**
+  String get reportHeadlineCaption;
+
+  /// Under the report's headline: the waste subtype with the most time, and that time.
+  ///
+  /// In en, this message translates to:
+  /// **'Largest waste: {subtype} · {time}'**
+  String reportTopWaste(String subtype, String time);
+
+  /// One entry of the category bar's legend: Setup 42.0 · 8.2%.
+  ///
+  /// In en, this message translates to:
+  /// **'{category} {time} · {percent}'**
+  String reportCategoryLegend(String category, String time, String percent);
+
   /// No description provided for @settingsDataSection.
   ///
   /// In en, this message translates to:
