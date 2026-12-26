@@ -134,6 +134,86 @@ LapAction lapActionFor({
   return const LapNothing();
 }
 
+/// What the workspace's "Now timing" area is about (DESIGN.md §12.5).
+///
+/// Sealed for the same reason as [LapAction]: "nothing to show" comes in kinds
+/// that read differently — a run that has not started, one where several timers
+/// run at once, and one that is finished.
+sealed class NowTiming {
+  const NowTiming();
+}
+
+/// One operation is the one being timed: running, or paused with nothing else
+/// running. The keys `Enter` and `S` act on it when no row is picked (§10.7).
+class NowOne extends NowTiming {
+  const NowOne(this.studyOperationId);
+
+  final String studyOperationId;
+}
+
+/// Nothing is being timed; [studyOperationId] is what the lap key would start.
+class NowNextUp extends NowTiming {
+  const NowNextUp(this.studyOperationId);
+
+  final String studyOperationId;
+}
+
+/// [count] operations run at once and no row is picked, so none of them is
+/// "the" one. The same refusal to guess as [LapAmbiguous].
+class NowSeveral extends NowTiming {
+  const NowSeveral(this.count);
+
+  final int count;
+}
+
+/// Nothing runs and nothing is left untimed.
+class NowFinished extends NowTiming {
+  const NowFinished();
+}
+
+/// Decides which operation "Now timing" shows.
+///
+/// A picked row that is running or paused wins, so picking one of several
+/// concurrent timers is how the analyst puts it in front of them. Otherwise the
+/// one running operation; otherwise the one paused operation; otherwise the
+/// operation the lap key would start, which is why this agrees with
+/// [lapActionFor] whenever that would start or advance something.
+NowTiming nowTimingFor({
+  required List<StudyOperation> ops,
+  required Map<String, OperationTiming> timing,
+  String? pickedId,
+}) {
+  OperationTimingState stateOf(StudyOperation op) =>
+      timing[op.id]?.state ?? OperationTimingState.pending;
+
+  for (final op in ops) {
+    if (op.id != pickedId) continue;
+    final state = stateOf(op);
+    if (state == OperationTimingState.running ||
+        state == OperationTimingState.paused) {
+      return NowOne(op.id);
+    }
+  }
+
+  final running = [
+    for (final op in ops)
+      if (stateOf(op) == OperationTimingState.running) op,
+  ];
+  if (running.length > 1) return NowSeveral(running.length);
+  if (running.length == 1) return NowOne(running.single.id);
+
+  final paused = [
+    for (final op in ops)
+      if (stateOf(op) == OperationTimingState.paused) op,
+  ];
+  if (paused.length == 1) return NowOne(paused.single.id);
+
+  for (final op in ops) {
+    if (stateOf(op) == OperationTimingState.pending) return NowNextUp(op.id);
+  }
+  return const NowFinished();
+}
+
 /// Where an operation stands against its reference standard. Ordered by
 /// severity — [_evaluateAlerts] and the latch both rely on `index` ranking.
 enum OperationPace { onTrack, approaching, over }

@@ -8,7 +8,6 @@ import '../../../app/tokens.dart';
 import '../../../common/confirm_dialog.dart';
 import '../../../common/duration_format.dart';
 import '../../../common/duration_input.dart';
-import '../../../common/stat_tile.dart';
 import '../../../data/database/database.dart';
 import '../../../data/database/enums.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -16,7 +15,9 @@ import '../../catalog/application/catalog_providers.dart';
 import '../../catalog/presentation/classification_labels.dart';
 import '../../catalog/presentation/operation_fields.dart';
 import '../../catalog/presentation/operation_picker.dart';
+import '../../analysis/application/time_study_report_providers.dart';
 import '../../diagnostics/presentation/feedback_dialog.dart';
+import '../../export/presentation/export_button.dart';
 import '../../media/application/media_providers.dart';
 import '../../media/presentation/media_gallery.dart';
 import '../../settings/application/settings_providers.dart';
@@ -27,6 +28,7 @@ import '../application/timing_model.dart';
 import '../application/timing_providers.dart';
 import '../data/study_operation_repository.dart';
 import '../data/timing_repository.dart';
+import 'live_clock.dart';
 import 'study_header.dart';
 import 'test_list.dart';
 import 'study_formatting.dart';
@@ -57,6 +59,8 @@ class StudyDetailScreen extends ConsumerWidget {
         studyId: studyId,
         tab: StudyTab.timing,
         actions: [
+          if (studyAsync.value?.type == StudyType.timeStudy)
+            _TimingExport(studyId: studyId),
           // What makes the F1 sheet discoverable. An overlay nobody knows to ask
           // for teaches nobody (DESIGN.md §10.7).
           IconButton(
@@ -215,6 +219,7 @@ class TestWorkspaceScreen extends ConsumerWidget {
         observationId: observationId,
         tab: StudyTab.timing,
         actions: [
+          _TimingExport(studyId: studyId, observationId: observationId),
           IconButton(
             icon: const Icon(Icons.keyboard_outlined),
             tooltip: l10n.shortcutsTooltip,
@@ -247,6 +252,29 @@ class TestWorkspaceScreen extends ConsumerWidget {
   }
 }
 
+/// Export on the Timing tab: the same report, built by the same provider, as
+/// the Report tab exports (DESIGN.md §12.3), and offered on the same terms —
+/// once something has been timed.
+class _TimingExport extends ConsumerWidget {
+  const _TimingExport({required this.studyId, this.observationId});
+
+  final String studyId;
+
+  /// The open test of a Sampling Study; null for a Time Study's only one.
+  final String? observationId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final data = ref.watch(timeStudyReportProvider(
+        (studyId: studyId, observationId: observationId)));
+    final study = data.study;
+    if (study == null || data.report.totalWorkContentMs == 0) {
+      return const SizedBox.shrink();
+    }
+    return ExportButton(study: study, report: data.report, timing: data.timing);
+  }
+}
+
 class _Workspace extends ConsumerStatefulWidget {
   const _Workspace({
     required this.study,
@@ -267,7 +295,10 @@ class _Workspace extends ConsumerStatefulWidget {
 }
 
 class _WorkspaceState extends ConsumerState<_Workspace> {
-  Timer? _ticker;
+  /// Checks the pace alerts while anything runs. It never rebuilds anything:
+  /// the figures that count are [LiveClock]s and repaint themselves, so the
+  /// rows and the list stay as they were built (DESIGN.md §12.5).
+  Timer? _alertTicker;
   bool _live = false;
 
   /// Highest pace already announced per operation — the alert latch, so each
@@ -291,11 +322,13 @@ class _WorkspaceState extends ConsumerState<_Workspace> {
   /// is tracked here instead (DESIGN.md §10.7).
   String? _selectedOpId;
 
-  /// The last built operation list and timing, so keyboard actions read exactly
-  /// what the visible rows were built from. Safe because an action can only fire
-  /// from user input, which is always after a build.
+  /// The last built operation list, timing and "Now timing", so keyboard
+  /// actions and alerts read exactly what the visible screen was built from.
+  /// Safe because an action can only fire from user input, which is always
+  /// after a build.
   List<StudyOperation> _ops = const [];
   Map<String, OperationTiming> _timingByOp = const {};
+  NowTiming _now = const NowFinished();
 
   String get _studyId => widget.studyId;
   TimingRepository get _timing => ref.read(timingRepositoryProvider);
@@ -313,14 +346,14 @@ class _WorkspaceState extends ConsumerState<_Workspace> {
   @override
   void initState() {
     super.initState();
-    _ticker = Timer.periodic(const Duration(milliseconds: 250), (_) {
-      if (_live && mounted) setState(() {});
+    _alertTicker = Timer.periodic(const Duration(milliseconds: 250), (_) {
+      if (_live) _evaluateAlerts();
     });
   }
 
   @override
   void dispose() {
-    _ticker?.cancel();
+    _alertTicker?.cancel();
     super.dispose();
   }
 
@@ -347,24 +380,13 @@ class _WorkspaceState extends ConsumerState<_Workspace> {
     if (_selectedOpId != null && !ops.any((o) => o.id == _selectedOpId)) {
       _selectedOpId = null;
     }
+    _now = nowTimingFor(ops: ops, timing: timing, pickedId: _selectedOpId);
     _live = timing.values.any((t) => t.state == OperationTimingState.running);
-    final now = DateTime.now().millisecondsSinceEpoch;
-    final total = totalWallClockMs(segments, now);
-    final timed = ops.where((o) => timing[o.id]?.isTimed ?? false).length;
 
-    // One pace per operation, shared by the row colours and the alert engine so
-    // that what you see and what you hear can never disagree.
-    final paces = <String, OperationPace?>{
-      for (final op in ops)
-        op.id: paceFor(
-          elapsedMs: timing[op.id]?.actualMs(now),
-          referenceStandardMs: op.referenceStandardMs,
-        ),
-    };
     // Playing a sound is a side effect, so it waits for the frame to finish
-    // rather than happening during build.
-    WidgetsBinding.instance
-        .addPostFrameCallback((_) => _evaluateAlerts(ops, timing, paces));
+    // rather than happening during build. Between builds the ticker carries
+    // on, so a crossing is heard on time without the screen rebuilding.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _evaluateAlerts());
 
     // Keys are bound here rather than app-wide, and inside the workspace rather
     // than above it: shortcuts resolve from the focused node upwards, so being
@@ -383,6 +405,8 @@ class _WorkspaceState extends ConsumerState<_Workspace> {
               onInvoke: (_) => _stopSelected()),
           ClearRowFocusIntent: CallbackAction<ClearRowFocusIntent>(
               onInvoke: (_) => setState(() => _selectedOpId = null)),
+          AddOperationIntent: CallbackAction<AddOperationIntent>(
+              onInvoke: (_) => _addOperation()),
           ShowTimingShortcutsIntent: CallbackAction<ShowTimingShortcutsIntent>(
               onInvoke: (_) => showTimingShortcuts(context)),
         },
@@ -390,8 +414,19 @@ class _WorkspaceState extends ConsumerState<_Workspace> {
         // click into the table before the one key they need does anything.
         child: Focus(
           autofocus: true,
-          child: _body(context, l10n, ops, timing, subtypeById, mediaCounts,
-              paces, total, now, timed),
+          child: LayoutBuilder(
+            builder: (context, constraints) => _body(
+              context,
+              l10n,
+              constraints.maxWidth,
+              constraints.maxHeight,
+              ops,
+              timing,
+              segments,
+              subtypeById,
+              mediaCounts,
+            ),
+          ),
         ),
       ),
     );
@@ -400,69 +435,815 @@ class _WorkspaceState extends ConsumerState<_Workspace> {
   Widget _body(
     BuildContext context,
     AppLocalizations l10n,
+    double width,
+    double height,
     List<StudyOperation> ops,
     Map<String, OperationTiming> timing,
+    List<OperationTimeSegment> segments,
     Map<String, OperationSubtype> subtypeById,
     Map<String, int> mediaCounts,
-    Map<String, OperationPace?> paces,
-    int total,
-    int now,
-    int timed,
   ) {
-    return Column(
+    final columns = _Columns.forWidth(width);
+    final gutter = width < _Columns.compactBelow ? 16.0 : 32.0;
+    final timed = ops.where((o) => timing[o.id]?.isTimed ?? false).length;
+    final top = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
       children: [
-        _headerBar(context, l10n, total, workContentMs(timing.values, now),
-            expectedTotal(ops)),
-        if (ops.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                l10n.timedProgress(timed, ops.length),
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-              ),
+        Padding(
+          padding: const EdgeInsets.only(top: 24, bottom: 20),
+          child: _nowAndFigures(
+              context, l10n, width - 2 * gutter, ops, timing, segments),
+        ),
+        _tableHeader(context, l10n, columns),
+      ],
+    );
+    // Now timing stays in view while the list scrolls under it, as long as
+    // the window leaves the list room; on a short one it scrolls with the
+    // list rather than squeezing it out (DESIGN.md §12.5).
+    final pinned = height >= _pinNowAbove;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _subBar(context, l10n, width, timed, ops.length),
+        if (ops.isEmpty)
+          Expanded(child: Center(child: Text(l10n.sequenceEmpty)))
+        else ...[
+          if (pinned)
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: gutter),
+              child: top,
+            ),
+          Expanded(
+            child: ReorderableListView.builder(
+              buildDefaultDragHandles: false,
+              header: pinned ? null : top,
+              padding: EdgeInsets.symmetric(horizontal: gutter),
+              itemCount: ops.length,
+              onReorderItem: (oldIndex, newIndex) {
+                final ids = ops.map((e) => e.id).toList();
+                final moved = ids.removeAt(oldIndex);
+                ids.insert(newIndex, moved);
+                _seq.reorder(ids);
+              },
+              itemBuilder: (context, i) {
+                final op = ops[i];
+                final t = timing[op.id] ??
+                    OperationTiming(instance: null, segments: const []);
+                final photoCount = t.instance != null
+                    ? (mediaCounts[t.instance!.id] ?? 0)
+                    : 0;
+                return _row(context, l10n, columns, i, op, t, subtypeById,
+                    photoCount);
+              },
             ),
           ),
-        const Divider(height: 1),
-        Expanded(
-          child: ops.isEmpty
-              ? Center(child: Text(l10n.sequenceEmpty))
-              : ReorderableListView.builder(
-                  buildDefaultDragHandles: false,
-                  itemCount: ops.length,
-                  onReorderItem: (oldIndex, newIndex) {
-                    final ids = ops.map((e) => e.id).toList();
-                    final moved = ids.removeAt(oldIndex);
-                    ids.insert(newIndex, moved);
-                    _seq.reorder(ids);
-                  },
-                  itemBuilder: (context, i) {
-                    final op = ops[i];
-                    final t = timing[op.id] ??
-                        OperationTiming(instance: null, segments: const []);
-                    final photoCount = t.instance != null
-                        ? (mediaCounts[t.instance!.id] ?? 0)
-                        : 0;
-                    return _row(context, l10n, i, op, t, subtypeById,
-                        photoCount, paces[op.id]);
-                  },
-                ),
-        ),
+        ],
+        // Quiet, because it is not the view's main action; the key beside it
+        // is what an analyst mid-run reaches for (DESIGN.md §12.5).
         SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: FilledButton.icon(
-              onPressed: _addOperation,
-              icon: const Icon(Icons.add),
-              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-              label: Text(l10n.addOperationTitle),
+            padding: EdgeInsets.fromLTRB(gutter - 8, 8, gutter, 12),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: ExcludeFocus(
+                child: TextButton.icon(
+                  onPressed: _addOperation,
+                  icon: const Icon(Icons.add, size: 18),
+                  label: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(l10n.addOperationTitle),
+                      const SizedBox(width: 8),
+                      _KeyCap(l10n.shortcutsKeyA),
+                    ],
+                  ),
+                ),
+              ),
             ),
           ),
         ),
+      ],
+    );
+  }
+
+  /// The body height below which Now timing scrolls with the list.
+  static const _pinNowAbove = 640.0;
+
+  /// Type, date, analyst and progress on the left; the keys on the right.
+  Widget _subBar(BuildContext context, AppLocalizations l10n, double width,
+      int timed, int total) {
+    final theme = Theme.of(context);
+    final style =
+        theme.textTheme.bodySmall?.copyWith(color: Palette.inkMuted, fontSize: 13);
+    final study = widget.study;
+    final dateFmt = MaterialLocalizations.of(context);
+    final facts = [
+      studyTypeLabel(l10n, study.type),
+      dateFmt.formatMediumDate(study.performedAt),
+      if (study.analyst != null && study.analyst!.isNotEmpty) study.analyst!,
+      if (total > 0) l10n.timedProgress(timed, total),
+    ].join(' · ');
+    final gutter = width < _Columns.compactBelow ? 16.0 : 24.0;
+
+    return Container(
+      height: 44,
+      padding: EdgeInsets.symmetric(horizontal: gutter),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: Palette.line)),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Flexible(
+            child: Text(facts,
+                style: style, maxLines: 1, overflow: TextOverflow.ellipsis),
+          ),
+          // The keys an analyst needs without opening F1. Only where it fits
+          // beside the facts, which matter more.
+          if (width >= 900) ...[
+            const SizedBox(width: 20),
+            Text(l10n.workspaceShortcutsHint, style: style, maxLines: 1),
+          ],
+        ],
+      ),
+    );
+  }
+
+  // --- Now timing -------------------------------------------------------------
+
+  /// The operation "Now timing" is about, and the keys `Enter` and `S` act on
+  /// when no row is picked (DESIGN.md §10.7).
+  String? get _nowId => switch (_now) {
+        NowOne(:final studyOperationId) => studyOperationId,
+        _ => null,
+      };
+
+  /// What `Enter` and `S` act on: the picked row, else the one under Now timing.
+  String? get _keyTargetId => _selectedOpId ?? _nowId;
+
+  /// Now timing beside the three figures on a wide window, above them on a
+  /// narrower one, so the large time never has to shrink to make room.
+  Widget _nowAndFigures(
+    BuildContext context,
+    AppLocalizations l10n,
+    double width,
+    List<StudyOperation> ops,
+    Map<String, OperationTiming> timing,
+    List<OperationTimeSegment> segments,
+  ) {
+    final figures = _figures(context, l10n, ops, timing, segments);
+    if (width >= 1100) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Expanded(child: _nowPanel(context, l10n, width - 432, ops, timing)),
+          const SizedBox(width: 32),
+          SizedBox(width: 400, child: figures),
+        ],
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _nowPanel(context, l10n, width, ops, timing),
+        const SizedBox(height: 20),
+        figures,
+      ],
+    );
+  }
+
+  Widget _nowPanel(
+    BuildContext context,
+    AppLocalizations l10n,
+    double width,
+    List<StudyOperation> ops,
+    Map<String, OperationTiming> timing,
+  ) {
+    final theme = Theme.of(context);
+    final muted = theme.textTheme.bodyMedium?.copyWith(color: Palette.inkMuted);
+    StudyOperation? find(String id) {
+      for (final op in ops) {
+        if (op.id == id) return op;
+      }
+      return null;
+    }
+
+    final (String label, StudyOperation? op, String? title) = switch (_now) {
+      NowOne(:final studyOperationId) => (
+          timing[studyOperationId]?.state == OperationTimingState.paused
+              ? l10n.workspacePausedLabel
+              : l10n.workspaceNowTiming,
+          find(studyOperationId),
+          null,
+        ),
+      NowNextUp(:final studyOperationId) =>
+        (l10n.workspaceNextUp, find(studyOperationId), null),
+      NowSeveral(:final count) =>
+        (l10n.workspaceNowTiming, null, l10n.workspaceSeveralRunning(count)),
+      NowFinished() => (l10n.workspaceNowTiming, null, l10n.workspaceAllTimed),
+    };
+    final t = op == null
+        ? null
+        : (timing[op.id] ??
+            OperationTiming(instance: null, segments: const []));
+    final running = t?.state == OperationTimingState.running;
+
+    final heading = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(label, style: muted),
+        const SizedBox(height: 2),
+        Text(
+          op?.name ?? title!,
+          style: theme.textTheme.titleLarge,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ],
+    );
+    if (op == null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          heading,
+          if (_now is NowSeveral) ...[
+            const SizedBox(height: 6),
+            Text(l10n.workspaceSeveralRunningHint, style: muted),
+          ],
+        ],
+      );
+    }
+
+    // The large time, and the pace under it, are the only parts of this panel
+    // that change while it counts.
+    final big = width < 560 ? 64.0 : 96.0;
+    final clock = LiveClock(
+      key: const ValueKey('now-clock'),
+      running: running,
+      builder: (context, nowMs) {
+        final elapsed = t!.actualMs(nowMs);
+        final reference = op.referenceStandardMs;
+        final pace = paceFor(elapsedMs: elapsed, referenceStandardMs: reference);
+        final paceWord = switch (pace) {
+          OperationPace.onTrack || null => l10n.paceOnTrack,
+          OperationPace.approaching => l10n.paceApproaching,
+          OperationPace.over => l10n.paceOver,
+        };
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              formatHmsd(elapsed ?? 0),
+              maxLines: 1,
+              style: theme.textTheme.displayLarge?.copyWith(
+                fontSize: big,
+                height: 1.05,
+                letterSpacing: -0.03 * big,
+                color: elapsed == null
+                    ? Palette.inkMuted
+                    : (paceColor(pace) ?? Palette.ink),
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              reference == null
+                  ? l10n.workspaceNoExpected
+                  : elapsed == null
+                  ? '${l10n.colExpected} ${formatHmsd(reference)}'
+                  : l10n.workspaceExpectedPace(formatHmsd(reference), paceWord),
+              style: muted?.copyWith(color: paceColor(pace)),
+            ),
+          ],
+        );
+      },
+    );
+
+    // Scaled down only if it cannot fit at all (a phone in portrait); never
+    // at a window's width with the real font.
+    final fittedClock = FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.bottomLeft,
+      child: clock,
+    );
+    final buttons = ExcludeFocus(
+      child: Wrap(
+        spacing: 10,
+        runSpacing: 10,
+        children: _nowButtons(l10n, op, t!),
+      ),
+    );
+    final side = width >= 640;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        heading,
+        const SizedBox(height: 6),
+        if (side)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              // Room for the buttons is kept back, so a clock too wide for
+              // the line scales down rather than pushing them off it.
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: width - 32 - 300),
+                child: fittedClock,
+              ),
+              const SizedBox(width: 32),
+              // Level with the large time's baseline, above the pace line.
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 30),
+                  child: buttons,
+                ),
+              ),
+            ],
+          )
+        else ...[
+          fittedClock,
+          const SizedBox(height: 12),
+          buttons,
+        ],
+      ],
+    );
+  }
+
+  /// The panel's buttons, each with the key that does the same thing — shown
+  /// only when that key would act on this operation, so a key cap never claims
+  /// what the key would not do.
+  List<Widget> _nowButtons(
+      AppLocalizations l10n, StudyOperation op, OperationTiming t) {
+    final keyHere = _keyTargetId == op.id;
+    final lap = lapActionFor(ops: _ops, timing: _timingByOp);
+    const pad = WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 18));
+    Widget big(ButtonStyleButton button) => SizedBox(height: 44, child: button);
+    Widget label(String text, String? key) => Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis),
+            ),
+            if (key != null) ...[const SizedBox(width: 10), _KeyCap(key)],
+          ],
+        );
+
+    switch (t.state) {
+      case OperationTimingState.running:
+        return [
+          big(FilledButton(
+            style: const ButtonStyle(padding: pad),
+            onPressed: () => _timing.stop(
+                observationId: _observationId, studyOperationId: op.id),
+            child: label(l10n.tooltipStop, keyHere ? l10n.shortcutsKeyS : null),
+          )),
+          big(OutlinedButton(
+            style: const ButtonStyle(padding: pad),
+            onPressed: () => _timing.stopAndStartNext(
+                observationId: _observationId, studyOperationId: op.id),
+            child: label(
+              l10n.actionNextOperation,
+              lap is LapAdvance && lap.studyOperationId == op.id
+                  ? l10n.shortcutsKeySpace
+                  : null,
+            ),
+          )),
+          big(TextButton(
+            style: const ButtonStyle(padding: pad),
+            onPressed: () => _pause(op),
+            child:
+                label(l10n.tooltipPause, keyHere ? l10n.shortcutsKeyEnter : null),
+          )),
+        ];
+      case OperationTimingState.paused:
+        return [
+          big(FilledButton(
+            style: const ButtonStyle(padding: pad),
+            onPressed: () => _timing.start(
+                observationId: _observationId, studyOperationId: op.id),
+            child: label(
+                l10n.tooltipResume, keyHere ? l10n.shortcutsKeyEnter : null),
+          )),
+          big(OutlinedButton(
+            style: const ButtonStyle(padding: pad),
+            onPressed: () => _timing.stop(
+                observationId: _observationId, studyOperationId: op.id),
+            child: label(l10n.tooltipStop, keyHere ? l10n.shortcutsKeyS : null),
+          )),
+        ];
+      case OperationTimingState.pending || OperationTimingState.done:
+        return [
+          big(FilledButton(
+            style: const ButtonStyle(padding: pad),
+            onPressed: () => _timing.start(
+                observationId: _observationId, studyOperationId: op.id),
+            child: label(
+              l10n.tooltipStart,
+              lap is LapStart && lap.studyOperationId == op.id
+                  ? l10n.shortcutsKeySpace
+                  : null,
+            ),
+          )),
+        ];
+    }
+  }
+
+  /// Total elapsed, Work content and Expected as plain figures between
+  /// hairlines (DESIGN.md §3.5, §7.1).
+  Widget _figures(
+    BuildContext context,
+    AppLocalizations l10n,
+    List<StudyOperation> ops,
+    Map<String, OperationTiming> timing,
+    List<OperationTimeSegment> segments,
+  ) {
+    final expected = expectedTotal(ops);
+    // Disclosed only when it would otherwise mislead: an operation without a
+    // reference standard silently understates the plan.
+    final coverage = expected.withReference < expected.total
+        ? l10n.workspaceExpectedCoverage(expected.withReference, expected.total)
+        : null;
+
+    return Container(
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: Palette.line)),
+      ),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // The wall-clock span. Deliberately not compared against the two
+            // sums beside it — see DESIGN.md §3.5.
+            Expanded(
+              child: _Figure(
+                first: true,
+                label: l10n.reportTotalElapsed,
+                value: LiveClock(
+                  running: _live,
+                  builder: (context, nowMs) =>
+                      _figureText(context, formatHmsd(totalWallClockMs(segments, nowMs))),
+                ),
+              ),
+            ),
+            Expanded(
+              child: _Figure(
+                label: l10n.reportWorkContent,
+                value: LiveClock(
+                  running: _live,
+                  builder: (context, nowMs) => _figureText(
+                      context, formatHmsd(workContentMs(timing.values, nowMs))),
+                ),
+              ),
+            ),
+            Expanded(
+              child: _Figure(
+                label: l10n.colExpected,
+                value: _figureText(
+                  context,
+                  expected.withReference == 0
+                      ? '—'
+                      : formatHmsd(expected.totalMs),
+                ),
+                footnote: coverage,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _figureText(BuildContext context, String text) => Text(
+        text,
+        maxLines: 1,
+        style: Theme.of(context)
+            .textTheme
+            .headlineSmall
+            ?.copyWith(fontSize: 22, height: 30 / 22),
+      );
+
+  // --- the table --------------------------------------------------------------
+
+  Widget _tableHeader(
+      BuildContext context, AppLocalizations l10n, _Columns columns) {
+    final style = Theme.of(context)
+        .textTheme
+        .labelMedium
+        ?.copyWith(color: Palette.inkMuted);
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: Palette.line)),
+      ),
+      child: Row(
+        children: [
+          const SizedBox(width: _Columns.lead),
+          Expanded(child: Text(l10n.workspaceColOperation, style: style)),
+          SizedBox(
+            width: columns.expected,
+            child: Text(l10n.colExpected,
+                style: style, textAlign: TextAlign.end),
+          ),
+          SizedBox(
+            width: columns.measured,
+            child: Text(l10n.workspaceColMeasured,
+                style: style, textAlign: TextAlign.end),
+          ),
+          SizedBox(width: columns.action + _Columns.menu),
+        ],
+      ),
+    );
+  }
+
+  Widget _row(
+    BuildContext context,
+    AppLocalizations l10n,
+    _Columns columns,
+    int index,
+    StudyOperation op,
+    OperationTiming t,
+    Map<String, OperationSubtype> subtypeById,
+    int photoCount,
+  ) {
+    final theme = Theme.of(context);
+    final running = t.state == OperationTimingState.running;
+    final hasNote = t.instance?.notes?.isNotEmpty ?? false;
+    final selected = op.id == _selectedOpId;
+    final mutedSmall =
+        theme.textTheme.bodySmall?.copyWith(color: Palette.inkMuted);
+
+    return Container(
+      key: ValueKey(op.id),
+      decoration: BoxDecoration(
+        // Running: raised onto the surface with an ink edge. Picked: the chosen
+        // one of a set, which is what surface-2 is for (DESIGN.md §7.1).
+        color: selected
+            ? Palette.surface2
+            : running
+            ? Palette.surface1
+            : null,
+        border: Border(
+          left: BorderSide(
+            color: running ? Palette.ink : Colors.transparent,
+            width: 3,
+          ),
+          bottom: const BorderSide(color: Palette.surface2),
+        ),
+      ),
+      // Clicking a row picks it, so mouse and keyboard agree on what "the
+      // picked row" is rather than each having its own idea. Translucent, so
+      // the controls and the tappable time cell still receive their own taps.
+      child: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onTap: () => setState(() => _selectedOpId = op.id),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Row(
+            children: [
+              ReorderableDragStartListener(
+                index: index,
+                child: const SizedBox(
+                  width: 24,
+                  child: Icon(Icons.drag_indicator,
+                      size: 18, color: Palette.line),
+                ),
+              ),
+              SizedBox(
+                width: _Columns.lead - 24,
+                child: Center(child: _StateMark(state: t.state)),
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        CategorySwatch(op.category),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(op.name,
+                              style: theme.textTheme.bodyMedium,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis),
+                        ),
+                        if (hasNote)
+                          const Padding(
+                            padding: EdgeInsets.only(left: 6),
+                            child: Icon(Icons.sticky_note_2_outlined,
+                                size: 15, color: Palette.inkMuted),
+                          ),
+                        if (photoCount > 0)
+                          Padding(
+                            padding: const EdgeInsets.only(left: 6),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.photo_outlined,
+                                    size: 15, color: Palette.inkMuted),
+                                Text(' $photoCount', style: mutedSmall),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 16),
+                      child: Text(
+                        _subtitle(l10n, op, subtypeById),
+                        style: mutedSmall,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(
+                width: columns.expected,
+                child: Text(
+                  op.referenceStandardMs != null
+                      ? formatHmsd(op.referenceStandardMs!)
+                      : '—',
+                  textAlign: TextAlign.end,
+                  style: theme.textTheme.bodyMedium
+                      ?.copyWith(color: Palette.inkMuted),
+                ),
+              ),
+              // Excluded from focus traversal deliberately. WidgetsApp maps
+              // Space and Enter to activating the focused button, so a control
+              // that kept focus after a click would turn the lap key into "press
+              // Time it again" — silently restarting an operation instead of
+              // advancing the run. Everything on the timing path has its own
+              // key; the row menu stays mouse-only.
+              ExcludeFocus(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox(
+                      width: columns.measured,
+                      child: _measured(context, l10n, op, t),
+                    ),
+                    SizedBox(
+                      width: columns.action,
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: _rowAction(l10n, op, t),
+                      ),
+                    ),
+                    SizedBox(
+                      width: _Columns.menu,
+                      child: _menu(l10n, op, t),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The measured time, in danger once past Expected and in signal as it nears
+  /// it (§3.6). Tapping it enters a time by hand, as before.
+  Widget _measured(BuildContext context, AppLocalizations l10n,
+      StudyOperation op, OperationTiming t) {
+    final theme = Theme.of(context);
+    return InkWell(
+      onTap: () => _editManual(op, t),
+      borderRadius: Radii.all,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          LiveClock(
+            running: t.state == OperationTimingState.running,
+            builder: (context, nowMs) {
+              final actual = t.actualMs(nowMs);
+              if (actual == null) {
+                return Text('—',
+                    style: theme.textTheme.bodyMedium
+                        ?.copyWith(color: Palette.inkMuted));
+              }
+              final pace = paceFor(
+                elapsedMs: actual,
+                referenceStandardMs: op.referenceStandardMs,
+              );
+              return Text(
+                formatHmsd(actual),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: paceColor(pace) ?? Palette.ink,
+                ),
+              );
+            },
+          ),
+          if (t.manualActualMs != null)
+            Text(l10n.manualBadge,
+                style: theme.textTheme.labelSmall
+                    ?.copyWith(color: Palette.inkMuted)),
+        ],
+      ),
+    );
+  }
+
+  /// The row's one visible action; the rest are in its menu.
+  Widget _rowAction(
+      AppLocalizations l10n, StudyOperation op, OperationTiming t) {
+    final small = TextButton.styleFrom(
+      minimumSize: const Size(0, 30),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      visualDensity: VisualDensity.compact,
+    );
+    void start() =>
+        _timing.start(observationId: _observationId, studyOperationId: op.id);
+
+    return switch (t.state) {
+      OperationTimingState.pending => TextButton(
+          style: small, onPressed: start, child: Text(l10n.actionTimeIt)),
+      OperationTimingState.running => OutlinedButton(
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(0, 30),
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            visualDensity: VisualDensity.compact,
+          ),
+          onPressed: () => _timing.stop(
+              observationId: _observationId, studyOperationId: op.id),
+          child: Text(l10n.tooltipStop),
+        ),
+      OperationTimingState.paused => TextButton(
+          style: small, onPressed: start, child: Text(l10n.tooltipResume)),
+      OperationTimingState.done => TextButton(
+          style: small,
+          onPressed: () => _retime(op, t),
+          child: Text(l10n.actionRetime)),
+    };
+  }
+
+  String _subtitle(AppLocalizations l10n, StudyOperation op,
+      Map<String, OperationSubtype> subtypeById) {
+    final parts = <String>[categoryLabel(l10n, op.category)];
+    final sub = op.subtypeId != null ? subtypeById[op.subtypeId] : null;
+    if (sub != null) parts.add(subtypeName(l10n, sub));
+    if (op.isUnplanned) parts.add(l10n.timingUnplannedTag);
+    return parts.join(' · ');
+  }
+
+  /// Every timing control the row used to show as an icon is here, by state,
+  /// above what every row offers.
+  Widget _menu(AppLocalizations l10n, StudyOperation op, OperationTiming t) {
+    final timingItems = <(String, String)>[
+      ...switch (t.state) {
+        OperationTimingState.pending => const <(String, String)>[],
+        OperationTimingState.running => [
+            ('pause', l10n.tooltipPause),
+            ('next', l10n.tooltipStopNext),
+            ('reset', l10n.tooltipReset),
+          ],
+        OperationTimingState.paused => [
+            ('stop', l10n.tooltipStop),
+            ('reset', l10n.tooltipReset),
+          ],
+        OperationTimingState.done => [
+            ('continue', l10n.actionContinueTiming),
+            ('reset', l10n.tooltipReset),
+          ],
+      },
+      ('manual', l10n.manualTimeTitle),
+    ];
+    return PopupMenuButton<String>(
+      icon: const Icon(Icons.more_horiz, color: Palette.inkMuted),
+      padding: EdgeInsets.zero,
+      onSelected: (value) => switch (value) {
+        'pause' => _pause(op),
+        'next' => _timing.stopAndStartNext(
+            observationId: _observationId, studyOperationId: op.id),
+        'stop' => _timing.stop(
+            observationId: _observationId, studyOperationId: op.id),
+        'continue' => _timing.start(
+            observationId: _observationId, studyOperationId: op.id),
+        'reset' => _reset(op),
+        'manual' => _editManual(op, t),
+        'note' => _editNote(op, t.instance?.notes),
+        'photos' => _openPhotos(op),
+        'duplicate' => _seq.duplicate(op.id),
+        'edit' => _editOperation(op),
+        'delete' => _deleteOperation(op),
+        _ => null,
+      },
+      itemBuilder: (_) => [
+        for (final (value, text) in timingItems)
+          PopupMenuItem(value: value, child: Text(text)),
+        const PopupMenuDivider(),
+        PopupMenuItem(value: 'note', child: Text(l10n.noteAction)),
+        PopupMenuItem(value: 'photos', child: Text(l10n.photosAction)),
+        PopupMenuItem(value: 'duplicate', child: Text(l10n.actionDuplicate)),
+        PopupMenuItem(value: 'edit', child: Text(l10n.actionEdit)),
+        PopupMenuItem(value: 'delete', child: Text(l10n.actionDelete)),
       ],
     );
   }
@@ -515,15 +1296,22 @@ class _WorkspaceState extends ConsumerState<_Workspace> {
     setState(() => _selectedOpId = _ops[next].id);
   }
 
-  StudyOperation? get _selected {
+  /// What `Enter` and `S` act on, or null after saying why there is nothing.
+  StudyOperation? _keyTarget() {
+    final id = _keyTargetId;
+    if (id == null) {
+      // Several timers and none picked: the same refusal as the lap key.
+      if (_now is NowSeveral) _hint(AppLocalizations.of(context).lapAmbiguous);
+      return null;
+    }
     for (final op in _ops) {
-      if (op.id == _selectedOpId) return op;
+      if (op.id == id) return op;
     }
     return null;
   }
 
   Future<void> _toggleSelected() async {
-    final op = _selected;
+    final op = _keyTarget();
     if (op == null) return;
     final state = _timingByOp[op.id]?.state ?? OperationTimingState.pending;
     if (state == OperationTimingState.running) {
@@ -537,7 +1325,7 @@ class _WorkspaceState extends ConsumerState<_Workspace> {
   }
 
   Future<void> _stopSelected() async {
-    final op = _selected;
+    final op = _keyTarget();
     if (op == null) return;
     final state = _timingByOp[op.id]?.state ?? OperationTimingState.pending;
     // Nothing to stop on an operation that never started — that would only mark
@@ -547,19 +1335,24 @@ class _WorkspaceState extends ConsumerState<_Workspace> {
         observationId: _observationId, studyOperationId: op.id);
   }
 
-  /// Sounds at most one cue per frame — "over" outranks "approaching" — so
+  /// Sounds at most one cue per evaluation — "over" outranks "approaching" — so
   /// several operations crossing at once (the concurrency Chronus exists to
   /// capture) produces a single alert rather than a burst.
-  void _evaluateAlerts(
-    List<StudyOperation> ops,
-    Map<String, OperationTiming> timing,
-    Map<String, OperationPace?> paces,
-  ) {
+  ///
+  /// Reads the last built operations and timing, at the current wall clock:
+  /// the same pace the visible figures are drawn in, so what you see and what
+  /// you hear can never disagree.
+  void _evaluateAlerts() {
     if (!mounted) return;
+    final now = DateTime.now().millisecondsSinceEpoch;
 
     OperationPace? loudest;
-    for (final op in ops) {
-      final pace = paces[op.id];
+    for (final op in _ops) {
+      final t = _timingByOp[op.id];
+      final pace = paceFor(
+        elapsedMs: t?.actualMs(now),
+        referenceStandardMs: op.referenceStandardMs,
+      );
       if (pace == null || pace == OperationPace.onTrack) continue;
 
       final announced = _announced[op.id];
@@ -570,7 +1363,7 @@ class _WorkspaceState extends ConsumerState<_Workspace> {
 
       // Only a running operation alerts: a paused or finished one is not racing
       // anything, and its state is carried by the row colour instead.
-      if (timing[op.id]?.state != OperationTimingState.running) continue;
+      if (t?.state != OperationTimingState.running) continue;
       if (!_armed) continue;
       if (loudest == null || pace.index > loudest.index) loudest = pace;
     }
@@ -579,291 +1372,6 @@ class _WorkspaceState extends ConsumerState<_Workspace> {
     if (loudest == null) return;
     if (ref.read(appSettingsProvider).value?.alertSoundsEnabled == false) return;
     ref.read(alertSoundsProvider).play(loudest);
-  }
-
-  Widget _headerBar(
-    BuildContext context,
-    AppLocalizations l10n,
-    int totalMs,
-    int workContent,
-    ({int totalMs, int withReference, int total}) expected,
-  ) {
-    final dateFmt = MaterialLocalizations.of(context);
-    final theme = Theme.of(context);
-    // Disclosed only when it would otherwise mislead: an operation without a
-    // reference standard silently understates the plan.
-    final coverage = expected.withReference < expected.total
-        ? l10n.workspaceExpectedCoverage(expected.withReference, expected.total)
-        : null;
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-      // Full width: the Column below shrink-wraps horizontally, and the
-      // workspace Column above centres its children, which would float this.
-      child: SizedBox(
-        width: double.infinity,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              '${studyTypeLabel(l10n, widget.study.type)} · '
-              '${dateFmt.formatMediumDate(widget.study.performedAt)}'
-              '${widget.study.analyst != null && widget.study.analyst!.isNotEmpty ? ' · ${widget.study.analyst}' : ''}',
-              style: theme.textTheme.bodyMedium
-                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              children: [
-                // The wall-clock span. Deliberately not compared against the
-                // two sums beside it — see DESIGN.md §3.5.
-                StatTile(
-                  label: l10n.workspaceTotalLabel,
-                  value: formatHmsd(totalMs),
-                ),
-                StatTile(
-                  label: l10n.reportWorkContent,
-                  value: formatHmsd(workContent),
-                ),
-                StatTile(
-                  label: l10n.colExpected,
-                  value: expected.withReference == 0
-                      ? '—'
-                      : formatHmsd(expected.totalMs),
-                  footnote: coverage,
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _row(
-    BuildContext context,
-    AppLocalizations l10n,
-    int index,
-    StudyOperation op,
-    OperationTiming t,
-    Map<String, OperationSubtype> subtypeById,
-    int photoCount,
-    OperationPace? pace,
-  ) {
-    final theme = Theme.of(context);
-    final actual = t.actualMs();
-    final isPending = t.state == OperationTimingState.pending;
-    final hasNote = t.instance?.notes?.isNotEmpty ?? false;
-    final selected = op.id == _selectedOpId;
-
-    return Container(
-      key: ValueKey(op.id),
-      margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      decoration: selected
-          ? BoxDecoration(
-              color: Palette.surface1,
-              borderRadius: Radii.all,
-              // A left bar as well as a tint: at arm's length on a bright
-              // shop-floor screen, the tint alone is easy to miss.
-              border: Border(
-                left: BorderSide(color: theme.colorScheme.primary, width: 3),
-              ),
-            )
-          : null,
-      child: Opacity(
-        opacity: isPending && !t.isTimed ? 0.65 : 1,
-        // Clicking a row picks it, so mouse and keyboard agree on what "the
-        // picked row" is rather than each having its own idea. Translucent, so
-        // the controls and the tappable time cell still receive their own taps.
-        child: GestureDetector(
-          behavior: HitTestBehavior.translucent,
-          onTap: () => setState(() => _selectedOpId = op.id),
-          child: Row(
-            children: [
-              ReorderableDragStartListener(
-              index: index,
-              child: Icon(Icons.drag_indicator,
-                  color: theme.colorScheme.onSurfaceVariant),
-            ),
-            const SizedBox(width: 4),
-            _StateGlyph(state: t.state, category: op.category),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(op.name,
-                            style: theme.textTheme.bodyLarge,
-                            overflow: TextOverflow.ellipsis),
-                      ),
-                      if (hasNote)
-                        Padding(
-                          padding: const EdgeInsets.only(left: 6),
-                          child: Icon(Icons.sticky_note_2_outlined,
-                              size: 15, color: theme.colorScheme.onSurfaceVariant),
-                        ),
-                      if (photoCount > 0)
-                        Padding(
-                          padding: const EdgeInsets.only(left: 6),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.photo_outlined,
-                                  size: 15,
-                                  color: theme.colorScheme.onSurfaceVariant),
-                              Text(' $photoCount',
-                                  style: theme.textTheme.labelSmall?.copyWith(
-                                      color:
-                                          theme.colorScheme.onSurfaceVariant)),
-                            ],
-                          ),
-                        ),
-                    ],
-                  ),
-                  Text(
-                    _subtitle(l10n, op, subtypeById),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant),
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(
-              width: 78,
-              child: Text(
-                op.referenceStandardMs != null
-                    ? formatHmsd(op.referenceStandardMs!)
-                    : '—',
-                textAlign: TextAlign.end,
-                style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant),
-              ),
-            ),
-            InkWell(
-              onTap: () => _editManual(op, t),
-              borderRadius: Radii.all,
-              child: SizedBox(
-                width: 92,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      actual != null ? formatHmsd(actual) : '—',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        color: paceColor(pace),
-                        fontWeight:
-                            pace == OperationPace.over ? FontWeight.bold : null,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                    if (t.manualActualMs != null)
-                      Text(l10n.manualBadge,
-                          style: theme.textTheme.labelSmall?.copyWith(
-                              color: theme.colorScheme.primary)),
-                  ],
-                ),
-              ),
-            ),
-              // Excluded from focus traversal deliberately. WidgetsApp maps
-              // Space and Enter to activating the focused button, so a control
-              // that kept focus after a click would turn the lap key into "press
-              // ▶ again" — silently restarting an operation instead of advancing
-              // the run. Everything these offer has its own key, except reset and
-              // the row menu, which stay mouse-only.
-              ExcludeFocus(
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _controls(l10n, op, t),
-                    _menu(l10n, op, t.instance?.notes),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  String _subtitle(AppLocalizations l10n, StudyOperation op,
-      Map<String, OperationSubtype> subtypeById) {
-    final parts = <String>[categoryLabel(l10n, op.category)];
-    final sub = op.subtypeId != null ? subtypeById[op.subtypeId] : null;
-    if (sub != null) parts.add(subtypeName(l10n, sub));
-    if (op.isUnplanned) parts.add(l10n.timingUnplannedTag);
-    return parts.join(' · ');
-  }
-
-  Widget _iconBtn(IconData icon, String tooltip, VoidCallback onPressed,
-      {Color? color}) {
-    return IconButton(
-      icon: Icon(icon, color: color),
-      tooltip: tooltip,
-      visualDensity: VisualDensity.compact,
-      padding: EdgeInsets.zero,
-      constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-      onPressed: onPressed,
-    );
-  }
-
-  Widget _controls(AppLocalizations l10n, StudyOperation op, OperationTiming t) {
-    final start = _iconBtn(Icons.play_arrow, l10n.tooltipStart,
-        () async => _timing.start(
-            observationId: _observationId, studyOperationId: op.id),
-        color: categoryColor(op.category));
-    final resume = _iconBtn(Icons.play_arrow, l10n.tooltipResume,
-        () async => _timing.start(
-            observationId: _observationId, studyOperationId: op.id),
-        color: categoryColor(op.category));
-    final pause = _iconBtn(
-        Icons.pause, l10n.tooltipPause, () => _pause(op));
-    final stop = _iconBtn(
-        Icons.stop,
-        l10n.tooltipStop,
-        () async => _timing.stop(
-            observationId: _observationId, studyOperationId: op.id));
-    final stopNext = _iconBtn(Icons.skip_next, l10n.tooltipStopNext,
-        () async => _timing.stopAndStartNext(
-            observationId: _observationId, studyOperationId: op.id),
-        color: categoryColor(op.category));
-    final reset =
-        _iconBtn(Icons.refresh, l10n.tooltipReset, () => _reset(op));
-
-    final children = switch (t.state) {
-      OperationTimingState.pending => [start],
-      OperationTimingState.running => [pause, stop, stopNext, reset],
-      OperationTimingState.paused => [resume, stop, reset],
-      OperationTimingState.done => [resume, reset],
-    };
-    return Row(mainAxisSize: MainAxisSize.min, children: children);
-  }
-
-  Widget _menu(AppLocalizations l10n, StudyOperation op, String? note) {
-    return PopupMenuButton<String>(
-      icon: const Icon(Icons.more_vert),
-      onSelected: (value) => switch (value) {
-        'note' => _editNote(op, note),
-        'photos' => _openPhotos(op),
-        'duplicate' => _seq.duplicate(op.id),
-        'edit' => _editOperation(op),
-        'delete' => _deleteOperation(op),
-        _ => null,
-      },
-      itemBuilder: (_) => [
-        PopupMenuItem(value: 'note', child: Text(l10n.noteAction)),
-        PopupMenuItem(value: 'photos', child: Text(l10n.photosAction)),
-        PopupMenuItem(value: 'duplicate', child: Text(l10n.actionDuplicate)),
-        PopupMenuItem(value: 'edit', child: Text(l10n.actionEdit)),
-        PopupMenuItem(value: 'delete', child: Text(l10n.actionDelete)),
-      ],
-    );
   }
 
   Future<void> _openPhotos(StudyOperation op) async {
@@ -945,6 +1453,31 @@ class _WorkspaceState extends ConsumerState<_Workspace> {
     // Reset is the only action that zeroes the clock, so it is the only one
     // that re-arms this operation's alerts.
     _announced.remove(op.id);
+  }
+
+  /// A finished operation timed again from zero: reset, a typed time cleared
+  /// too, then started (DESIGN.md §12.5). Asked first, because the time it
+  /// replaces is gone.
+  Future<void> _retime(StudyOperation op, OperationTiming t) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await confirmDelete(
+      context,
+      title: l10n.retimeConfirmTitle,
+      message: l10n.retimeConfirmMessage(op.name),
+      confirmLabel: l10n.retimeConfirmAction,
+    );
+    if (!confirmed) return;
+    // A typed time would shadow the new measurement (§3.5), so a retime that
+    // kept it would show the old figure under a running clock.
+    if (t.manualActualMs != null) {
+      await _timing.clearManualActual(
+          observationId: _observationId, studyOperationId: op.id);
+    }
+    await _timing.reset(
+        observationId: _observationId, studyOperationId: op.id);
+    _announced.remove(op.id);
+    await _timing.start(
+        observationId: _observationId, studyOperationId: op.id);
   }
 
   Future<void> _editManual(StudyOperation op, OperationTiming t) async {
@@ -1043,25 +1576,128 @@ class _WorkspaceState extends ConsumerState<_Workspace> {
   }
 }
 
-/// Leading state indicator: pending ○ · running ● · paused ‖ · done ✓.
-class _StateGlyph extends StatelessWidget {
-  const _StateGlyph({required this.state, required this.category});
+/// The widths of the table's fixed columns. The name takes what is left.
+class _Columns {
+  const _Columns(this.expected, this.measured, this.action);
 
-  final OperationTimingState state;
-  final OperationCategory category;
+  factory _Columns.forWidth(double width) => width < compactBelow
+      ? const _Columns(64, 72, 104)
+      : const _Columns(96, 104, 150);
+
+  /// Below this the workspace tightens its gutters and columns: a 900 px
+  /// window with a wide sidebar, or a tablet (§2, §12.4).
+  static const compactBelow = 720.0;
+
+  /// Drag handle and state mark.
+  static const lead = 52.0;
+  static const menu = 40.0;
+
+  final double expected;
+  final double measured;
+  final double action;
+}
+
+/// One of the three figures: a label over a plain number, divided from its
+/// neighbours by a hairline rather than set on a card (DESIGN.md §7.1).
+class _Figure extends StatelessWidget {
+  const _Figure({
+    required this.label,
+    required this.value,
+    this.footnote,
+    this.first = false,
+  });
+
+  final String label;
+  final Widget value;
+  final String? footnote;
+  final bool first;
 
   @override
   Widget build(BuildContext context) {
-    final accent = categoryColor(category);
-    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
-    final (icon, color) = switch (state) {
-      OperationTimingState.pending => (Icons.radio_button_unchecked, muted),
-      OperationTimingState.running => (Icons.play_circle, accent),
-      OperationTimingState.paused => (Icons.pause_circle, accent),
-      OperationTimingState.done => (Icons.check_circle, accent),
-    };
-    return Icon(icon, color: color, size: 22);
+    final theme = Theme.of(context);
+    final muted = theme.textTheme.labelMedium
+        ?.copyWith(color: Palette.inkMuted, fontWeight: FontWeight.w400);
+    return Container(
+      padding: EdgeInsets.fromLTRB(first ? 0 : 18, 14, 12, 4),
+      decoration: first
+          ? null
+          : const BoxDecoration(
+              border: Border(left: BorderSide(color: Palette.line)),
+            ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: muted, maxLines: 1, overflow: TextOverflow.ellipsis),
+          const SizedBox(height: 2),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: value,
+          ),
+          if (footnote != null) Text(footnote!, style: muted),
+        ],
+      ),
+    );
   }
+}
+
+/// A key, drawn as a key cap beside the action it triggers.
+class _KeyCap extends StatelessWidget {
+  const _KeyCap(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = DefaultTextStyle.of(context).style.color ?? Palette.ink;
+    final faded = color.withValues(alpha: 0.6);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      decoration: BoxDecoration(
+        border: Border.all(color: faded),
+        borderRadius: Radii.all,
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 11,
+          height: 16 / 11,
+          fontWeight: FontWeight.w400,
+          color: faded,
+        ),
+      ),
+    );
+  }
+}
+
+/// A row's state: to do ·, running ●, paused ‖, done ✓. A state, so a dot or a
+/// check; the category beside it is the square (DESIGN.md §7.1).
+class _StateMark extends StatelessWidget {
+  const _StateMark({required this.state});
+
+  final OperationTimingState state;
+
+  @override
+  Widget build(BuildContext context) => switch (state) {
+        OperationTimingState.pending => const SizedBox.square(
+            dimension: 4,
+            child: DecoratedBox(
+              decoration:
+                  BoxDecoration(color: Palette.inkMuted, shape: BoxShape.circle),
+            ),
+          ),
+        OperationTimingState.running => const SizedBox.square(
+            dimension: 10,
+            child: DecoratedBox(
+              decoration:
+                  BoxDecoration(color: Palette.ink, shape: BoxShape.circle),
+            ),
+          ),
+        OperationTimingState.paused =>
+          const Icon(Icons.pause, size: 16, color: Palette.ink),
+        OperationTimingState.done =>
+          const Icon(Icons.check, size: 16, color: Palette.gain),
+      };
 }
 
 /// Bottom sheet of unproductive (waste) subtypes for a quick unplanned insert.

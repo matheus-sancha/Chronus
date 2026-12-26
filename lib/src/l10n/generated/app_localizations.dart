@@ -1285,13 +1285,13 @@ abstract class AppLocalizations {
   /// No description provided for @shortcutsToggle.
   ///
   /// In en, this message translates to:
-  /// **'Start or pause the picked row.'**
+  /// **'Start or pause the picked row. With none picked, the operation under Now timing.'**
   String get shortcutsToggle;
 
   /// No description provided for @shortcutsStop.
   ///
   /// In en, this message translates to:
-  /// **'Stop the picked row.'**
+  /// **'Stop the picked row. With none picked, the operation under Now timing.'**
   String get shortcutsStop;
 
   /// No description provided for @shortcutsClear.
@@ -1317,6 +1317,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nothing left to start.'**
   String get lapNothingToStart;
+
+  /// No description provided for @workspaceNowTiming.
+  ///
+  /// In en, this message translates to:
+  /// **'Now timing'**
+  String get workspaceNowTiming;
+
+  /// No description provided for @workspaceNextUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Next up'**
+  String get workspaceNextUp;
+
+  /// No description provided for @workspacePausedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get workspacePausedLabel;
+
+  /// No description provided for @workspaceSeveralRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} operations running'**
+  String workspaceSeveralRunning(int count);
+
+  /// No description provided for @workspaceSeveralRunningHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick one of their rows to control it here.'**
+  String get workspaceSeveralRunningHint;
+
+  /// No description provided for @workspaceAllTimed.
+  ///
+  /// In en, this message translates to:
+  /// **'Every operation has a time'**
+  String get workspaceAllTimed;
+
+  /// No description provided for @workspaceExpectedPace.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected {time} · {pace}'**
+  String workspaceExpectedPace(String time, String pace);
+
+  /// No description provided for @workspaceNoExpected.
+  ///
+  /// In en, this message translates to:
+  /// **'No expected time'**
+  String get workspaceNoExpected;
+
+  /// No description provided for @paceOnTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'on pace'**
+  String get paceOnTrack;
+
+  /// No description provided for @paceApproaching.
+  ///
+  /// In en, this message translates to:
+  /// **'nearly at expected'**
+  String get paceApproaching;
+
+  /// No description provided for @paceOver.
+  ///
+  /// In en, this message translates to:
+  /// **'over'**
+  String get paceOver;
+
+  /// No description provided for @actionNextOperation.
+  ///
+  /// In en, this message translates to:
+  /// **'Next operation'**
+  String get actionNextOperation;
+
+  /// No description provided for @actionTimeIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Time it'**
+  String get actionTimeIt;
+
+  /// No description provided for @actionRetime.
+  ///
+  /// In en, this message translates to:
+  /// **'Retime'**
+  String get actionRetime;
+
+  /// No description provided for @actionContinueTiming.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue timing'**
+  String get actionContinueTiming;
+
+  /// No description provided for @retimeConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Retime operation'**
+  String get retimeConfirmTitle;
+
+  /// No description provided for @retimeConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard the time of {name}, typed or measured, and time it again from zero?'**
+  String retimeConfirmMessage(String name);
+
+  /// No description provided for @retimeConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Retime'**
+  String get retimeConfirmAction;
+
+  /// No description provided for @workspaceColOperation.
+  ///
+  /// In en, this message translates to:
+  /// **'Operation'**
+  String get workspaceColOperation;
+
+  /// No description provided for @workspaceColMeasured.
+  ///
+  /// In en, this message translates to:
+  /// **'Measured'**
+  String get workspaceColMeasured;
+
+  /// No description provided for @workspaceShortcutsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortcuts: Space next · Enter start/pause · S stop · A add · F1 all'**
+  String get workspaceShortcutsHint;
+
+  /// No description provided for @shortcutsKeyA.
+  ///
+  /// In en, this message translates to:
+  /// **'A'**
+  String get shortcutsKeyA;
+
+  /// No description provided for @shortcutsAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an operation.'**
+  String get shortcutsAdd;
 
   /// No description provided for @snapshotsTitle.
   ///

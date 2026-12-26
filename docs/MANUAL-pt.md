@@ -135,38 +135,46 @@ A segunda linha de cada item mostra `Categoria · tempo de referência`. Um item
 
 ## 6. A tela do estudo
 
-Esta é a tela que você opera durante o estudo. É uma lista única — você monta a sequência, cronometra e corrige tudo no mesmo lugar.
+Esta é a tela que você opera durante o estudo: a aba **Cronometragem**. No alto, **Cronometrando agora** mostra a operação que está sendo cronometrada e o seu tempo, grande o bastante para ler de perto da máquina. Abaixo vem uma lista única — você monta a sequência, cronometra e corrige tudo no mesmo lugar.
 
 ![Tela do estudo](manual/images/workspace-pt.png)
 
 | | |
 |---|---|
-| **1** | **Relatório** — abre a análise deste estudo. Agora é uma aba no cabeçalho do estudo, ao lado de **Cronometragem**; **Editar estudo** fica à direita, e Salvar como modelo e Excluir ficam no menu **⋯** |
-| **2** | **Total** — tempo de relógio, do primeiro start ao último stop |
-| **3** | **Conteúdo de trabalho** — a soma das operações; fica maior que o Total sempre que houve sobreposição |
-| **4** | **Previsto** — o tempo planejado, somando os tempos de referência. A legenda aparece quando alguma operação não tem referência, porque aí o previsto está subestimado |
-| **5** | **Progresso** — quantas operações já têm tempo |
-| **6** | **Alça de arraste** — segure e arraste para reordenar a sequência |
-| **7** | **Tempo de referência** — o padrão, se a operação tiver um |
-| **8** | **Indicador de estado** — a cor é a categoria (âmbar preparação, verde produtivo, vermelho improdutivo); a marca mostra se já foi cronometrada |
-| **9** | **Tempo observado** — o que foi realmente medido; âmbar perto do tempo de referência, vermelho depois de passar dele |
-| **10** | **Iniciar** — começa a cronometrar esta operação, do zero |
-| **11** | **Indicadores de nota e foto** — aparecem quando a linha tem algum dos dois |
-| **12** | **Zerar** — descarta o tempo desta operação e volta a zero (pede confirmação) |
-| **13** | **Menu da linha** — editar, duplicar, excluir, informar o tempo real, adicionar nota ou foto |
-| **14** | **manual** — marca um tempo que foi digitado, e não medido |
-| **15** | **Adicionar operação** — escolha do catálogo ou crie na hora |
+| **1** | **Relatório** — a análise deste estudo, uma aba ao lado de **Cronometragem**. **Editar estudo** fica à direita, e Salvar como modelo e Excluir ficam no menu **⋯** |
+| **2** | **Exportar** — o relatório em PDF ou XLSX, daqui também e não só da aba Relatório (ver seção 15). Aparece quando alguma operação já tem tempo |
+| **3** | **Progresso** — quantas operações já têm tempo. As teclas mais usadas ficam listadas à direita desta linha |
+| **4** | **Cronometrando agora** — a operação que está sendo cronometrada, o seu tempo, e o tempo de referência com a indicação de ritmo. Sem nada rodando, mostra a operação que o **Espaço** iniciaria |
+| **5** | **Parar, Próxima operação, Pausar** — cada botão mostra a tecla que faz o mesmo. **Próxima operação** para esta e inicia a próxima ainda sem tempo, sem intervalo |
+| **6** | **Tempo decorrido** — tempo de relógio, do primeiro start ao último stop |
+| **7** | **Conteúdo de trabalho** — a soma das operações; fica maior que o Tempo decorrido sempre que houve sobreposição |
+| **8** | **Previsto** — o tempo planejado, somando os tempos de referência. A legenda aparece quando alguma operação não tem referência, porque aí o previsto está subestimado |
+| **9** | **Alça de arraste** — segure e arraste para reordenar a sequência |
+| **10** | **Estado** — ✓ tem tempo, ● rodando, ‖ pausada, um pontinho ainda sem tempo |
+| **11** | **Categoria** — o quadrado: âmbar preparação, verde produtivo, vermelho improdutivo; a linha abaixo do nome diz o mesmo em palavras |
+| **12** | **Previsto** — o tempo de referência da operação, se ela tiver um |
+| **13** | **Medido** — o que foi realmente medido; âmbar perto do tempo de referência, vermelho depois de passar dele. Clique nele para digitar um tempo |
+| **14** | **A ação da linha** — **Cronometrar**, **Parar**, **Retomar** ou **Recronometrar**, conforme o estado. Recronometrar descarta o tempo e cronometra a operação de novo do zero (pede confirmação) |
+| **15** | **Menu da linha** — os outros controles de cronometragem (pausar, parar e iniciar a próxima, continuar cronometrando, zerar), informar o tempo real, adicionar nota ou foto, duplicar, editar, excluir |
+| **16** | **A linha que está rodando** — em destaque, com uma borda escura à esquerda |
+| **17** | **Indicadores de nota e foto** — aparecem quando a linha tem algum dos dois |
+| **18** | **manual** — marca um tempo que foi digitado, e não medido |
+| **19** | **Adicionar operação** — escolha do catálogo ou crie na hora. Tecla **A** |
 
-**Total e Previsto não devem ser subtraídos um do outro.** O Total é um tempo de relógio e o Previsto é uma soma, então os dois só batem quando não houve sobreposição nem intervalos. Compare o **Conteúdo de trabalho** com o **Previsto** — os dois são somas, e aí a comparação vale.
+**Tempo decorrido e Previsto não devem ser subtraídos um do outro.** O Tempo decorrido é um tempo de relógio e o Previsto é uma soma, então os dois só batem quando não houve sobreposição nem intervalos. Compare o **Conteúdo de trabalho** com o **Previsto** — os dois são somas, e aí a comparação vale.
 
 ### Controles de cronometragem
 
 Cada operação tem o **seu próprio cronômetro independente**. Não existe um cronômetro mestre único.
 
-- **▶ Iniciar** — começa a cronometrar, do zero.
-- **⏸ Pausar** — para o cronômetro mas mantém o tempo já decorrido. Ao retomar, abre um novo trecho. O Chronus também oferece registrar a interrupção como uma operação improdutiva separada, que costuma ser o que você quer.
-- **⏹ Parar** — marca a operação como concluída.
-- **↺ Zerar** — descarta a medição e volta a linha para zero. Pede confirmação.
+- **Cronometrar** — começa a cronometrar, do zero.
+- **Pausar** — para o cronômetro mas mantém o tempo já decorrido. **Retomar** abre um novo trecho. O Chronus também oferece registrar a interrupção como uma operação improdutiva separada, que costuma ser o que você quer.
+- **Parar** — marca a operação como concluída.
+- **Recronometrar** — numa operação que já tem tempo: descarta esse tempo, inclusive um digitado, e cronometra de novo do zero. Pede confirmação.
+- **Zerar** (menu da linha) — descarta a medição e volta a linha para zero. Pede confirmação.
+- **Continuar cronometrando** (menu da linha) — numa operação que já tem tempo: soma mais tempo a ela, para quando o stop foi apertado cedo demais.
+
+**Cronometrando agora** e os seus botões agem sobre a operação mostrada ali: a que está rodando, ou a pausada quando nada roda. Com várias rodando ao mesmo tempo ela não escolhe nenhuma; escolha uma linha para trazê-la para lá.
 
 Como cada cronômetro é independente, você pode **rodar vários ao mesmo tempo**. Inicie o ciclo da máquina e inicie "operador aguardando" junto — os dois correm, e a sobreposição é medida e reportada.
 
@@ -178,9 +186,12 @@ No Windows dá para conduzir um estudo inteiro sem tocar no mouse, o que importa
 |---|---|
 | **Espaço** | **A tecla de volta.** Para a operação que está rodando e inicia a próxima, sem intervalo entre as duas. Se nada estiver rodando, inicia a primeira operação ainda não cronometrada |
 | **↑ ↓** | Escolher a linha |
-| **Enter** | Iniciar ou pausar a linha escolhida |
-| **S** | Parar a linha escolhida |
+| **Enter** | Iniciar ou pausar a linha escolhida — sem nenhuma escolhida, a operação em **Cronometrando agora** |
+| **S** | Parar a linha escolhida — sem nenhuma escolhida, a operação em **Cronometrando agora** |
 | **Esc** | Desmarcar a linha escolhida |
+| **A** | Adicionar uma operação |
+
+Os botões de **Cronometrando agora** mostram essas teclas ao lado, mas só quando a tecla agiria sobre aquela operação: escolha outra linha e **S** e **Enter** passam para ela, e as teclas somem dos botões.
 
 **O Espaço é a tecla que vale aprender.** Uma sequência medida em sequência contínua — em que cada operação começa no instante em que a anterior termina — vira uma tecla por operação e não gera nenhum tempo não atribuído. Você não precisa escolher a linha antes: sem nada rodando, o Espaço acha sozinho a primeira operação ainda sem tempo.
 
@@ -192,12 +203,12 @@ Aperte **F1** a qualquer momento para ver essa lista na tela — há também um 
 
 Quando a operação tem um tempo de referência, o Chronus acompanha o cronômetro contra ele.
 
-- O tempo observado (**9**) fica **âmbar** quando se aproxima da referência e **vermelho** depois de passar dela. A cor permanece, então dá para varrer um estudo concluído e achar os estouros de olho.
+- O tempo medido (**13**) fica **âmbar** quando se aproxima da referência e **vermelho** depois de passar dela. A cor permanece, então dá para varrer um estudo concluído e achar os estouros de olho.
 - Um som de **duas notas subindo** toca quando a operação se aproxima da referência; um de **duas notas descendo** toca quando ela passa.
 
 O aviso vem um décimo do tempo de referência antes do fim, e nunca mais de 30 segundos antes. Uma operação de 40 segundos avisa aos 36; uma de duas horas avisa em 1:59:30. É um aviso de *prepare-se para apertar stop*, não um aviso de atraso de cronograma.
 
-Cada som toca **uma vez**. Pausar e retomar não repete, e sair da tela e voltar também não — só o **↺ Zerar**, que descarta o tempo de qualquer forma, rearma a operação. Operações sem tempo de referência nunca ganham cor e nunca emitem som.
+Cada som toca **uma vez**. Pausar e retomar não repete, e sair da tela e voltar também não — só **Zerar** ou **Recronometrar**, que descartam o tempo de qualquer forma, rearmam a operação. Operações sem tempo de referência nunca ganham cor e nunca emitem som.
 
 Para desligar os sons, use **Configurações → Alertas sonoros**. As cores continuam funcionando, então mesmo sem som os estouros aparecem.
 
@@ -205,40 +216,40 @@ Para desligar os sons, use **Configurações → Alertas sonoros**. As cores con
 
 É para este caso que o Chronus existe. Suponha que a máquina roda por 90 segundos e o operador fica parado durante 50 deles:
 
-1. Aperte **▶** em *Acabamento — cavidade*.
-2. Aperte **▶** em *Espera — recuperação do fluido* também. As duas estão rodando.
-3. Aperte **⏹** na espera quando o operador voltar a trabalhar.
-4. Aperte **⏹** no acabamento quando o ciclo terminar.
+1. Aperte **Cronometrar** em *Acabamento — cavidade*.
+2. Aperte **Cronometrar** em *Espera — recuperação do fluido* também. As duas estão rodando.
+3. Aperte **Parar** na espera quando o operador voltar a trabalhar.
+4. Aperte **Parar** no acabamento quando o ciclo terminar.
 
 Os dois tempos são registrados por inteiro, e os 50 segundos em comum aparecem como **Simultâneo**.
 
 ### Digitando um tempo manualmente
 
-Se você esqueceu de apertar o start, ou está transcrevendo um estudo feito no papel, use **Informar tempo real** no menu da linha (**13**).
+Se você esqueceu de apertar o start, ou está transcrevendo um estudo feito no papel, use **Informar tempo real** no menu da linha (**15**), ou clique no tempo medido (**13**).
 
-Um tempo digitado **encobre** a medição em vez de apagá-la — os trechos que você chegou a registrar continuam guardados por baixo. Se você limpar o valor manual, o tempo medido volta. Linhas com tempo digitado recebem a marca **manual** (**14**), e o relatório as desenha hachuradas para que ninguém as confunda com evidência medida.
+Um tempo digitado **encobre** a medição em vez de apagá-la — os trechos que você chegou a registrar continuam guardados por baixo. Se você limpar o valor manual, o tempo medido volta. Linhas com tempo digitado recebem a marca **manual** (**18**), e o relatório as desenha hachuradas para que ninguém as confunda com evidência medida.
 
 ---
 
 ## 7. Exemplo prático: um ciclo de suporte
 
-Todas as imagens deste manual vêm do mesmo estudo, para você poder acompanhar do começo ao fim. É um ciclo de usinagem de suporte numa Haas VF-2, e é propositalmente bagunçado — contém todos os casos complicados que você vai encontrar na prática.
+Todas as imagens deste manual vêm do mesmo estudo, para você poder acompanhar do começo ao fim. A da aba Cronometragem, na seção 6, foi tirada no meio do caminho, com o acabamento ainda rodando. É um ciclo de usinagem de suporte numa Haas VF-2, e é propositalmente bagunçado — contém todos os casos complicados que você vai encontrar na prática.
 
 **Preparando**
 
 1. Em **Projetos**, crie *Célula 4 — linha de suportes* e abra.
 2. Adicione um estudo com o nome *Célula 4 — suporte A, referência*. O analista já vem preenchido das Configurações.
 3. Preencha o cabeçalho: peça, máquina, operador, turno, ordem de produção. Todos opcionais, todos impressos no relatório.
-4. Aperte **Adicionar operação** (**15**) sete vezes, escolhendo cada uma do catálogo.
+4. Aperte **Adicionar operação** (**19**) sete vezes, escolhendo cada uma do catálogo.
 
 **Executando**
 
-5. **▶** *Carregar bloco no dispositivo*, **⏹** em 42,0 s. A referência é 40,0 s — ficou um pouco acima.
-6. **▶** *Desbaste — faceamento*, **⏹** em 1:46,0.
-7. **▶** *Acabamento — cavidade*. No meio do corte o operador para para retirar cavaco: **⏸**, e **▶** de novo 20 s depois. Os dois trechos somam 2:08,0.
-8. Com a fresa ainda rodando, **▶** *Espera — recuperação do fluido* — o operador está parado esperando a bomba. **⏹** em 50,0 s. **Isso rodou ao mesmo tempo que o acabamento.**
+5. **Cronometrar** em *Carregar bloco no dispositivo*, **Parar** em 42,0 s. A referência é 40,0 s — ficou um pouco acima.
+6. **Cronometrar** em *Desbaste — faceamento*, **Parar** em 1:46,0.
+7. **Cronometrar** em *Acabamento — cavidade*. No meio do corte o operador para para retirar cavaco: **Pausar**, e **Retomar** 20 s depois. Os dois trechos somam 2:08,0.
+8. Com a fresa ainda rodando, **Cronometrar** em *Espera — recuperação do fluido* — o operador está parado esperando a bomba. **Parar** em 50,0 s. **Isso rodou ao mesmo tempo que o acabamento.**
 9. Por meio minuto nada acontece — ninguém aperta nada. Esse intervalo vira tempo **não atribuído**.
-10. **▶** *Rebarbar arestas*, **⏹** em 50,0 s.
+10. **Cronometrar** em *Rebarbar arestas*, **Parar** em 50,0 s.
 11. *Inspeção — CMM*: o cronômetro nunca foi iniciado. Menu da linha → **Informar tempo real** → `1:30`. Recebe a marca **manual**.
 12. *Preparar próxima célula*: nunca cronometrado, digitado como 45,0 s.
 
@@ -458,12 +469,12 @@ Se nada puder ser relacionado, o Chronus diz isso em vez de mostrar uma tabela v
 
 ## 14. Notas e fotos
 
-Ambas se anexam a uma operação específica, pelo menu da linha (**13**).
+Ambas se anexam a uma operação específica, pelo menu da linha (**15**).
 
 - **Notas** — texto livre. Saem na coluna Notas do relatório e do PDF.
 - **Fotos** — tire uma com a câmera ou escolha um arquivo existente. Ficam embutidas na exportação em PDF.
 
-Quando a linha passa a ter uma das duas coisas, aparecem pequenos indicadores ao lado do nome (**11**), com a contagem no caso das fotos.
+Quando a linha passa a ter uma das duas coisas, aparecem pequenos indicadores ao lado do nome (**17**), com a contagem no caso das fotos.
 
 Em celular ou tablet, **Adicionar foto** oferece **Tirar foto** ou **Escolher da galeria**. No Windows abre uma janela de arquivos — o desktop não tem câmera.
 
@@ -473,7 +484,7 @@ As fotos são reduzidas na importação. Elas são documentação, não registro
 
 ## 15. Exportação
 
-Por qualquer tela de relatório. Dois formatos, duas finalidades — o PDF é o que você entrega para alguém, o XLSX é o que você trabalha.
+Por qualquer tela de relatório, e pela aba Cronometragem de um estudo de tempo ou de um teste. Dois formatos, duas finalidades — o PDF é o que você entrega para alguém, o XLSX é o que você trabalha.
 
 As durações são gravadas como segundos decimais, para se comportarem como números na planilha. Os nomes das abas permanecem em inglês independentemente do idioma do aplicativo, para que fórmulas construídas sobre uma exportação sobrevivam a uma troca de idioma. No Windows, a exportação abre uma janela para salvar o arquivo.
 

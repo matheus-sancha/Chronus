@@ -110,9 +110,21 @@ List<_OpSpec> _opSpecs(bool pt) => [
 
 /// Everything the screens read, assembled once per language.
 class _Fx {
-  _Fx(this.pt);
+  _Fx(this.pt) : live = false, _origin = _base;
+
+  /// The same study mid-run, for the workspace: the finish mill is counting,
+  /// so the screen shows what it shows during a study (DESIGN.md §12.5). Its
+  /// clock runs from now, because the workspace reads the wall clock.
+  _Fx.live(this.pt)
+      : live = true,
+        _origin = DateTime.now().millisecondsSinceEpoch - _liveAtMs;
 
   final bool pt;
+  final bool live;
+  final int _origin;
+
+  /// Where the live run stands: five minutes in, the finish mill at 2:08.0.
+  static const _liveAtMs = 300000;
 
   static const ids = [
     'op-load',
@@ -260,7 +272,15 @@ class _Fx {
 
   /// Segment layout. The finish mill is two segments (paused 20 s mid-cut), the
   /// coolant wait overlaps it, and a 30 s unattributed gap precedes deburring.
-  List<OperationTimeSegment> get segments => [
+  List<OperationTimeSegment> get segments => live
+      ? [
+          _seg('sg1', 'inst-op-load', 0, 42000),
+          _seg('sg2', 'inst-op-rough', 44000, 150000),
+          _seg('sg3', 'inst-op-finish', 152000, 210000),
+          _seg('sg4', 'inst-op-finish', 230000, null),
+          _seg('sg5', 'inst-op-cool', 190000, 240000),
+        ]
+      : [
         _seg('sg1', 'inst-op-load', 0, 42000),
         _seg('sg2', 'inst-op-rough', 44000, 150000),
         _seg('sg3', 'inst-op-finish', 152000, 210000),
@@ -271,17 +291,20 @@ class _Fx {
         _seg('sg7', 'inst-op-inspect', 382000, 390000),
       ];
 
-  OperationTimeSegment _seg(String id, String instId, int from, int to) =>
+  OperationTimeSegment _seg(String id, String instId, int from, int? to) =>
       OperationTimeSegment(
         id: id,
         operationInstanceId: instId,
-        startAtMs: _base + from,
-        endAtMs: _base + to,
+        startAtMs: _origin + from,
+        endAtMs: to == null ? null : _origin + to,
         createdAt: DateTime(2026),
       );
 
+  /// Live, only what has been touched so far has an instance; the finish
+  /// mill is still open, and deburring and staging have not been reached.
   List<OperationInstance> get instances => [
         for (final id in ids)
+          if (!live || !const {'op-deburr', 'op-stage'}.contains(id))
           OperationInstance(
             id: 'inst-$id',
             observationId: _obsId,
@@ -293,7 +316,9 @@ class _Fx {
               'op-stage' => 45000,
               _ => null,
             },
-            completedAt: DateTime(2026, 7, 21, 9, 37),
+            completedAt: live && id == 'op-finish'
+                ? null
+                : DateTime(2026, 7, 21, 9, 37),
             notes: switch (id) {
               'op-cool' => pt
                   ? 'A bomba cicla ~50 s a cada três peças'
@@ -365,6 +390,38 @@ _overrides(_Fx f) => [
 /// (0..1) so it survives a change of capture size.
 typedef _Callout = ({double x, double y, int n});
 
+/// A callout tied to what it explains rather than to a place: the badge's
+/// centre is [at]'s glyphs' [where] point, moved by [by]. It follows the widget
+/// when the layout moves, which a fraction of the surface cannot.
+typedef _Anchor = ({
+  Finder Function(AppLocalizations l10n) at,
+  Alignment where,
+  Offset by,
+  int n,
+});
+
+/// Where [finder]'s ink is: for text (an icon is text too), the union of its
+/// glyph boxes, so a right-aligned figure in a wide column is found where it is
+/// drawn rather than where its column starts; for anything else, its box.
+Rect _inkRect(WidgetTester tester, Finder finder) {
+  final paragraphs = find.descendant(
+    of: finder,
+    matching: find.byType(RichText),
+    matchRoot: true,
+  );
+  if (paragraphs.evaluate().isEmpty) return tester.getRect(finder);
+  final p = tester.renderObject(paragraphs.first) as RenderParagraph;
+  final length = p.text.toPlainText().length;
+  final boxes =
+      p.getBoxesForSelection(TextSelection(baseOffset: 0, extentOffset: length));
+  if (boxes.isEmpty) return tester.getRect(finder);
+  var ink = boxes.first.toRect();
+  for (final b in boxes.skip(1)) {
+    ink = ink.expandToInclude(b.toRect());
+  }
+  return ink.shift(p.localToGlobal(Offset.zero));
+}
+
 Widget _badge(int n) => Container(
       width: 30,
       height: 30,
@@ -423,10 +480,18 @@ void main() {
       for (var i = 0; i < 4; i++) {
         dir = dir.parent;
       }
+      // Both spellings: the SDK ships it as MaterialIcons-Regular.otf, and a
+      // case-sensitive file system (Linux) finds only that one.
+      const iconFiles = [
+        'MaterialIcons-Regular.otf',
+        'materialicons-regular.otf',
+      ];
       await load('MaterialIcons', [
-        '${dir.path}/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+        for (final f in iconFiles)
+          '${dir.path}/bin/cache/artifacts/material_fonts/$f',
         if (Platform.environment['FLUTTER_ROOT'] case final root?)
-          '$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+          for (final f in iconFiles)
+            '$root/bin/cache/artifacts/material_fonts/$f',
         // `flutter test` copies the app's fonts here, Material's icons among
         // them, on every platform.
         'build/unit_test_assets/fonts/MaterialIcons-Regular.otf',
@@ -440,10 +505,15 @@ void main() {
       required String locale,
       Size size = const Size(1180, 800),
       List<_Callout> callouts = const [],
+      List<_Anchor> anchors = const [],
     }) async {
       await tester.binding.setSurfaceSize(size);
       final key = GlobalKey();
-      await tester.pumpWidget(Directionality(
+      var badges = [
+        for (final c in callouts)
+          (center: Offset(c.x * size.width, c.y * size.height), n: c.n),
+      ];
+      Widget surface() => Directionality(
         textDirection: TextDirection.ltr,
         child: RepaintBoundary(
           key: key,
@@ -463,16 +533,17 @@ void main() {
                   ),
                 ),
               ),
-              for (final c in callouts)
+              for (final b in badges)
                 Positioned(
-                  left: c.x * size.width - 15,
-                  top: c.y * size.height - 15,
-                  child: _badge(c.n),
+                  left: b.center.dx - 15,
+                  top: b.center.dy - 15,
+                  child: _badge(b.n),
                 ),
             ],
           ),
         ),
-      ));
+      );
+      await tester.pumpWidget(surface());
       // pump, not pumpAndSettle: Tooltips in the workspace keep settle spinning
       // forever. Several frames, because the data arrives down a chain — the
       // study resolves, which mounts the workspace, which subscribes to the
@@ -481,6 +552,21 @@ void main() {
       await tester.pump();
       for (var i = 0; i < 5; i++) {
         await tester.pump(const Duration(milliseconds: 200));
+      }
+
+      // Anchored badges are placed from the laid-out screen, then drawn on it.
+      if (anchors.isNotEmpty) {
+        final l10n = lookupAppLocalizations(Locale(locale));
+        badges = [
+          ...badges,
+          for (final a in anchors)
+            (
+              center: a.where.withinRect(_inkRect(tester, a.at(l10n))) + a.by,
+              n: a.n,
+            ),
+        ];
+        await tester.pumpWidget(surface());
+        await tester.pump();
       }
 
       final boundary =
@@ -513,30 +599,45 @@ void main() {
           locale: locale,
           size: const Size(1000, 680));
 
-      // Callouts are spread one-per-row down the operation list: each points at
-      // a different column, so no badge covers the control it explains.
+      // The workspace mid-run (_Fx.live). Each badge is anchored to what it
+      // explains and sits in empty space beside it, so none covers a control
+      // or a figure; row-level badges are spread one per row.
+      final live = _Fx.live(locale == 'pt');
+      Finder row(int i) => find.byKey(ValueKey(_Fx.ids[i]));
+      Finder inRow(int i, Finder f) => find.descendant(of: row(i), matching: f);
+      final ops = live.operations;
       await shot('workspace-$locale',
           screen: const StudyDetailScreen(
               projectId: _projectId, studyId: _studyId),
-          fx: fx,
+          fx: live,
           locale: locale,
-          callouts: const [
-            (x: 0.739, y: 0.033, n: 1), // open the report
-            // Header tiles: badges sit in each tile's empty right half.
-            (x: 0.110, y: 0.166, n: 2), // total elapsed
-            (x: 0.255, y: 0.166, n: 3), // work content
-            (x: 0.410, y: 0.166, n: 4), // expected
-            (x: 0.085, y: 0.258, n: 5), // timed progress
-            (x: 0.017, y: 0.296, n: 6), // drag handle (row 1)
-            (x: 0.757, y: 0.296, n: 7), // reference time (row 1)
-            (x: 0.040, y: 0.361, n: 8), // state glyph (row 2)
-            (x: 0.833, y: 0.361, n: 9), // observed time (row 2)
-            (x: 0.902, y: 0.426, n: 10), // start (row 3)
-            (x: 0.238, y: 0.491, n: 11), // note + photo indicators (row 4)
-            (x: 0.936, y: 0.491, n: 12), // reset (row 4)
-            (x: 0.971, y: 0.556, n: 13), // row menu (row 5)
-            (x: 0.812, y: 0.636, n: 14), // manual-override tag (row 6)
-            (x: 0.430, y: 0.955, n: 15), // add operation
+          size: const Size(1280, 900),
+          anchors: [
+            // The header: tabs, then Export.
+            (at: (l) => find.text(l.studyTabReport), where: Alignment.centerRight, by: const Offset(20, 0), n: 1),
+            (at: (l) => find.text(l.exportAction), where: Alignment.bottomLeft, by: const Offset(-22, 8), n: 2),
+            (at: (l) => find.textContaining(l.timedProgress(5, 7)), where: Alignment.centerRight, by: const Offset(22, 0), n: 3),
+            // Now timing: the large time, then its buttons.
+            (at: (l) => find.text(ops[2].name).first, where: Alignment.centerRight, by: const Offset(24, 0), n: 4),
+            (at: (l) => find.text(l.actionNextOperation), where: Alignment.topCenter, by: const Offset(0, -30), n: 5),
+            // The three figures: badges on the hairline above two labels, and
+            // after the third's coverage note.
+            (at: (l) => find.text(l.reportTotalElapsed), where: Alignment.topLeft, by: const Offset(12, -22), n: 6),
+            (at: (l) => find.text(l.reportWorkContent), where: Alignment.topLeft, by: const Offset(12, -22), n: 7),
+            (at: (l) => find.text(l.workspaceExpectedCoverage(5, 7)), where: Alignment.centerRight, by: const Offset(22, 0), n: 8),
+            // The rows.
+            (at: (l) => inRow(0, find.byIcon(Icons.drag_indicator)), where: Alignment.centerLeft, by: const Offset(-17, 0), n: 9),
+            (at: (l) => inRow(0, find.byIcon(Icons.check)), where: Alignment.bottomCenter, by: const Offset(0, 22), n: 10),
+            (at: (l) => inRow(0, find.textContaining(l.categorySetup)), where: Alignment.centerRight, by: const Offset(22, 0), n: 11),
+            (at: (l) => inRow(0, find.text('40.0')), where: Alignment.centerLeft, by: const Offset(-22, 0), n: 12),
+            (at: (l) => inRow(0, find.text('42.0')), where: Alignment.centerLeft, by: const Offset(-22, 0), n: 13),
+            (at: (l) => inRow(1, find.text(l.actionRetime)), where: Alignment.topCenter, by: const Offset(0, -18), n: 14),
+            (at: (l) => inRow(1, find.byIcon(Icons.more_horiz)), where: Alignment.centerRight, by: const Offset(22, 0), n: 15),
+            // The running row, raised with an ink edge: its badge in the gutter.
+            (at: (l) => inRow(2, find.byIcon(Icons.drag_indicator)), where: Alignment.centerLeft, by: const Offset(-17, 0), n: 16),
+            (at: (l) => inRow(3, find.text(' 2')), where: Alignment.centerRight, by: const Offset(22, 0), n: 17),
+            (at: (l) => inRow(5, find.text(l.manualBadge)), where: Alignment.centerLeft, by: const Offset(-22, 0), n: 18),
+            (at: (l) => find.text(l.addOperationTitle), where: Alignment.centerRight, by: const Offset(48, 0), n: 19),
           ]);
 
       await shot('report-$locale',

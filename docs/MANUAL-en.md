@@ -135,38 +135,46 @@ The second line of each row shows `Category · reference standard`. An entry wit
 
 ## 6. The study workspace
 
-This is the screen you drive during a study. It is a single list — you build the sequence, time it, and correct it all in the same place.
+This is the screen you drive during a study: the **Timing** tab. At the top, **Now timing** shows the operation being timed and its time, large enough to read from the machine. Below it is a single list — you build the sequence, time it, and correct it all in the same place.
 
 ![Study workspace](manual/images/workspace-en.png)
 
 | | |
 |---|---|
-| **1** | **Report** — opens the analysis for this study. It is now a tab in the study's header, beside **Timing**; **Edit study** is on the right, and Save as template and Delete are in the **⋯** menu |
-| **2** | **Total** — wall-clock span, from the first start to the last stop |
-| **3** | **Work content** — the operations added up; larger than Total whenever work overlapped |
-| **4** | **Expected** — the planned time, adding up the reference times. The caption appears when some operations have no reference, because the plan is then understated |
-| **5** | **Timed progress** — how many operations have a time yet |
-| **6** | **Drag handle** — hold and drag to reorder the sequence |
-| **7** | **Reference time** — the benchmark, if this operation has one |
-| **8** | **State glyph** — colour is the category (amber setup, green productive, red unproductive); the mark shows whether it has been timed |
-| **9** | **Observed time** — what was actually measured; amber near the reference time, red once past it |
-| **10** | **Start** — begins timing this operation, from zero |
-| **11** | **Note and photo indicators** — appear once a row has either |
-| **12** | **Reset** — discards this operation's time and returns it to zero (asks first) |
-| **13** | **Row menu** — edit, duplicate, delete, enter a time by hand, add a note or photo |
-| **14** | **manual** — flags a time that was typed in rather than measured |
-| **15** | **Add operation** — pick from the catalog, or create one on the spot |
+| **1** | **Report** — the analysis for this study, a tab beside **Timing**. **Edit study** is on the right, and Save as template and Delete are in the **⋯** menu |
+| **2** | **Export** — the report as PDF or XLSX, from here as well as from the Report tab (see §15). It appears once something has a time |
+| **3** | **Timed progress** — how many operations have a time yet. The keys you need most are listed on the right of this line |
+| **4** | **Now timing** — the operation being timed, its time, and its reference time with whether it is on pace. With nothing running it shows the operation **Space** would start next |
+| **5** | **Stop, Next operation, Pause** — each shows the key that does the same thing. **Next operation** stops this one and starts the next one without a time, with no gap |
+| **6** | **Total elapsed** — wall-clock span, from the first start to the last stop |
+| **7** | **Work content** — the operations added up; larger than Total elapsed whenever work overlapped |
+| **8** | **Expected** — the planned time, adding up the reference times. The caption appears when some operations have no reference, because the plan is then understated |
+| **9** | **Drag handle** — hold and drag to reorder the sequence |
+| **10** | **State** — ✓ has a time, ● running, ‖ paused, a small dot not timed yet |
+| **11** | **Category** — the square: amber setup, green productive, red unproductive; the line under the name says it in words |
+| **12** | **Expected** — the operation's reference time, if it has one |
+| **13** | **Measured** — what was actually measured; amber near the reference time, red once past it. Click it to type a time |
+| **14** | **The row's action** — **Time it**, **Stop**, **Resume** or **Retime**, by state. Retime throws the time away and times the operation again from zero (it asks first) |
+| **15** | **Row menu** — the other timing controls (pause, stop and start next, continue timing, reset), enter a time by hand, add a note or photo, duplicate, edit, delete |
+| **16** | **The running row** — raised, with a dark edge on the left |
+| **17** | **Note and photo indicators** — appear once a row has either |
+| **18** | **manual** — flags a time that was typed in rather than measured |
+| **19** | **Add operation** — pick from the catalog, or create one on the spot. Key **A** |
 
-**Total and Expected are not meant to be subtracted.** Total is a wall-clock span and Expected is a sum, so they only line up when nothing overlapped and there were no gaps. Compare **Work content** against **Expected** — those are both sums, so the comparison holds.
+**Total elapsed and Expected are not meant to be subtracted.** Total elapsed is a wall-clock span and Expected is a sum, so they only line up when nothing overlapped and there were no gaps. Compare **Work content** against **Expected** — those are both sums, so the comparison holds.
 
 ### Timing controls
 
 Each operation has its **own independent timer**. There is no single master stopwatch.
 
-- **▶ Start** — begins timing, from zero.
-- **⏸ Pause** — stops the clock but keeps the elapsed time. Resuming opens a new segment. Chronus also offers to log the interruption as a separate unproductive operation, which is usually what you want.
-- **⏹ Stop** — marks the operation complete.
-- **↺ Reset** — throws the measurement away and returns the row to zero. It asks for confirmation.
+- **Time it** — begins timing, from zero.
+- **Pause** — stops the clock but keeps the elapsed time. **Resume** opens a new segment. Chronus also offers to log the interruption as a separate unproductive operation, which is usually what you want.
+- **Stop** — marks the operation complete.
+- **Retime** — on an operation that has a time: throws it away, a typed one included, and starts timing again from zero. It asks first.
+- **Reset** (row menu) — throws the measurement away and returns the row to zero. It asks for confirmation.
+- **Continue timing** (row menu) — on an operation that has a time: adds more to it, for a stop pressed too early.
+
+**Now timing** and its buttons act on the operation it shows: the one running, or the one paused when nothing runs. With several running at once it names none of them; pick a row to bring one there.
 
 Because each timer is independent, you can **run several at once**. Start the machine cycle, then start "operator waiting" alongside it — both run, and the overlap is measured and reported.
 
@@ -178,9 +186,12 @@ On Windows you can run a whole study without touching the mouse, which matters w
 |---|---|
 | **Space** | **The lap key.** Stops the running operation and starts the next one, with no gap between them. If nothing is running, it starts the first operation not yet timed |
 | **↑ ↓** | Pick a row |
-| **Enter** | Start or pause the picked row |
-| **S** | Stop the picked row |
+| **Enter** | Start or pause the picked row — with no row picked, the operation under **Now timing** |
+| **S** | Stop the picked row — with no row picked, the operation under **Now timing** |
 | **Esc** | Clear the picked row |
+| **A** | Add an operation |
+
+The buttons under **Now timing** show these keys beside them, but only when the key would act on that operation: pick another row and **S** and **Enter** move to it, so their caps leave the buttons.
 
 **Space is the one to learn.** A sequence measured back to back — where each operation begins the instant the last one ends — is one keypress per operation and produces no unattributed time at all. You do not have to pick rows first: with nothing running, Space finds the first untimed operation itself.
 
@@ -192,12 +203,12 @@ Press **F1** at any time for this list on screen — there is also a keyboard ic
 
 When an operation has a reference time, Chronus watches the clock against it.
 
-- The observed time (**9**) turns **amber** as it comes within reach of the reference, and **red** once it passes. The colour stays afterwards, so you can scan a finished study for overruns at a glance.
+- The measured time (**13**) turns **amber** as it comes within reach of the reference, and **red** once it passes. The colour stays afterwards, so you can scan a finished study for overruns at a glance.
 - A **rising** two-note sound plays as it nears the reference; a **falling** one plays when it passes.
 
 The warning comes one tenth of the reference time before the end, and never earlier than 30 seconds before it. A 40-second operation is flagged at 36 seconds; a two-hour one at 1:59:30. It is a *get ready to press stop* cue, not a schedule warning.
 
-Each sound plays **once**. Pausing and resuming does not repeat it, and neither does leaving the screen and coming back — only **↺ Reset**, which throws the time away anyway, re-arms an operation. Operations without a reference time are never coloured and never make a sound.
+Each sound plays **once**. Pausing and resuming does not repeat it, and neither does leaving the screen and coming back — only **Reset** or **Retime**, which throw the time away anyway, re-arm an operation. Operations without a reference time are never coloured and never make a sound.
 
 Turn the sounds off under **Settings → Alert sounds**. The colours stay either way, so a muted app still shows overruns.
 
@@ -205,40 +216,40 @@ Turn the sounds off under **Settings → Alert sounds**. The colours stay either
 
 This is the case Chronus exists for. Say the machine runs for 90 seconds and the operator stands idle for 50 of them:
 
-1. Press **▶** on *Finish mill*.
-2. Press **▶** on *Wait for coolant recovery* as well. Both are now running.
-3. Press **⏹** on the wait when the operator resumes.
-4. Press **⏹** on the mill when the cycle ends.
+1. Press **Time it** on *Finish mill*.
+2. Press **Time it** on *Wait for coolant recovery* as well. Both are now running.
+3. Press **Stop** on the wait when the operator resumes.
+4. Press **Stop** on the mill when the cycle ends.
 
 Both times are recorded in full, and the 50 seconds they share is reported as **Simultaneous**.
 
 ### Entering a time by hand
 
-If you forgot to press start, or you are transcribing a paper study, use **Enter actual time** from the row menu (**13**).
+If you forgot to press start, or you are transcribing a paper study, use **Enter actual time** from the row menu (**15**), or click the measured time (**13**).
 
-A hand-entered time **shadows** the measurement rather than erasing it — any segments you did record are kept underneath. Clear the manual value and the measured time comes back. Rows carrying one are tagged **manual** (**14**), and the report draws them hatched so nobody mistakes them for measured evidence.
+A hand-entered time **shadows** the measurement rather than erasing it — any segments you did record are kept underneath. Clear the manual value and the measured time comes back. Rows carrying one are tagged **manual** (**18**), and the report draws them hatched so nobody mistakes them for measured evidence.
 
 ---
 
 ## 7. Worked example: one bracket cycle
 
-Every screenshot in this manual comes from the same study, so you can follow it end to end. It is a bracket machining cycle on a Haas VF-2, and it is deliberately messy — it contains every awkward case you will hit in real work.
+Every screenshot in this manual comes from the same study, so you can follow it end to end. The one of the Timing tab in §6 was taken part-way through, with the finish mill still running. It is a bracket machining cycle on a Haas VF-2, and it is deliberately messy — it contains every awkward case you will hit in real work.
 
 **Setting up**
 
 1. From **Projects**, create *Cell 4 — bracket line*, and open it.
 2. Add a study, name it *Cell 4 — bracket A baseline*. The analyst is filled in from Settings.
 3. Fill in the header: part, machine, operator, shift, work order. All optional, all printed on the report.
-4. Press **Add operation** (**15**) seven times, picking each from the catalog.
+4. Press **Add operation** (**19**) seven times, picking each from the catalog.
 
 **Running it**
 
-5. **▶** *Load billet into fixture*, **⏹** at 42.0 s. The reference standard is 40.0 s — slightly over.
-6. **▶** *Rough mill — face*, **⏹** at 1:46.0.
-7. **▶** *Finish mill — pocket*. Mid-cut the operator stops to clear chips: **⏸**, then **▶** again 20 s later. The two segments total 2:08.0.
-8. While the mill is still running, **▶** *Wait for coolant recovery* — the operator is idle waiting for the pump. **⏹** at 50.0 s. **This ran at the same time as the finish mill.**
+5. **Time it** on *Load billet into fixture*, **Stop** at 42.0 s. The reference standard is 40.0 s — slightly over.
+6. **Time it** on *Rough mill — face*, **Stop** at 1:46.0.
+7. **Time it** on *Finish mill — pocket*. Mid-cut the operator stops to clear chips: **Pause**, then **Resume** 20 s later. The two segments total 2:08.0.
+8. While the mill is still running, **Time it** on *Wait for coolant recovery* — the operator is idle waiting for the pump. **Stop** at 50.0 s. **This ran at the same time as the finish mill.**
 9. Nothing happens for half a minute — nobody presses anything. That gap becomes **unattributed** time.
-10. **▶** *Deburr edges*, **⏹** at 50.0 s.
+10. **Time it** on *Deburr edges*, **Stop** at 50.0 s.
 11. *Inspect — CMM check*: the timer was never started. Row menu → **Enter actual time** → `1:30`. It gets tagged **manual**.
 12. *Stage for next cell*: never timed at all, entered as 45.0 s by hand.
 
@@ -458,12 +469,12 @@ If nothing can be matched at all, Chronus says so rather than showing an empty t
 
 ## 14. Notes and photos
 
-Both attach to an individual operation, from the row menu (**13**).
+Both attach to an individual operation, from the row menu (**15**).
 
 - **Notes** — free text. They print in the Notes column of the report and the PDF.
 - **Photos** — take one with the camera, or pick an existing file. They are embedded in the PDF export.
 
-Once a row carries either, small indicators appear next to its name (**11**), with a count for photos.
+Once a row carries either, small indicators appear next to its name (**17**), with a count for photos.
 
 On a phone or tablet, **Add photo** offers **Take photo** or **Choose from library**. On Windows it opens a file dialog — desktop has no camera.
 
@@ -473,7 +484,7 @@ Photos are downscaled on import. They are documentation, not archival captures, 
 
 ## 15. Exporting
 
-From any report screen. Two formats, two jobs — the PDF is what you hand to someone, the XLSX is what you work on.
+From any report screen, and from the Timing tab of a time study or a test. Two formats, two jobs — the PDF is what you hand to someone, the XLSX is what you work on.
 
 Durations are written as decimal seconds so they behave as numbers in a spreadsheet. Sheet names stay in English regardless of app language, so formulas built on top of an export survive a language change. On Windows, export opens a save dialog.
 
