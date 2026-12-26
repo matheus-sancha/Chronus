@@ -75,33 +75,44 @@ TZ=America/Sao_Paulo flutter test
 ```
 
 The same workflow has a Windows job that only runs when started by hand
-(Actions → CI → Run workflow). It runs `flutter build windows --release` and
-uploads the build folder as an artifact, so a dependency change can be checked
-on Windows without a Windows PC. That artifact is not the zip users get: it
-lacks the runtime DLLs that `tool/package_windows.ps1` bundles.
+(Actions → CI → Run workflow). It runs `flutter build windows --release`, then
+`tool/package_windows.ps1`, and uploads the zip users get as an artifact. So
+both a release and a check of a dependency change on Windows need no Windows PC.
+Once the current version is tagged, the packaging step fails by design until the
+version is bumped; the build step still says whether the app builds.
 
 ## Packaging a release
 
-```powershell
-.\tool\package_windows.ps1
-```
-
-Builds, stages, and zips a folder employees can unzip and run — no installer, no
-store, no code signing. It bundles the three Visual C++ runtime DLLs, which
-Flutter links dynamically and which are *not* part of the build output, so
-without them the app fails to start on a PC that has never had Visual Studio
-installed.
+A release is a zip employees can unzip and run — no installer, no store, no code
+signing. `tool/package_windows.ps1` makes it, on GitHub or on a Windows PC. It
+bundles the three Visual C++ runtime DLLs, which Flutter links dynamically and
+which are *not* part of the build output, so without them the app fails to start
+on a PC that has never had Visual Studio installed.
 
 To release a version ([`docs/DESIGN.md`](docs/DESIGN.md) §10.1):
 
 1. Set `kBuildLabel` in `lib/src/app/build_info.dart` to the version
    (`1.0.1`) and `version:` in `pubspec.yaml` to match (`1.0.1+2`); merge that
    to `main`. Settings shows the label, so it is what users report.
-2. On a clean checkout of that commit, run the script. It names the zip
-   `dist\chronus-<version>-windows-x64.zip` and refuses if the tag `v<version>`
-   already exists.
-3. Tag the commit as the script tells you (`git tag v<version>`) and push the
-   tag; then hand out the zip.
+2. On GitHub, open Actions → CI → Run workflow and run it on `main`. When it
+   finishes, download the artifact `chronus-windows-release-<commit>` from the
+   run's page within 14 days. GitHub wraps artifacts in a zip of their own:
+   unzip it once to get `chronus-<version>-windows-x64.zip`, the file users get.
+   The *Package the zip* step's log shows its SHA-256.
+3. Open Releases → Draft a new release. Create the tag `v<version>` with the
+   commit from the artifact's name as its target, attach
+   `chronus-<version>-windows-x64.zip`, and publish. The workflow never tags or
+   publishes by itself.
+
+To build the zip on a Windows PC with Visual Studio instead, replace step 2 with
+this, on a clean checkout of the commit:
+
+```powershell
+.\tool\package_windows.ps1
+```
+
+It builds, then writes `dist\chronus-<version>-windows-x64.zip`. Either way, the
+script refuses if the tag `v<version>` already exists.
 
 The previews before 1.0.0 were labelled by date and tagged `previa/<date>`; a
 label that is not a version still gets those names.

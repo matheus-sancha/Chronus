@@ -1,10 +1,10 @@
 # GitHub CI for Chronus: analyze and test on every pull request and every push
 # to main, plus a Windows release build that is started by hand.
 #
-# iOS builds stay on Codemagic (`codemagic.yaml`), and the Windows zip stays
-# local (`tool/package_windows.ps1`). The Windows job here only proves the app
-# still builds on Windows, so a dependency change can be checked from a
-# machine that isn't Windows.
+# The Windows job builds the zip users get, with the same script as a local
+# packaging run (`tool/package_windows.ps1`), so a release needs no Windows PC.
+# It never tags or publishes: a person does that (README, *Packaging a
+# release*). iOS builds stay on Codemagic (`codemagic.yaml`).
 
 name: CI
 
@@ -57,7 +57,11 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
+      # Full history, because that brings the tags: the packaging script refuses
+      # a version whose tag exists, and a shallow checkout would hide it.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: subosito/flutter-action@v2
         with:
@@ -68,11 +72,15 @@ jobs:
       - run: flutter pub get
       - run: flutter build windows --release
 
-      # The raw build folder, not the zip users get: it lacks the Visual C++
-      # runtime DLLs that `tool/package_windows.ps1` bundles.
+      # Adds the Visual C++ runtime DLLs, the readme and the manuals, and logs
+      # the zip's SHA-256. No override switches: a missing DLL, a dirty tree or a
+      # version already tagged must fail the job.
+      - name: Package the zip
+        run: ./tool/package_windows.ps1 -SkipBuild
+
       - uses: actions/upload-artifact@v4
         with:
           name: chronus-windows-release-${{ github.sha }}
-          path: build/windows/x64/runner/Release/
+          path: dist/chronus-*-windows-x64.zip
           if-no-files-found: error
           retention-days: 14
